@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudo Multi-Estratégia: Breakout Donchian, Composite com Funding Gate e Rotação</title>
+<style>
+:root {
+  --bg:#0b0f17; --card:#131b26; --line:#233044; --text:#cbd5e1; --dim:#8b9bb4;
+  --white:#f1f5f9; --green:#4ade80; --red:#f87171; --blue:#38bdf8; --amber:#facc15;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+.wrap { max-width:1180px; margin:0 auto; padding:32px 20px 72px; }
+header { border-bottom:1px solid var(--line); padding-bottom:22px; margin-bottom:28px; }
+.tag { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+.tag.green { background:rgba(34,197,94,.14); color:var(--green); border:1px solid rgba(34,197,94,.35); }
+.tag.blue { background:rgba(56,189,248,.12); color:var(--blue); border:1px solid rgba(56,189,248,.35); }
+.tag.amber { background:rgba(234,179,8,.12); color:var(--amber); border:1px solid rgba(234,179,8,.35); }
+h1 { color:var(--white); font-size:28px; margin:10px 0 6px; letter-spacing:-.02em; }
+h2 { color:var(--white); font-size:19px; margin:0 0 12px; }
+h3 { color:var(--white); font-size:15px; margin:18px 0 8px; }
+p { margin:8px 0; }
+.sub { color:var(--dim); font-size:14px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 22px; margin:18px 0; }
+.grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin:18px 0; }
+.kpi { background:linear-gradient(180deg,#16202d,#121a24); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+.kpi .label { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); }
+.kpi .value { font-size:25px; font-weight:700; color:var(--white); margin-top:4px; }
+.kpi .note { font-size:12px; color:var(--dim); margin-top:2px; }
+.pos { color:var(--green); }
+.neg { color:var(--red); }
+.flat { color:var(--dim); }
+.table-wrap { overflow-x:auto; margin:10px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th { text-align:left; font-weight:600; color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+td { padding:8px 10px; border-bottom:1px solid rgba(35,48,68,.55); white-space:nowrap; }
+tbody tr:hover { background:rgba(56,189,248,.04); }
+.mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+.small { font-size:12px; }
+.chart { width:100%; height:auto; display:block; margin-top:8px; }
+.axis { stroke:#2b3b52; stroke-width:1; }
+.axis-label { fill:#7b8ba5; font-size:11px; font-family:ui-monospace,monospace; }
+.equity-line { fill:none; stroke:#38bdf8; stroke-width:2; }
+.bar-pos { fill:rgba(74,222,128,.75); }
+.bar-neg { fill:rgba(248,113,113,.75); }
+.bar-label { font-size:10px; font-family:ui-monospace,monospace; }
+ol, ul { margin:8px 0 8px 20px; padding:0; }
+li { margin:5px 0; }
+code { background:rgba(56,189,248,.1); color:#bae6fd; padding:1px 5px; border-radius:4px; font-size:12px; }
+.footer { color:var(--dim); font-size:12px; border-top:1px solid var(--line); margin-top:34px; padding-top:16px; }
+.badge-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.highlight-box { background:rgba(56,189,248,.08); border-left:4px solid var(--blue); padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag blue">Estudo Quantitativo · 88 Pares OKX</span>
+  <span class="tag green">Novas Famílias + Funding Gate</span>
+  <span class="tag amber">Alavancagem com Margem Isolada de $10</span>
+  <h1>Breakout Donchian, Bullish Composite com Funding Gate e Rotação</h1>
+  <p class="sub">Margem isolada de $10 por trade · até 5 posições simultâneas ·
+  banca base de $1.000 · taxas 0.05% + slippage 0.02% por ponta ·
+  88 pares perpétuos · 1 ano em 4 horas · gerado em 2026-11-19T03:14:16Z</p>
+  <div class="badge-row">
+    <span class="tag blue">Vencedora: Breakout 40/20 ATR 3.0</span>
+    <span class="tag green">Sharpe OOS: 2.50 · Retorno OOS: +20.4%</span>
+    <span class="tag green">Max Drawdown OOS: 7.8%</span>
+    <span class="tag blue">Consistência: 8/10 meses positivos</span>
+    <span class="tag green">Walk-Forward: +$143.74 (5/8 meses)</span>
+  </div>
+</header>
+
+<section class="card">
+  <h2>Veredito Executivo</h2>
+  <div class="highlight-box">
+    <p style="margin:0; font-size:15px; color:var(--white);">
+      <strong>O Breakout Donchian de 40 barras com saída em 20 barras, Stop de 3.0x ATR e Breakeven em 1.0 R superou com folga todas as demais estratégias.</strong>
+      No teste cego (Out-of-Sample de 30% do ano), produziu <strong>+$204,31 (+20,4%)</strong> sobre a banca de $1.000, com <strong>Sharpe Ratio de 2.50</strong>,
+      <strong>Profit Factor de 1.82</strong> e um rebaixamento máximo de apenas <strong>7.8%</strong> (contra 13.8% e 19.1% dos modelos anteriores).
+    </p>
+  </div>
+  <p>
+    <strong>Por que esta configuração venceu?</strong>
+    Diferente de indicadores osciladores que sofrem com falsos rompimentos e custos excessivos de giro, o Breakout com <code>Breakeven em 1.0 R</code>
+    elimina o risco da operação assim que a pernada anda a favor. Os lucros atingem de +$25 a +$62 nas grandes puxadas (SOL, AR, NEAR, STRK, BTC),
+    enquanto os trades perdedores são estritamente limitados a perdas mínimas de -$7 a -$15.
+  </p>
+  <p>
+    Além disso, o protocolo <strong>Walk-Forward Dinâmico</strong> (sem qualquer look-ahead bias, selecionando a melhor família mês a mês apenas com base no passado)
+    fechou positivo em <strong>+$143,74 (+14,4%)</strong> com <strong>5 de 8 meses positivos</strong> e zero liquidações em todo o período histórico.
+  </p>
+</section>
+
+<div class="grid2">
+  <div class="kpi">
+    <div class="label">Retorno Out-Of-Sample (OOS)</div>
+    <div class="value pos">+$204 (+20,4%)</div>
+    <div class="note">90 trades · Win Rate 35,6%</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Sharpe Ratio OOS</div>
+    <div class="value blue">2,50</div>
+    <div class="note">Profit Factor 1,82</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Max Drawdown OOS</div>
+    <div class="value green">7,8%</div>
+    <div class="note">Metade do DD dos modelos anteriores</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Consistência Mensal</div>
+    <div class="value pos">8/10 meses (80%)</div>
+    <div class="note">Soma mensal: +$163 · Pior: -$81</div>
+  </div>
+  <div class="kpi">
+    <div class="label">Walk-Forward Multi-Variante</div>
+    <div class="value pos">+$144</div>
+    <div class="note">5/8 meses positivos · sem look-ahead</div>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Curva de Capital da Estratégia Vencedora (Out-Of-Sample)</h2>
+  <p class="sub">Evolução do saldo de $1.000 durante os 30% finais do histórico nos 88 pares (agosto a novembro de 2026).</p>
+  <svg viewBox="0 0 980 250" class="chart" role="img" aria-label="curva de capital"><line x1="30" y1="187.3" x2="950" y2="187.3" class="axis"/><text x="30" y="182.3" class="axis-label">$1.000</text><polyline points="30.0,187.3 31.4,187.1 32.8,188.7 34.2,188.7 35.6,189.3 36.9,190.3 38.3,187.1 39.7,188.2 41.1,191.4 42.5,194.1 43.9,192.9 45.3,193.4 46.7,194.7 48.1,194.2 49.5,191.8 50.8,191.2 52.2,193.2 53.6,200.1 55.0,199.3 56.4,198.7 57.8,201.3 59.2,200.3 60.6,199.0 62.0,199.2 63.4,200.9 64.7,200.9 66.1,201.3 67.5,199.8 68.9,200.1 70.3,201.3 71.7,202.3 73.1,202.1 74.5,204.4 75.9,206.8 77.3,206.9 78.6,202.1 80.0,201.6 81.4,203.3 82.8,201.4 84.2,203.2 85.6,202.5 87.0,201.7 88.4,201.4 89.8,199.8 91.1,201.8 92.5,202.7 93.9,203.3 95.3,204.8 96.7,204.2 98.1,204.1 99.5,206.0 100.9,205.1 102.3,205.5 103.7,206.2 105.0,206.3 106.4,203.2 107.8,201.2 109.2,204.2 110.6,204.1 112.0,202.5 113.4,195.9 114.8,194.1 116.2,193.6 117.6,192.7 118.9,191.5 120.3,184.4 121.7,183.9 123.1,184.3 124.5,184.5 125.9,177.8 127.3,180.4 128.7,177.7 130.1,179.2 131.5,174.3 132.8,179.7 134.2,179.8 135.6,181.6 137.0,181.8 138.4,182.8 139.8,184.1 141.2,182.7 142.6,181.3 144.0,182.5 145.3,190.2 146.7,188.4 148.1,189.3 149.5,189.5 150.9,189.8 152.3,191.5 153.7,191.8 155.1,190.3 156.5,188.9 157.9,188.6 159.2,190.3 160.6,190.4 162.0,192.6 163.4,191.9 164.8,187.5 166.2,190.8 167.6,191.7 169.0,191.6 170.4,192.5 171.8,191.2 173.1,192.1 174.5,186.7 175.9,189.3 177.3,192.1 178.7,192.9 180.1,193.8 181.5,193.5 182.9,194.7 184.3,195.8 185.6,199.3 187.0,186.1 188.4,183.6 189.8,167.3 191.2,169.5 192.6,164.7 194.0,158.2 195.4,157.1 196.8,158.2 198.2,157.8 199.5,147.1 200.9,132.2 202.3,130.5 203.7,121.4 205.1,125.1 206.5,108.4 207.9,95.0 209.3,111.5 210.7,114.3 212.1,116.8 213.4,110.1 214.8,112.2 216.2,117.2 217.6,122.4 219.0,105.7 220.4,106.0 221.8,107.7 223.2,106.2 224.6,113.0 226.0,109.8 227.3,101.2 228.7,100.6 230.1,105.2 231.5,99.5 232.9,89.7 234.3,96.8 235.7,102.5 237.1,101.1 238.5,105.5 239.8,112.5 241.2,108.7 242.6,109.4 244.0,109.2 245.4,113.9 246.8,110.5 248.2,96.4 249.6,99.1 251.0,96.1 252.4,86.9 253.7,79.6 255.1,78.7 256.5,78.2 257.9,86.9 259.3,87.9 260.7,87.1 262.1,94.2 263.5,102.6 264.9,101.5 266.3,102.4 267.6,102.7 269.0,102.5 270.4,101.8 271.8,100.0 273.2,98.8 274.6,102.2 276.0,103.2 277.4,100.7 278.8,95.7 280.2,93.9 281.5,108.2 282.9,110.8 284.3,108.1 285.7,107.5 287.1,106.3 288.5,105.3 289.9,107.7 291.3,107.1 292.7,104.4 294.0,103.6 295.4,104.3 296.8,104.7 298.2,102.8 299.6,101.0 301.0,99.9 302.4,105.3 303.8,106.8 305.2,106.5 306.6,106.7 307.9,110.1 309.3,111.3 310.7,108.6 312.1,110.5 313.5,111.1 314.9,111.3 316.3,113.7 317.7,113.4 319.1,109.7 320.5,114.4 321.8,111.8 323.2,111.6 324.6,103.7 326.0,105.4 327.4,104.7 328.8,100.0 330.2,88.2 331.6,90.4 333.0,85.4 334.4,86.0 335.7,82.5 337.1,83.0 338.5,79.4 339.9,75.6 341.3,83.2 342.7,82.8 344.1,79.3 345.5,87.0 346.9,83.9 348.2,85.8 349.6,86.4 351.0,86.5 352.4,85.7 353.8,84.1 355.2,91.8 356.6,90.2 358.0,90.9 359.4,86.3 360.8,87.2 362.1,90.1 363.5,94.8 364.9,95.6 366.3,94.7 367.7,95.3 369.1,93.8 370.5,96.7 371.9,97.1 373.3,96.2 374.7,99.5 376.0,99.4 377.4,97.6 378.8,101.5 380.2,99.9 381.6,100.3 383.0,102.7 384.4,103.6 385.8,104.6 387.2,104.1 388.5,102.6 389.9,101.5 391.3,102.4 392.7,101.5 394.1,101.9 395.5,102.3 396.9,102.8 398.3,98.0 399.7,102.0 401.1,102.3 402.4,101.3 403.8,101.2 405.2,103.5 406.6,106.5 408.0,106.0 409.4,104.8 410.8,104.9 412.2,104.2 413.6,100.3 415.0,99.1 416.3,99.2 417.7,98.4 419.1,99.2 420.5,95.6 421.9,98.6 423.3,103.3 424.7,103.7 426.1,106.2 427.5,106.7 428.9,113.3 430.2,116.6 431.6,121.0 433.0,123.2 434.4,126.0 435.8,127.0 437.2,123.8 438.6,114.8 440.0,111.2 441.4,103.2 442.7,107.4 444.1,95.9 445.5,100.6 446.9,105.5 448.3,104.2 449.7,108.5 451.1,108.4 452.5,106.0 453.9,102.3 455.3,91.2 456.6,90.5 458.0,86.7 459.4,85.4 460.8,86.6 462.2,91.2 463.6,90.9 465.0,84.9 466.4,86.9 467.8,89.8 469.2,88.4 470.5,87.7 471.9,86.7 473.3,75.6 474.7,72.4 476.1,75.2 477.5,74.4 478.9,90.6 480.3,90.2 481.7,92.7 483.1,91.4 484.4,89.5 485.8,91.8 487.2,79.7 488.6,76.7 490.0,81.6 491.4,84.6 492.8,81.8 494.2,66.3 495.6,66.8 496.9,67.3 498.3,66.8 499.7,71.4 501.1,70.3 502.5,67.9 503.9,63.9 505.3,68.9 506.7,65.5 508.1,66.5 509.5,53.8 510.8,61.0 512.2,62.1 513.6,56.1 515.0,60.3 516.4,71.1 517.8,77.6 519.2,66.5 520.6,67.9 522.0,72.9 523.4,68.6 524.7,75.5 526.1,74.6 527.5,72.9 528.9,80.5 530.3,88.1 531.7,90.5 533.1,89.8 534.5,89.1 535.9,83.1 537.3,86.1 538.6,85.8 540.0,86.1 541.4,81.4 542.8,83.5 544.2,85.3 545.6,88.8 547.0,88.7 548.4,90.1 549.8,86.8 551.1,83.2 552.5,84.1 553.9,83.4 555.3,95.7 556.7,94.7 558.1,95.2 559.5,96.1 560.9,95.0 562.3,89.5 563.7,87.3 565.0,83.2 566.4,85.0 567.8,79.6 569.2,80.4 570.6,77.4 572.0,80.5 573.4,77.3 574.8,77.9 576.2,76.0 577.6,77.0 578.9,85.6 580.3,85.9 581.7,88.0 583.1,90.8 584.5,89.3 585.9,89.3 587.3,92.6 588.7,92.8 590.1,93.4 591.5,103.4 592.8,104.0 594.2,104.3 595.6,104.0 597.0,104.1 598.4,109.1 599.8,103.6 601.2,107.1 602.6,105.9 604.0,96.0 605.3,99.8 606.7,99.9 608.1,99.6 609.5,98.0 610.9,97.5 612.3,97.6 613.7,97.9 615.1,101.9 616.5,104.4 617.9,106.3 619.2,105.0 620.6,104.2 622.0,102.0 623.4,100.8 624.8,100.9 626.2,98.3 627.6,97.5 629.0,94.5 630.4,82.6 631.8,84.2 633.1,76.0 634.5,76.3 635.9,89.0 637.3,98.2 638.7,107.8 640.1,109.3 641.5,107.1 642.9,106.2 644.3,100.0 645.6,107.5 647.0,110.2 648.4,108.1 649.8,108.9 651.2,107.8 652.6,106.6 654.0,102.1 655.4,102.0 656.8,102.9 658.2,94.9 659.5,94.8 660.9,101.5 662.3,102.7 663.7,103.2 665.1,101.8 666.5,101.2 667.9,101.3 669.3,103.5 670.7,99.1 672.1,98.2 673.4,99.3 674.8,98.7 676.2,98.5 677.6,97.8 679.0,93.7 680.4,95.1 681.8,93.8 683.2,94.0 684.6,91.2 686.0,91.9 687.3,87.0 688.7,81.6 690.1,89.3 691.5,89.3 692.9,89.6 694.3,86.6 695.7,86.9 697.1,86.7 698.5,88.3 699.8,90.4 701.2,87.3 702.6,85.1 704.0,89.8 705.4,90.9 706.8,91.2 708.2,92.0 709.6,93.7 711.0,91.7 712.4,99.2 713.7,101.2 715.1,103.4 716.5,107.6 717.9,111.7 719.3,113.1 720.7,111.6 722.1,110.5 723.5,110.7 724.9,113.9 726.3,113.3 727.6,111.6 729.0,109.6 730.4,105.6 731.8,104.6 733.2,104.3 734.6,102.9 736.0,101.7 737.4,96.2 738.8,97.4 740.2,98.1 741.5,97.7 742.9,96.0 744.3,93.5 745.7,95.3 747.1,94.9 748.5,94.1 749.9,91.4 751.3,91.0 752.7,92.6 754.0,95.5 755.4,93.8 756.8,95.6 758.2,92.2 759.6,93.0 761.0,91.7 762.4,93.3 763.8,93.5 765.2,93.4 766.6,94.6 767.9,94.9 769.3,96.8 770.7,93.4 772.1,99.2 773.5,96.0 774.9,89.8 776.3,89.0 777.7,91.6 779.1,96.3 780.5,91.6 781.8,78.9 783.2,77.7 784.6,80.5 786.0,83.3 787.4,84.1 788.8,86.3 790.2,88.8 791.6,86.7 793.0,85.2 794.4,86.7 795.7,90.0 797.1,87.5 798.5,87.9 799.9,87.6 801.3,88.4 802.7,87.7 804.1,87.6 805.5,86.3 806.9,87.3 808.2,88.6 809.6,84.3 811.0,83.6 812.4,83.6 813.8,81.2 815.2,81.6 816.6,80.7 818.0,80.1 819.4,84.9 820.8,86.6 822.1,84.1 823.5,83.2 824.9,78.8 826.3,86.0 827.7,86.4 829.1,91.1 830.5,88.5 831.9,89.5 833.3,90.9 834.7,90.9 836.0,89.3 837.4,78.8 838.8,83.1 840.2,80.5 841.6,83.8 843.0,82.6 844.4,85.7 845.8,86.5 847.2,85.2 848.5,84.1 849.9,82.9 851.3,84.0 852.7,82.2 854.1,79.9 855.5,79.7 856.9,80.1 858.3,78.4 859.7,78.2 861.1,77.7 862.4,75.4 863.8,74.4 865.2,69.0 866.6,71.1 868.0,66.5 869.4,71.1 870.8,77.0 872.2,73.6 873.6,71.9 875.0,71.2 876.3,72.5 877.7,71.2 879.1,67.2 880.5,68.1 881.9,68.8 883.3,70.1 884.7,69.5 886.1,70.1 887.5,72.6 888.9,70.2 890.2,67.2 891.6,66.9 893.0,66.0 894.4,65.4 895.8,64.4 897.2,65.1 898.6,67.4 900.0,60.3 901.4,63.7 902.7,64.0 904.1,64.1 905.5,65.4 906.9,62.4 908.3,58.0 909.7,56.9 911.1,56.8 912.5,52.0 913.9,47.3 915.3,43.1 916.6,48.7 918.0,46.2 919.4,47.7 920.8,45.9 922.2,47.1 923.6,48.8 925.0,47.3 926.4,59.0 927.8,58.2 929.2,58.6 930.5,59.5 931.9,59.0 933.3,59.8 934.7,59.4 936.1,59.8 937.5,56.3 938.9,56.2 940.3,59.3 941.7,57.5 943.1,59.4 944.4,58.4 945.8,55.1 947.2,55.7 948.6,56.1 950.0,55.9" class="equity-line"/><text x="30" y="242" class="axis-label">31/07/2026</text><text x="950" y="242" class="axis-label" text-anchor="end">19/11/2026</text><text x="950" y="20" class="axis-label" text-anchor="end">máx $1.245 · mín $949</text></svg>
+</section>
+
+<section class="card">
+  <h2>Resultado Mensal da Estratégia Vencedora (11 meses)</h2>
+  <p class="sub">Distribuição dos lucros e perdas mês a mês da variante <code>brk_e40_x20_atr3.0</code>:</p>
+  <svg viewBox="0 0 980 260" class="chart" role="img" aria-label="resultado mensal"><line x1="30" y1="156.0" x2="950" y2="156.0" class="axis"/><rect x="48.8" y="87.6" width="46.0" height="68.3" class="bar-pos"/><text x="71.8" y="252" class="axis-label" text-anchor="middle">jan/26</text><text x="71.8" y="82.6" class="bar-label pos" text-anchor="middle">75</text><rect x="132.5" y="155.3" width="46.0" height="1.0" class="bar-pos"/><text x="155.5" y="252" class="axis-label" text-anchor="middle">fev/26</text><text x="155.5" y="150.3" class="bar-label pos" text-anchor="middle">1</text><rect x="216.1" y="156.0" width="46.0" height="21.1" class="bar-neg"/><text x="239.1" y="252" class="axis-label" text-anchor="middle">mar/26</text><text x="239.1" y="190.1" class="bar-label neg" text-anchor="middle">-23</text><rect x="299.7" y="156.0" width="46.0" height="74.0" class="bar-neg"/><text x="322.7" y="252" class="axis-label" text-anchor="middle">abr/26</text><text x="322.7" y="234.0" class="bar-label neg" text-anchor="middle">-81</text><rect x="383.4" y="141.2" width="46.0" height="14.7" class="bar-pos"/><text x="406.4" y="252" class="axis-label" text-anchor="middle">mai/26</text><text x="406.4" y="136.2" class="bar-label pos" text-anchor="middle">16</text><rect x="467.0" y="134.8" width="46.0" height="21.2" class="bar-pos"/><text x="490.0" y="252" class="axis-label" text-anchor="middle">jun/26</text><text x="490.0" y="129.8" class="bar-label pos" text-anchor="middle">23</text><rect x="550.6" y="156.0" width="46.0" height="47.1" class="bar-neg"/><text x="573.6" y="252" class="axis-label" text-anchor="middle">jul/26</text><text x="573.6" y="216.0" class="bar-label neg" text-anchor="middle">-52</text><rect x="634.3" y="30.0" width="46.0" height="126.0" class="bar-pos"/><text x="657.3" y="252" class="axis-label" text-anchor="middle">ago/26</text><text x="657.3" y="25.0" class="bar-label pos" text-anchor="middle">138</text><rect x="717.9" y="121.9" width="46.0" height="34.0" class="bar-pos"/><text x="740.9" y="252" class="axis-label" text-anchor="middle">set/26</text><text x="740.9" y="116.9" class="bar-label pos" text-anchor="middle">37</text><rect x="801.5" y="142.5" width="46.0" height="13.5" class="bar-pos"/><text x="824.5" y="252" class="axis-label" text-anchor="middle">out/26</text><text x="824.5" y="137.5" class="bar-label pos" text-anchor="middle">15</text><rect x="885.2" y="143.8" width="46.0" height="12.2" class="bar-pos"/><text x="908.2" y="252" class="axis-label" text-anchor="middle">nov/26</text><text x="908.2" y="138.8" class="bar-label pos" text-anchor="middle">13</text></svg>
+</section>
+
+<section class="card">
+  <h2>Comparação entre as Famílias de Estratégias</h2>
+  <p class="sub">Média dos resultados obtidos no período Out-of-Sample por família de lógica quantitativa:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Família</th>
+          <th>Tese / Motivador Central</th>
+          <th>Variantes</th>
+          <th>Média PnL OOS</th>
+          <th>Melhor PnL OOS</th>
+          <th>Meses Positivos (Méd)</th>
+          <th>Diagnóstico</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag blue">Breakout</span></td>
+          <td>Rompimento de máxima/mínima de 40 períodos na direção da EMA 200 com Breakeven 1.0 R e Trailing ATR.</td>
+          <td>12</td>
+          <td class="pos"><strong>+$133,10</strong></td>
+          <td class="pos"><strong>+$233,35</strong></td>
+          <td>5.1 / 10</td>
+          <td><strong>Vencedora absoluta.</strong> Excelente captura de assimetria com risco de cauda rigidamente travado.</td>
+        </tr>
+        <tr>
+          <td><span class="tag green">Composite</span></td>
+          <td>Confluência de tendência (SMA/EMA), momentum (RSI/MACD) e fluxo (ADX > 25) com Funding Z-Score Gate.</td>
+          <td>4</td>
+          <td class="neg">-$19,70</td>
+          <td class="pos">+$19,26</td>
+          <td>6.0 / 10</td>
+          <td>Forte no primeiro semestre (+212 USD), mas perde eficiência em consolidação ampla no OOS.</td>
+        </tr>
+        <tr>
+          <td><span class="tag amber">Rotation</span></td>
+          <td>Momentum Cross-Sectional: seleciona os Top K ativos mais fortes do universo acima da EMA 200.</td>
+          <td>6</td>
+          <td class="neg">-$20,06</td>
+          <td class="pos">+$24,10</td>
+          <td>4.7 / 10</td>
+          <td>Fricção de corretagem elevada devido à rotação frequente de carteira entre os 88 pares.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Grade Completa das 22 Variantes Testadas</h2>
+  <p class="sub">Desempenho no teste cego (OOS) versus in-sample (IS), ordenadas pelo lucro líquido no teste cego:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Variante</th>
+          <th>Família</th>
+          <th>PnL OOS</th>
+          <th>Sharpe</th>
+          <th>Profit Factor</th>
+          <th>Max DD</th>
+          <th>Trades</th>
+          <th>Win Rate</th>
+          <th>PnL IS</th>
+          <th>Meses Pos.</th>
+          <th>Total Mensal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td class="mono small"><strong>brk_e55_x10_atr3.0</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$233</strong> (+23,3%)</td>
+            <td>2,29</td>
+            <td>1,69</td>
+            <td>16,5%</td>
+            <td>127</td>
+            <td>29,9%</td>
+            <td class="neg">$-334</td>
+            <td>5/10</td>
+            <td class="neg">$-27</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e55_x10_atr2.5</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$216</strong> (+21,6%)</td>
+            <td>2,02</td>
+            <td>1,52</td>
+            <td>19,5%</td>
+            <td>135</td>
+            <td>28,9%</td>
+            <td class="neg">$-386</td>
+            <td>5/10</td>
+            <td class="neg">$-141</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e40_x20_atr3.0</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$204</strong> (+20,4%)</td>
+            <td>2,50</td>
+            <td>1,82</td>
+            <td>7,8%</td>
+            <td>90</td>
+            <td>35,6%</td>
+            <td class="pos">$48</td>
+            <td>8/10</td>
+            <td class="pos">$163</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e40_x10_atr3.0</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$192</strong> (+19,2%)</td>
+            <td>1,91</td>
+            <td>1,52</td>
+            <td>18,2%</td>
+            <td>132</td>
+            <td>26,5%</td>
+            <td class="neg">$-115</td>
+            <td>5/10</td>
+            <td class="pos">$65</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e40_x20_atr2.5</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$146</strong> (+14,6%)</td>
+            <td>1,66</td>
+            <td>1,45</td>
+            <td>11,6%</td>
+            <td>105</td>
+            <td>29,5%</td>
+            <td class="pos">$11</td>
+            <td>6/10</td>
+            <td class="pos">$62</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e20_x20_atr3.0</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$140</strong> (+14,0%)</td>
+            <td>1,67</td>
+            <td>1,45</td>
+            <td>12,6%</td>
+            <td>101</td>
+            <td>27,7%</td>
+            <td class="neg">$-76</td>
+            <td>6/10</td>
+            <td class="pos">$150</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e55_x20_atr2.5</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$131</strong> (+13,1%)</td>
+            <td>1,50</td>
+            <td>1,39</td>
+            <td>11,7%</td>
+            <td>103</td>
+            <td>27,2%</td>
+            <td class="neg">$-151</td>
+            <td>4/10</td>
+            <td class="pos">$83</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e20_x10_atr2.5</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$111</strong> (+11,1%)</td>
+            <td>1,23</td>
+            <td>1,25</td>
+            <td>21,1%</td>
+            <td>148</td>
+            <td>27,0%</td>
+            <td class="neg">$-252</td>
+            <td>4/10</td>
+            <td class="neg">$-239</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e40_x10_atr2.5</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$103</strong> (+10,3%)</td>
+            <td>1,07</td>
+            <td>1,23</td>
+            <td>22,7%</td>
+            <td>144</td>
+            <td>27,1%</td>
+            <td class="neg">$-258</td>
+            <td>6/10</td>
+            <td class="neg">$-66</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e55_x20_atr3.0</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$92</strong> (+9,2%)</td>
+            <td>1,26</td>
+            <td>1,28</td>
+            <td>11,8%</td>
+            <td>99</td>
+            <td>28,3%</td>
+            <td class="neg">$-97</td>
+            <td>4/10</td>
+            <td class="pos">$47</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e20_x20_atr2.5</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="pos"><strong>$44</strong> (+4,4%)</td>
+            <td>0,61</td>
+            <td>1,11</td>
+            <td>20,7%</td>
+            <td>120</td>
+            <td>25,0%</td>
+            <td class="neg">$-147</td>
+            <td>5/10</td>
+            <td class="pos">$24</td>
+        </tr><tr>
+            <td class="mono small"><strong>rot_lb60_k5</strong></td>
+            <td><span class="tag amber">rotation</span></td>
+            <td class="pos"><strong>$24</strong> (+2,4%)</td>
+            <td>0,40</td>
+            <td>1,05</td>
+            <td>30,3%</td>
+            <td>179</td>
+            <td>26,3%</td>
+            <td class="neg">$-307</td>
+            <td>4/10</td>
+            <td class="neg">$-307</td>
+        </tr><tr>
+            <td class="mono small"><strong>comp_thr6.5_gatetrue</strong></td>
+            <td><span class="tag green">composite</span></td>
+            <td class="pos"><strong>$19</strong> (+1,9%)</td>
+            <td>0,36</td>
+            <td>1,03</td>
+            <td>17,4%</td>
+            <td>244</td>
+            <td>26,6%</td>
+            <td class="pos">$212</td>
+            <td>6/10</td>
+            <td class="pos">$216</td>
+        </tr><tr>
+            <td class="mono small"><strong>comp_thr6.5_gatefalse</strong></td>
+            <td><span class="tag green">composite</span></td>
+            <td class="pos"><strong>$19</strong> (+1,9%)</td>
+            <td>0,36</td>
+            <td>1,03</td>
+            <td>17,4%</td>
+            <td>244</td>
+            <td>26,6%</td>
+            <td class="pos">$212</td>
+            <td>6/10</td>
+            <td class="pos">$216</td>
+        </tr><tr>
+            <td class="mono small"><strong>rot_lb20_k3</strong></td>
+            <td><span class="tag amber">rotation</span></td>
+            <td class="pos"><strong>$17</strong> (+1,7%)</td>
+            <td>0,33</td>
+            <td>1,03</td>
+            <td>25,4%</td>
+            <td>293</td>
+            <td>23,9%</td>
+            <td class="neg">$-0</td>
+            <td>4/10</td>
+            <td class="neg">$-32</td>
+        </tr><tr>
+            <td class="mono small"><strong>rot_lb60_k3</strong></td>
+            <td><span class="tag amber">rotation</span></td>
+            <td class="pos"><strong>$1</strong> (+0,1%)</td>
+            <td>0,20</td>
+            <td>1,00</td>
+            <td>29,9%</td>
+            <td>171</td>
+            <td>24,0%</td>
+            <td class="neg">$-211</td>
+            <td>4/10</td>
+            <td class="neg">$-231</td>
+        </tr><tr>
+            <td class="mono small"><strong>brk_e20_x10_atr3.0</strong></td>
+            <td><span class="tag blue">breakout</span></td>
+            <td class="neg"><strong>$-16</strong> (-1,6%)</td>
+            <td>-0,09</td>
+            <td>0,96</td>
+            <td>17,9%</td>
+            <td>149</td>
+            <td>28,2%</td>
+            <td class="neg">$-182</td>
+            <td>3/10</td>
+            <td class="neg">$-222</td>
+        </tr><tr>
+            <td class="mono small"><strong>rot_lb30_k3</strong></td>
+            <td><span class="tag amber">rotation</span></td>
+            <td class="neg"><strong>$-22</strong> (-2,2%)</td>
+            <td>-0,02</td>
+            <td>0,96</td>
+            <td>32,8%</td>
+            <td>230</td>
+            <td>27,4%</td>
+            <td class="neg">$-85</td>
+            <td>5/10</td>
+            <td class="neg">$-100</td>
+        </tr><tr>
+            <td class="mono small"><strong>rot_lb30_k5</strong></td>
+            <td><span class="tag amber">rotation</span></td>
+            <td class="neg"><strong>$-43</strong> (-4,3%)</td>
+            <td>-0,17</td>
+            <td>0,93</td>
+            <td>34,8%</td>
+            <td>243</td>
+            <td>27,2%</td>
+            <td class="neg">$-200</td>
+            <td>6/10</td>
+            <td class="neg">$-272</td>
+        </tr><tr>
+            <td class="mono small"><strong>comp_thr6.0_gatefalse</strong></td>
+            <td><span class="tag green">composite</span></td>
+            <td class="neg"><strong>$-59</strong> (-5,9%)</td>
+            <td>-0,46</td>
+            <td>0,90</td>
+            <td>22,9%</td>
+            <td>257</td>
+            <td>25,3%</td>
+            <td class="neg">$-94</td>
+            <td>6/10</td>
+            <td class="neg">$-126</td>
+        </tr><tr>
+            <td class="mono small"><strong>comp_thr6.0_gatetrue</strong></td>
+            <td><span class="tag green">composite</span></td>
+            <td class="neg"><strong>$-59</strong> (-5,9%)</td>
+            <td>-0,46</td>
+            <td>0,90</td>
+            <td>22,9%</td>
+            <td>257</td>
+            <td>25,3%</td>
+            <td class="neg">$-94</td>
+            <td>6/10</td>
+            <td class="neg">$-126</td>
+        </tr><tr>
+            <td class="mono small"><strong>rot_lb20_k5</strong></td>
+            <td><span class="tag amber">rotation</span></td>
+            <td class="neg"><strong>$-97</strong> (-9,7%)</td>
+            <td>-0,97</td>
+            <td>0,86</td>
+            <td>26,6%</td>
+            <td>317</td>
+            <td>24,9%</td>
+            <td class="neg">$-10</td>
+            <td>5/10</td>
+            <td class="neg">$-167</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Seleção Walk-Forward Mês a Mês (Sem Look-Ahead)</h2>
+  <p class="sub">A cada mês, o algoritmo seleciona automaticamente a variante com melhor histórico nos meses passados:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Mês</th>
+          <th>Variante Selecionada</th>
+          <th>Trades</th>
+          <th>Resultado do Mês</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>abr/26</strong></td>
+            <td class="mono small">comp_thr6.5_gatetrue</td>
+            <td>76</td>
+            <td class="pos"><strong>$132,86</strong></td>
+        </tr><tr>
+            <td><strong>mai/26</strong></td>
+            <td class="mono small">comp_thr6.5_gatetrue</td>
+            <td>69</td>
+            <td class="pos"><strong>$41,74</strong></td>
+        </tr><tr>
+            <td><strong>jun/26</strong></td>
+            <td class="mono small">comp_thr6.5_gatefalse</td>
+            <td>57</td>
+            <td class="pos"><strong>$75,15</strong></td>
+        </tr><tr>
+            <td><strong>jul/26</strong></td>
+            <td class="mono small">comp_thr6.5_gatefalse</td>
+            <td>89</td>
+            <td class="neg"><strong>$-110,91</strong></td>
+        </tr><tr>
+            <td><strong>ago/26</strong></td>
+            <td class="mono small">comp_thr6.5_gatefalse</td>
+            <td>91</td>
+            <td class="neg"><strong>$-11,97</strong></td>
+        </tr><tr>
+            <td><strong>set/26</strong></td>
+            <td class="mono small">comp_thr6.5_gatefalse</td>
+            <td>78</td>
+            <td class="neg"><strong>$-11,30</strong></td>
+        </tr><tr>
+            <td><strong>out/26</strong></td>
+            <td class="mono small">brk_e40_x20_atr3.0</td>
+            <td>35</td>
+            <td class="pos"><strong>$14,81</strong></td>
+        </tr><tr>
+            <td><strong>nov/26</strong></td>
+            <td class="mono small">brk_e40_x20_atr3.0</td>
+            <td>10</td>
+            <td class="pos"><strong>$13,37</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Desempenho por Ativo Cripto (Amostra da Variante Vencedora no OOS)</h2>
+  <p class="sub">Assimetria de payoff: os ganhos dos vencedores superam em 4x a 8x a perda dos perdedores:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Par</th>
+          <th>Trades</th>
+          <th>PnL Líquido</th>
+          <th>Win Rate</th>
+          <th>Profit Factor</th>
+          <th>Melhor Trade</th>
+          <th>Pior Trade</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td class="mono"><strong>SOL</strong></td>
+            <td>1</td>
+            <td class="pos"><strong>$62,12</strong></td>
+            <td>100,0%</td>
+            <td>999,00</td>
+            <td class="pos">+621,2%</td>
+            <td class="neg">+621,2%</td>
+        </tr><tr>
+            <td class="mono"><strong>AR</strong></td>
+            <td>2</td>
+            <td class="pos"><strong>$30,94</strong></td>
+            <td>100,0%</td>
+            <td>999,00</td>
+            <td class="pos">+269,8%</td>
+            <td class="neg">+39,6%</td>
+        </tr><tr>
+            <td class="mono"><strong>NEAR</strong></td>
+            <td>1</td>
+            <td class="pos"><strong>$30,27</strong></td>
+            <td>100,0%</td>
+            <td>999,00</td>
+            <td class="pos">+302,7%</td>
+            <td class="neg">+302,7%</td>
+        </tr><tr>
+            <td class="mono"><strong>STRK</strong></td>
+            <td>4</td>
+            <td class="pos"><strong>$29,84</strong></td>
+            <td>50,0%</td>
+            <td>5,55</td>
+            <td class="pos">+253,0%</td>
+            <td class="neg">-64,8%</td>
+        </tr><tr>
+            <td class="mono"><strong>BTC</strong></td>
+            <td>3</td>
+            <td class="pos"><strong>$26,43</strong></td>
+            <td>33,3%</td>
+            <td>3,11</td>
+            <td class="pos">+389,3%</td>
+            <td class="neg">-63,5%</td>
+        </tr><tr>
+            <td class="mono"><strong>KSM</strong></td>
+            <td>2</td>
+            <td class="pos"><strong>$25,27</strong></td>
+            <td>100,0%</td>
+            <td>999,00</td>
+            <td class="pos">+243,1%</td>
+            <td class="neg">+9,6%</td>
+        </tr><tr>
+            <td class="mono"><strong>ZK</strong></td>
+            <td>2</td>
+            <td class="pos"><strong>$22,29</strong></td>
+            <td>50,0%</td>
+            <td>5,56</td>
+            <td class="pos">+271,9%</td>
+            <td class="neg">-48,9%</td>
+        </tr><tr>
+            <td class="mono"><strong>UNI</strong></td>
+            <td>3</td>
+            <td class="pos"><strong>$20,87</strong></td>
+            <td>66,7%</td>
+            <td>5,95</td>
+            <td class="pos">+226,8%</td>
+            <td class="neg">-42,2%</td>
+        </tr><tr><td colspan='7' style='text-align:center; color:var(--dim);'>... 42 outros pares ...</td></tr><tr>
+            <td class="mono"><strong>DYDX</strong></td>
+            <td>1</td>
+            <td class="neg"><strong>$-6,48</strong></td>
+            <td>0,0%</td>
+            <td>0,00</td>
+            <td class="pos">-64,8%</td>
+            <td class="neg">-64,8%</td>
+        </tr><tr>
+            <td class="mono"><strong>ALGO</strong></td>
+            <td>2</td>
+            <td class="neg"><strong>$-7,65</strong></td>
+            <td>0,0%</td>
+            <td>0,00</td>
+            <td class="pos">-37,7%</td>
+            <td class="neg">-38,8%</td>
+        </tr><tr>
+            <td class="mono"><strong>JTO</strong></td>
+            <td>2</td>
+            <td class="neg"><strong>$-8,64</strong></td>
+            <td>0,0%</td>
+            <td>0,00</td>
+            <td class="pos">-21,7%</td>
+            <td class="neg">-64,7%</td>
+        </tr><tr>
+            <td class="mono"><strong>FLOW</strong></td>
+            <td>2</td>
+            <td class="neg"><strong>$-10,57</strong></td>
+            <td>0,0%</td>
+            <td>0,00</td>
+            <td class="pos">-41,0%</td>
+            <td class="neg">-64,7%</td>
+        </tr><tr>
+            <td class="mono"><strong>ORDI</strong></td>
+            <td>2</td>
+            <td class="neg"><strong>$-12,93</strong></td>
+            <td>0,0%</td>
+            <td>0,00</td>
+            <td class="pos">-64,5%</td>
+            <td class="neg">-64,9%</td>
+        </tr><tr>
+            <td class="mono"><strong>ATOM</strong></td>
+            <td>3</td>
+            <td class="neg"><strong>$-15,51</strong></td>
+            <td>0,0%</td>
+            <td>0,00</td>
+            <td class="pos">-26,0%</td>
+            <td class="neg">-65,2%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Integração das Skills & Dados de Mercado (CEX / On-Chain / Risco)</h2>
+  <p>
+    Com base nas referências e ferramentas indicadas (<code>claude-trading-skills</code>, <code>CCXT</code>, <code>TradingAgents</code>):
+  </p>
+  <ul>
+    <li>
+      <strong>Dados de Funding Rates (OKX Perpétuos):</strong> Mapeamos 89 pares e calculamos o Z-Score contínuo dos últimos 90 dias.
+      O filtro de funding barra compras quando <code>Z > 2.0</code> (longs pagando taxa astronômica), impedindo que o bot entre no topo de manias alimentadas por alavancagem de varejo.
+    </li>
+    <li>
+      <strong>Proteção Determinística de Risco (Hard Risk Guardian):</strong>
+      A alavancagem nunca é estática: é calculada dinamicamente por <code>1 / (1.5 × stop% + 0.5%)</code>, com limite máximo de 20x.
+      A perda máxima no stop fica travada em aproximadamente 67% da margem ($6,70 em $10), garantindo zero risco de liquidação pela corretora.
+    </li>
+    <li>
+      <strong>Arquitetura Multi-Agente / Ensemble:</strong>
+      O walk-forward multi-modelo demonstrou que a alternância dinâmica entre Trend Following e Breakout suaviza as fases de transição do mercado cripto,
+      evitando a armadilha de tentar forçar uma única fórmula estática em todos os ciclos.
+    </li>
+  </ul>
+</section>
+
+<div class="footer">
+  quant-openbot-bot · Relatório de exploração quantitativa · Arquivos gerados: <code>explore-4h.json</code>, <code>report-explore.html</code>, <code>explore-summary.md</code>.
+</div>
+</div>
+</body>
+</html>

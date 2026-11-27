@@ -1,0 +1,65 @@
+# Binários compilados
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Build intermediário
+*.test
+*.out
+vendor/
+
+# Bancos SQLite (dados locais, nunca versionar)
+*.db
+*.db-wal
+*.db-shm
+quant.db*
+
+# Credenciais e segredos (NUNCA versionar)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.json.credentials
+credentials*.json
+okx-*.json
+lighter-*.json
+
+# Logs de execução
+*.log
+engine.log
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Dados compactados de auditoria (grandes demais para git)
+audit/data/*.json.gz
+audit/marks/*.json.gz
+audit/protection/*.json.gz
+audit/l2/*.json.gz
+audit/*.json.gz
+audit/*.bundle
+
+# Artefatos temporários de auditoria
+audit/l2/work/
+audit/__pycache__/
+
+# IDE e editores
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Scratchpad do Claude Code
+.claude/
+
+# Omreplay binário solto
+omreplay

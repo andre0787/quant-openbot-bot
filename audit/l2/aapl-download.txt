@@ -1,0 +1,1 @@
+http=200 bytes=14170453 seconds=3.364947 bytes_per_sec=4211196

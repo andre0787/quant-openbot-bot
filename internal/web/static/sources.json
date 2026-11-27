@@ -1,0 +1,14 @@
+[
+  {
+    "file": "htmx.min.js",
+    "source": "https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js",
+    "sha256": "e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447",
+    "bytes": 50917
+  },
+  {
+    "file": "alpine.min.js",
+    "source": "https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js",
+    "sha256": "b600e363d99d95444db54acbfb2deffec9ae792aa99a09229bcda078e5b55643",
+    "bytes": 44758
+  }
+]

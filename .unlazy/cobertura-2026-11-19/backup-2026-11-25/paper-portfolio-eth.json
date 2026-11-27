@@ -1,0 +1,202 @@
+{
+  "outbox_order": [
+    "CLOSE/POS-ETH-USDT-SWAP-1795269917",
+    "OPEN/ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z"
+  ],
+  "legacy_daily": {
+    "date": "2026-11-23",
+    "starting_equity": 1000.446952861359,
+    "realized_pnl": 0,
+    "trades_count": 0,
+    "wins": 0,
+    "losses": 0
+  },
+  "market_margin": {
+    "regime": "NEUTRAL_STANDARD",
+    "total_margin_cap_pct": 35,
+    "trend_margin_pct": 25,
+    "dca_margin_pct": 10,
+    "min_free_cash_pct": 65,
+    "max_risk_per_trade_pct": 0.75,
+    "reason": "Regime Neutro / Padrão: Operação Balanceada Proporção Áurea 1/3 Margem e 2/3 Caixa • Teto 35% Margem (25% Trend + 10% DCA), 65% Caixa Livre"
+  },
+  "schema_version": 1,
+  "cash_events": [
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-24T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-24T08:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.000043769025856289988"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-24T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-24T16:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.000223088253573857602"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-25T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T00:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.003948476740150840536"
+    }
+  ],
+  "outbox": {
+    "CLOSE/POS-ETH-USDT-SWAP-1795269917": {
+      "id": "CLOSE/POS-ETH-USDT-SWAP-1795269917",
+      "type": "CLOSE",
+      "message": "🎯 [QUANT ENGINE] Operação Encerrada\n• Ativo: ETH-USDT-SWAP (1H)\n• Operação: LONG\n• Motivo da Saída: Reversão de Sinal (LONG -\u003e SHORT)\n• Preço de Entrada: $1700.9400 -\u003e Preço de Saída: $1682.9134\n• PnL Líquido: $-1.00 (-9.97% sobre margem de $10.00)\n• Saldo Atualizado: $999.00 (Capital Total: $999.14)\n• Slots Disponíveis: 15 / 15",
+      "trade": {
+        "position_id": "POS-ETH-USDT-SWAP-1795269917",
+        "fees": 0.08554428377838137,
+        "id": "POS-ETH-USDT-SWAP-1795269917",
+        "symbol": "ETH-USDT-SWAP",
+        "class": "Cripto",
+        "timeframe": "1H",
+        "strategy": "ETH Alavancado",
+        "side": "LONG",
+        "entry_time": "2026-11-21T14:05:17.533969827Z",
+        "exit_time": "2026-11-24T03:05:21.685881838Z",
+        "entry_price": 1700.94,
+        "exit_price": 1682.91335,
+        "margin": 10,
+        "leverage": 8.6,
+        "pnl": -0.9969767270156502,
+        "return_pct": -9.9697672701565,
+        "reason": "Reversão de Sinal (LONG -\u003e SHORT)"
+      }
+    },
+    "OPEN/ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z": {
+      "id": "OPEN/ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "type": "OPEN",
+      "message": "🚀 [QUANT ENGINE] Nova Posição Aberta\n• Ativo: ETH-USDT-SWAP (Cripto)\n• Operação: SHORT (SHORT)\n• Preço Entrada: $1682.9100\n• Margem Alocada: $9.76 · Alavancagem: 5.0x (Nocional: $48.80)\n• Stop Loss Inicial: $1753.2200 (Risco: -4.18%)\n• Trailing Breakeven: $1630.1775 (+0,75 R)\n• Alvo Parcial 1 (Scale-Out 50%): $1577.4450 (+1,5 R)\n• Alvo Final / Take Profit: $1507.1350 (+2,5 R)\n• Time-Stop Limite: 0h\n• Estratégia: ETH Alavancado (1H)\n• Horário: 24/11 00:00",
+      "position": {
+        "entry_spread": 0.01,
+        "tick_size": 0.01,
+        "lot_size": 0.001,
+        "min_size": 0.001,
+        "funding_cost_reserve": 0.0003923885844,
+        "last_funding_at": "0001-01-01T00:00:00Z",
+        "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+        "symbol": "ETH-USDT-SWAP",
+        "class": "Cripto",
+        "timeframe": "1H",
+        "strategy_key": "eth-leveraged",
+        "strategy": "ETH Alavancado",
+        "side": "SHORT",
+        "entry_time": "2026-11-24T03:05:21.685881838Z",
+        "entry_price": 1682.91,
+        "stop_loss": 1753.22,
+        "initial_stop_loss": 1753.22,
+        "take_profit": 1507.135,
+        "breakeven_triggered": false,
+        "breakeven_price": 1630.1775,
+        "margin": 9.760878,
+        "leverage": 5,
+        "notional": 48.80439,
+        "size": 0.029,
+        "current_price": 1683.26,
+        "unrealized_pnl": -0.068824395,
+        "unrealized_pnl_pct": -0.70510455104551,
+        "peak_price": 1682.91,
+        "target_1_price": 1577.445
+      }
+    }
+  },
+  "notification_ids": {
+    "CLOSE/POS-ETH-USDT-SWAP-1795269917": true,
+    "OPEN/ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z": true
+  },
+  "day_equity_peak": 999.813491532004,
+  "consumed_signals": {
+    "ETH-USDT-SWAP/1H/eth-leveraged": "2026-11-24T03:00:00Z"
+  },
+  "initial_equity": 1000,
+  "current_equity": 999.785927757004,
+  "cash_balance": 989.246360607004,
+  "allocated_margin": 9.760878,
+  "max_margin_pct": 35,
+  "trend_margin_pct": 25,
+  "dca_margin_pct": 10,
+  "dca_symbols": [
+    "SOL-USDT-SWAP",
+    "NEAR-USDT-SWAP",
+    "BTC-USDT-SWAP",
+    "ETH-USDT-SWAP",
+    "SUI-USDT-SWAP"
+  ],
+  "max_parallel": 15,
+  "margin_per_trade": 10,
+  "fee_rate": 0.0005,
+  "slippage": 0.0002,
+  "positions": {
+    "ETH-USDT-SWAP": {
+      "accrued_funding": 0.004215334019580988,
+      "entry_spread": 0.01,
+      "tick_size": 0.01,
+      "lot_size": 0.001,
+      "min_size": 0.001,
+      "funding_cost_reserve": 0.0003923885844,
+      "last_funding_at": "2026-11-25T00:00:00Z",
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "symbol": "ETH-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy_key": "eth-leveraged",
+      "strategy": "ETH Alavancado",
+      "side": "SHORT",
+      "entry_time": "2026-11-24T03:05:21.685881838Z",
+      "entry_price": 1682.91,
+      "stop_loss": 1753.22,
+      "initial_stop_loss": 1753.22,
+      "take_profit": 1507.135,
+      "breakeven_triggered": false,
+      "breakeven_price": 1630.1775,
+      "margin": 9.760878,
+      "leverage": 5,
+      "notional": 48.80439,
+      "size": 0.029,
+      "current_price": 1654.05,
+      "unrealized_pnl": 0.77868915,
+      "unrealized_pnl_pct": 7.97765477654777,
+      "peak_price": 1653.1,
+      "target_1_price": 1577.445
+    }
+  },
+  "closed_trades": [
+    {
+      "position_id": "POS-ETH-USDT-SWAP-1795269917",
+      "fees": 0.08554428377838137,
+      "id": "POS-ETH-USDT-SWAP-1795269917",
+      "symbol": "ETH-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "ETH Alavancado",
+      "side": "LONG",
+      "entry_time": "2026-11-21T14:05:17.533969827Z",
+      "exit_time": "2026-11-24T03:05:21.685881838Z",
+      "entry_price": 1700.94,
+      "exit_price": 1682.91335,
+      "margin": 10,
+      "leverage": 8.6,
+      "pnl": -0.9969767270156502,
+      "return_pct": -9.9697672701565,
+      "reason": "Reversão de Sinal (LONG -\u003e SHORT)"
+    }
+  ],
+  "daily_stats": {
+    "date": "2026-11-25",
+    "starting_equity": 999.0534251852639,
+    "realized_pnl": 0.00394847674015084,
+    "trades_count": 0,
+    "wins": 0,
+    "losses": 0
+  },
+  "updated_at": "2026-11-25T03:00:32.573123524Z",
+  "active_regime_mode": "NEUTRAL_STANDARD",
+  "current_margin_cap_pct": 35,
+  "min_free_cash_pct": 65
+}

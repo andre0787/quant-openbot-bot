@@ -1,0 +1,173 @@
+{
+ "day": "2026-11-24",
+ "fetched_at": "2026-11-24T00:23:09.033003Z",
+ "instruments": {
+  "AAPL-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "AAPL-USDT-SWAP",
+   "listTime": "1772612100000",
+   "lotSz": "0.01",
+   "minSz": "0.01",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.01"
+  },
+  "ARB-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "10",
+   "instId": "ARB-USDT-SWAP",
+   "listTime": "1679580094937",
+   "lotSz": "0.1",
+   "minSz": "0.1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.00001"
+  },
+  "BTC-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "0.01",
+   "instId": "BTC-USDT-SWAP",
+   "listTime": "1573557408000",
+   "lotSz": "0.01",
+   "minSz": "0.01",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.1"
+  },
+  "ETH-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "0.1",
+   "instId": "ETH-USDT-SWAP",
+   "listTime": "1573557408000",
+   "lotSz": "0.01",
+   "minSz": "0.01",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.01"
+  },
+  "HYPE-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "0.1",
+   "instId": "HYPE-USDT-SWAP",
+   "listTime": "1740121200506",
+   "lotSz": "1",
+   "minSz": "1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.001"
+  },
+  "INJ-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "0.1",
+   "instId": "INJ-USDT-SWAP",
+   "listTime": "1701345300667",
+   "lotSz": "1",
+   "minSz": "1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.001"
+  },
+  "LINK-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "LINK-USDT-SWAP",
+   "listTime": "1582888608000",
+   "lotSz": "0.1",
+   "minSz": "0.1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.001"
+  },
+  "NEAR-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "10",
+   "instId": "NEAR-USDT-SWAP",
+   "listTime": "1608544800000",
+   "lotSz": "0.1",
+   "minSz": "0.1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.001"
+  },
+  "NVDA-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "NVDA-USDT-SWAP",
+   "listTime": "1772607600000",
+   "lotSz": "0.01",
+   "minSz": "0.01",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.01"
+  },
+  "PYTH-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "10",
+   "instId": "PYTH-USDT-SWAP",
+   "listTime": "1700492100712",
+   "lotSz": "1",
+   "minSz": "1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.00001"
+  },
+  "SOL-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "SOL-USDT-SWAP",
+   "listTime": "1611298800000",
+   "lotSz": "0.01",
+   "minSz": "0.01",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.01"
+  },
+  "SUI-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "SUI-USDT-SWAP",
+   "listTime": "1683258900891",
+   "lotSz": "1",
+   "minSz": "1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.0001"
+  },
+  "TSLA-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "TSLA-USDT-SWAP",
+   "listTime": "1772010000000",
+   "lotSz": "0.01",
+   "minSz": "0.01",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.01"
+  },
+  "UNI-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "1",
+   "instId": "UNI-USDT-SWAP",
+   "listTime": "1600317000000",
+   "lotSz": "1",
+   "minSz": "1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.001"
+  },
+  "XAU-USDT-SWAP": {
+   "ctMult": "1",
+   "ctVal": "0.001",
+   "instId": "XAU-USDT-SWAP",
+   "listTime": "1744192800563",
+   "lotSz": "1",
+   "minSz": "1",
+   "settleCcy": "USDT",
+   "state": "live",
+   "tickSz": "0.1"
+  }
+ },
+ "response_sha256": "e394052bb8ee7a6f71dacad7ce6e37661b5f24b7b5ecaf5e85a2adb32c24cea7",
+ "source": "https://www.okx.com/api/v5/public/instruments?instType=SWAP"
+}

@@ -1,0 +1,46 @@
+OKX demo/testnet blocker — evidência coletada em 15/11/2026
+============================================================
+
+Conta: conta principal OKX, sessão autenticada, idioma pt-BR, moeda BRL.
+Modo: "Trading simulado" selecionado (chaves de API de demonstração).
+
+1) Perpétuos indisponíveis na região
+------------------------------------
+URL: https://www.okx.com/pt-br/trade-futures/btc-usdt-swap
+Texto da página (íntegra do aviso):
+
+  "Este produto não está disponível no momento
+   Este produto não está disponível no momento em seu país ou região
+   devido às leis e regulamentações locais."
+
+Mesmo com "Trading simulado" ativo, o produto de futuros/perpétuos não abre.
+Consequência: instrumentos BTC-USDT-SWAP / BTC-USDC-SWAP não podem ser
+negociados nem em demonstração a partir desta conta/região. Nenhuma tentativa
+de contornar a restrição de região foi feita.
+
+2) Formulário de criação de chave de API oferece apenas Spot
+-----------------------------------------------------------
+URL: https://www.okx.com/pt-br/account/my-api/batch-add
+Seção "Permissões > Mercados", texto literal:
+
+  "Mercados
+   Spot
+   Cripto
+   0 adicionado(s)
+   Adicionar
+   Adicione pelo menos 1 mercado e 1 cripto"
+
+Não existe opção de Futuros/Perpétuos/Swap no seletor de mercados desta conta.
+
+3) Criação da chave não concluída
+---------------------------------
+Rascunho criado como "QuantOpenBot-Demo" com permissões Ler + Negociar e
+passphrase válida (armazenada em arquivo 0600 fora do projeto). O botão
+"Enviar tudo" permanece desabilitado porque falta selecionar 1 mercado e 1
+cripto, e a emissão final exige verificação em dois fatores (código de
+e-mail/autenticador) que depende do titular da conta.
+
+Conclusão: G4 não pode ser verificado com perpétuos OKX nesta conta. O caminho
+autenticado viável para perpétuos é a Lighter Testnet; alternativamente, seria
+necessário escolher outra corretora demo com perpétuos liberados no Brasil e
+implementar o adaptador correspondente.

@@ -1,0 +1,709 @@
+{{define "state"}}
+{{$snap := .Snapshot}}
+<div class="status-banner {{if $snap.KillSwitchActive}}banner-danger{{else}}banner-success{{end}}">
+  <div class="status-left">
+    <span class="status-pulse {{if $snap.KillSwitchActive}}pulse-red{{else}}pulse-green{{end}}"></span>
+    <div>
+      <span class="status-title">
+        {{if $snap.KillSwitchActive}}
+          PARADA DE EMERGÊNCIA ATIVA · Kill-Switch Acionado
+        {{else}}
+          Motor de execução · Hard Risk Guardian
+        {{end}}
+      </span>
+      <span class="status-desc">
+        {{if $snap.KillSwitchActive}}
+          Novas entradas estão suspensas.
+        {{else}}
+          Modo {{if eq $snap.ExecutionMode "paper"}}Simulação local{{else if $snap.ExecutionMode}}{{$snap.ExecutionMode}}{{else}}inicializando{{end}} · Teto de alavancagem {{printf "%.1f" $snap.MaxLeverage}}x
+        {{end}}
+      </span>
+    </div>
+  </div>
+  <div class="status-right">
+    <span class="badge {{if eq $snap.Reconciliation "DRIFT"}}badge-danger{{else}}badge-neutral{{end}}">
+      Reconciliação · {{if $snap.Reconciliation}}{{$snap.Reconciliation}}{{else}}Indisponível{{end}}
+    </span>
+    <span class="timestamp-label">Ciclo: {{$snap.Timestamp}}</span>
+  </div>
+</div>
+
+{{if eq $snap.DataSource "synthetic"}}
+<div class="alert-box alert-warning">
+  <strong>Aviso de Conectividade:</strong> Feed de mercado em modo sintético. Ordens reais bloqueadas até restabelecimento do feed.
+</div>
+{{end}}
+
+{{if eq $snap.Reconciliation "DRIFT"}}
+<div class="alert-box alert-danger">
+  <strong>Alerta de Reconciliação (DRIFT):</strong> Divergência detectada entre a posição interna e a exchange. Novas entradas bloqueadas:
+  <ul>{{range $snap.ReconciliationIssues}}<li>{{.}}</li>{{end}}</ul>
+</div>
+{{end}}
+
+<!-- Linha de KPIs Principais -->
+<section class="kpi-grid" aria-live="polite">
+  <div class="card kpi-card">
+    <div class="kpi-header">
+      <span class="kpi-title">Capital Total</span>
+      <span class="kpi-badge badge-blue">{{if eq $snap.ExecutionMode "paper"}}Simulação local{{else}}{{$snap.ExecutionMode}}{{end}}</span>
+    </div>
+    <div class="kpi-value text-emerald">${{printf "%.2f" $snap.EquityUSDC}}</div>
+    <div class="kpi-footer">Teto de risco de {{printf "%.2f" $snap.MaxRiskPct}}% por operação</div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-header">
+      <span class="kpi-title">Drawdown Diário</span>
+      <span class="kpi-badge {{if gt $snap.DailyDrawdownPct 2.0}}badge-danger{{else if gt $snap.DailyDrawdownPct 1.0}}badge-warning{{else}}badge-success{{end}}">
+        Limite {{printf "%.2f" $snap.MaxDailyDDPct}}%
+      </span>
+    </div>
+    <div class="kpi-value {{if gt $snap.DailyDrawdownPct 2.0}}text-rose{{else}}text-slate{{end}}">
+      {{printf "%.2f" $snap.DailyDrawdownPct}}%
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" style="width: {{if gt $snap.DailyDrawdownPct 3.0}}100{{else if gt $snap.DailyDrawdownPct 2.0}}80{{else if gt $snap.DailyDrawdownPct 1.0}}50{{else if gt $snap.DailyDrawdownPct 0.0}}25{{else}}0{{end}}%;"></div>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-header">
+      <span class="kpi-title">Regime de Mercado</span>
+      <span class="kpi-badge badge-cyan">{{$snap.CurrentRegime}}</span>
+    </div>
+    <div class="kpi-indicators">
+      <div class="indicator-item">
+        <span class="ind-name">Bullish Score</span>
+        <span class="ind-val text-amber">{{printf "%.1f" $snap.Indicators.BullishScore}}/9.5</span>
+      </div>
+      <div class="indicator-item">
+        <span class="ind-name">ADX 14</span>
+        <span class="ind-val">{{printf "%.1f" $snap.Indicators.ADX14}}</span>
+      </div>
+      <div class="indicator-item">
+        <span class="ind-name">RSI 14</span>
+        <span class="ind-val">{{printf "%.1f" $snap.Indicators.RSI14}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-header">
+      <span class="kpi-title">Ativo Primário</span>
+      <span class="kpi-badge badge-purple">{{$snap.Symbol}}</span>
+    </div>
+    <div class="kpi-value text-slate">${{printf "%.2f" $snap.Price}}</div>
+    <div class="kpi-indicators mt-1">
+      <div class="indicator-item">
+        <span class="ind-name">Funding 8h</span>
+        <span class="ind-val {{if gt $snap.FundingRate8hPct 0.05}}text-rose{{else}}text-emerald{{end}}">{{printf "%.4f" $snap.FundingRate8hPct}}%</span>
+      </div>
+      <div class="indicator-item">
+        <span class="ind-name">Fonte Feed</span>
+        <span class="ind-val text-cyan">{{$snap.DataSource}}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section-container">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Posição do Motor de Execução</h2>
+      <p class="section-subtitle">Ativo configurado · {{$snap.Symbol}}</p>
+    </div>
+  </div>
+
+  <div class="slots-grid">
+    
+    <div class="slot-card {{if $snap.OpenPosition}}slot-active{{else}}slot-empty{{end}}">
+      <div class="slot-header">
+        <span class="slot-tag">{{$snap.Symbol}}</span>
+        {{with $snap.OpenPosition}}
+          <span class="badge {{if eq .Side "LONG"}}badge-success{{else}}badge-danger{{end}}">{{.Side}}</span>
+        {{else}}
+          <span class="badge badge-neutral">Livre</span>
+        {{end}}
+      </div>
+      {{with $snap.OpenPosition}}
+        <div class="slot-body">
+          <div class="slot-asset">{{.Symbol}}</div>
+          <div class="slot-meta">
+            <div><span>Entrada:</span> <strong>${{printf "%.4f" .EntryPrice}}</strong></div>
+            <div><span>Tamanho:</span> <strong>{{printf "%.4f" .Size}}</strong></div>
+            <div><span>Notional:</span> <strong>${{printf "%.2f" .NotionalUSD}}</strong></div>
+            <div><span>Alavancagem:</span> <strong>{{printf "%.1f" .Leverage}}x</strong></div>
+            <div><span>Stop Loss:</span> <strong class="text-rose">${{printf "%.4f" .StopLoss}}</strong></div>
+            <div><span>Take Profit:</span> <strong class="text-emerald">${{printf "%.4f" .TakeProfit}}</strong></div>
+          </div>
+          <div class="slot-pnl {{if ge .UnrealizedPnL 0.0}}pnl-pos{{else}}pnl-neg{{end}}">
+            <span>PnL Não Realizado:</span>
+            <strong>{{if ge .UnrealizedPnL 0.0}}+{{end}}${{printf "%.2f" .UnrealizedPnL}}</strong>
+          </div>
+        </div>
+      {{else}}
+        <div class="slot-body slot-empty-body">
+          <div class="empty-icon">⏳</div>
+          <div class="empty-text">Sem posição aberta</div>
+        </div>
+      {{end}}
+    </div>
+
+  </div>
+</section>
+
+{{if .Paper}}
+<section class="table-card">
+  <h2 class="section-title">Histórico PAPER</h2>
+  {{if .Paper.RequiresReconciliation}}
+  <p class="alert-box alert-warning">Reconciliação pendente. Novas entradas bloqueadas.</p>
+  {{range $book, $origin := .Paper.Origins}}
+  <p>{{$book}} · Caixa a reconciliar USD {{$origin.CashDifference.StringFixed 2}} · Margem a reconciliar USD {{$origin.MarginDifference.StringFixed 2}}</p>
+  {{end}}
+  {{end}}
+  <p>Caixa a reconciliar USD {{.Paper.Reconciliation.CashDifference.StringFixed 2}} · Margem a reconciliar USD {{.Paper.Reconciliation.MarginDifference.StringFixed 2}}</p>
+  <p>Taxas registradas USD {{.Paper.Reconciliation.Fees.StringFixed 2}} · Funding USD {{.Paper.Reconciliation.Funding.StringFixed 2}} · Ajustes USD {{.Paper.Reconciliation.Adjustments.StringFixed 2}}</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Horário UTC</th><th>Ativo</th><th>Estratégia</th><th>Saída</th><th>PnL</th></tr></thead>
+    <tbody>
+      {{range .Paper.Trades}}
+      <tr><td>{{.ExitTime.Format "02/01 15:04"}}</td><td>{{.Symbol}}</td><td>{{.Strategy}}</td><td>{{if .Partial}}Parcial{{else}}Final{{end}}</td><td>USD {{printf "%.2f" .PnL}}</td></tr>
+      {{else}}<tr><td colspan="5">Nenhuma saída registrada</td></tr>{{end}}
+    </tbody>
+  </table></div>
+</section>
+{{else if .PaperUnavailable}}<p class="alert-box alert-warning">Histórico PAPER indisponível.</p>{{end}}
+<section class="section-container">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Varredura de Estratégias</h2>
+      <p class="section-subtitle">15 ativos homologados · Dados públicos da OKX</p>
+    </div>
+    <span class="badge badge-cyan">{{.Monitor.Ready}} de {{len .Monitor.Assets}} ativos avaliados em 2h e 4h</span>
+  </div>
+  {{if .Monitor.Error}}<p class="alert-box alert-warning">{{.Monitor.Error}}</p>{{end}}
+  {{if not .Monitor.CheckedAt.IsZero}}<p class="timestamp-label">Última varredura · {{.Monitor.CheckedAt.Format "02/01/2006 15:04:05 UTC"}}</p>{{end}}
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Ativo</th><th>Classe</th><th>Status</th><th>Open interest (USD)</th><th>Leituras e sinais</th></tr></thead>
+        <tbody>
+          {{range .Monitor.Assets}}
+          <tr>
+            <td><strong>{{.Symbol}}</strong></td>
+            <td>{{.Class}}</td>
+            <td>{{.Status}}</td>
+            <td>${{printf "%.0f" .OIUSD}}</td>
+            <td>
+            {{range .Readings}}
+              <div><strong>{{.Timeframe}}</strong>
+              {{if eq .Status "Avaliado"}}
+                {{range .Signals}}<div>{{.Strategy}} · <strong>{{.Side}}</strong> · Fech. {{printf "%.8g" .ReferencePrice}} · Stop de referência {{printf "%.8g" .ReferenceStop}}</div>{{else}}Sem novo sinal{{end}}
+                <div class="timestamp-label">{{.ClosedAt.Format "02/01 15:04 UTC"}}</div>
+              {{else}}<span class="badge badge-warning">{{.Status}}</span>{{end}}
+              </div>
+            {{end}}
+            </td>
+          </tr>
+          {{else}}<tr><td colspan="5" class="text-center py-4">{{if .Monitor.Error}}Aguardando nova consulta à OKX.{{else}}Aguardando a primeira varredura.{{end}}</td></tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Grade de Decisões e Grid -->
+<div class="bottom-grid">
+  <!-- Histórico de Decisões -->
+  <section class="card">
+    <div class="card-inner-header">
+      <h2 class="card-title">Auditoria do Hard Risk Guardian & Decisões Recentes</h2>
+      <span class="timestamp-label">Últimas 20 análises</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Horário (UTC)</th>
+            <th>Ação Proposta</th>
+            <th>Decisão do Guardian</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Decisions}}
+          <tr>
+            <td>{{.Timestamp}}</td>
+            <td><strong>{{.Proposal.ProposedAction}}</strong> ({{.Proposal.Symbol}})</td>
+            <td>
+              {{if .Result.Approved}}
+                <span class="badge badge-success">Aprovada · Risco OK</span>
+              {{else}}
+                <span class="badge badge-danger">Rejeitada: {{.Result.RejectionReason}}</span>
+              {{end}}
+            </td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="3" class="text-center py-4">Nenhuma decisão registrada ainda no ciclo atual.</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Grid Pendente -->
+  <section class="card">
+    <div class="card-inner-header">
+      <h2 class="card-title">Grid pendente</h2>
+      <span class="timestamp-label">Escada finita de proteção</span>
+    </div>
+    {{with .Grid}}
+      <p class="text-muted mb-2">Escada finita · 5 níveis de cada lado · uma posição por vez</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Lado</th>
+              <th>Preço Alvo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Levels}}
+            <tr>
+              <td><span class="badge {{if eq .Side "BUY"}}badge-success{{else}}badge-danger{{end}}">{{.Side}}</span></td>
+              <td>${{printf "%.4f" .Price}}</td>
+              <td>
+                {{if .Consumed}}
+                  <span class="badge badge-neutral">Consumido</span>
+                {{else}}
+                  <span class="badge badge-cyan">Pendente</span>
+                {{end}}
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    {{else}}
+      <div class="empty-box">
+        <p class="text-muted">Nenhum grid configurado.</p>
+      </div>
+    {{end}}
+  </section>
+</div>
+{{end}}
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central de Investimentos Automatizada</title>
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/alpine.min.js" defer></script>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-hover: #1e293b;
+      --border-card: #1e293b;
+      --border-subtle: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.15);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.15);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.15);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 1.5rem;
+      min-height: 100vh;
+    }
+    main { max-width: 1320px; margin: 0 auto; }
+    
+    /* Top Navigation Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-card);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand-group { display: flex; align-items: center; gap: 1rem; }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .brand-text h1 { font-size: 1.45rem; font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+    .brand-text p { font-size: 0.85rem; color: var(--text-muted); }
+    
+    .header-actions { display: flex; align-items: center; gap: 1rem; }
+    .btn-killswitch {
+      background: #dc2626;
+      color: white;
+      border: 1px solid #ef4444;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-killswitch:hover { background: #b91c1c; }
+    .btn-killswitch:active { transform: scale(0.98); }
+    .btn-killswitch:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+    /* Modal */
+    [role="dialog"] {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 500px;
+      background: #111827;
+      padding: 2rem;
+      border: 2px solid #ef4444;
+      border-radius: 14px;
+      z-index: 100;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 99;
+      backdrop-filter: blur(4px);
+    }
+    .modal-title { font-size: 1.25rem; font-weight: 700; color: #ef4444; margin-bottom: 0.75rem; }
+    .modal-text { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .modal-buttons { display: flex; justify-content: flex-end; gap: 0.75rem; }
+    .btn-cancel {
+      background: #334155;
+      color: #f8fafc;
+      border: 0;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-confirm-kill {
+      background: #dc2626;
+      color: white;
+      border: 0;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #feedback {
+      margin-bottom: 1rem;
+      min-height: 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Status Banners */
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .banner-success { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .banner-danger { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .status-left { display: flex; align-items: center; gap: 0.9rem; }
+    .status-title { display: block; font-weight: 700; font-size: 1rem; color: #fff; }
+    .status-desc { display: block; font-size: 0.85rem; color: var(--text-muted); }
+    .status-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; }
+    .timestamp-label { font-size: 0.75rem; color: #64748b; font-mono; }
+
+    /* Pulsing Dots */
+    .status-pulse { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .pulse-green { background: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulseGreen 2s infinite; }
+    .pulse-red { background: #ef4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); animation: pulseRed 2s infinite; }
+    @keyframes pulseGreen { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+    @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+    /* Alert Boxes */
+    .alert-box { padding: 0.9rem 1.2rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.9rem; }
+    .alert-warning { background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.4); color: #fef3c7; }
+    .alert-danger { background: var(--rose-bg); border: 1px solid rgba(244, 63, 94, 0.4); color: #ffe4e6; }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+    .kpi-title { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.4rem; letter-spacing: -0.02em; }
+    .kpi-footer { font-size: 0.75rem; color: #64748b; margin-top: 0.4rem; }
+    
+    .kpi-indicators { display: flex; gap: 0.8rem; margin-top: 0.2rem; margin-bottom: 0.2rem; }
+    .indicator-item { display: flex; flex-direction: column; }
+    .ind-name { font-size: 0.7rem; color: #64748b; }
+    .ind-val { font-size: 0.9rem; font-weight: 700; color: #cbd5e1; }
+
+    /* Progress Bar */
+    .progress-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 3px; overflow: hidden; margin-top: 0.4rem; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #10b981, #f59e0b); border-radius: 3px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-success { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-danger { background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); }
+    .badge-warning { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-cyan { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(168, 85, 247, 0.3); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.3); }
+    .badge-neutral { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+
+    /* Section Containers */
+    .section-container { margin-bottom: 1.5rem; }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .section-title { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .section-subtitle { font-size: 0.825rem; color: var(--text-muted); }
+
+    /* Slots Grid */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+    .slot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
+    }
+    .slot-active { border-color: rgba(16, 185, 129, 0.5); background: #0e1e28; }
+    .slot-empty { border-style: dashed; border-color: #27354a; }
+    .slot-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .slot-tag { font-size: 0.75rem; font-weight: 700; color: #64748b; }
+    .slot-asset { font-size: 1.2rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem; }
+    .slot-meta { font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.25rem; color: #94a3b8; }
+    .slot-meta div { display: flex; justify-content: space-between; }
+    .slot-meta strong { color: #f1f5f9; font-weight: 600; }
+    .slot-pnl {
+      margin-top: 0.85rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .pnl-pos strong { color: var(--emerald); font-size: 1.05rem; }
+    .pnl-neg strong { color: var(--rose); font-size: 1.05rem; }
+
+    .slot-empty-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      padding: 1rem 0;
+    }
+    .empty-icon { font-size: 1.8rem; margin-bottom: 0.5rem; opacity: 0.7; }
+    .empty-text { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.25rem; }
+    .empty-sub { font-size: 0.75rem; color: #64748b; }
+
+    /* Tables */
+    .table-card { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+    th {
+      background: #0d1526;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.725rem;
+      letter-spacing: 0.05em;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-card);
+    }
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #162032;
+      color: #cbd5e1;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-inner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: #fff; }
+
+    /* Colors and Utilities */
+    .text-emerald { color: var(--emerald); }
+    .text-rose { color: var(--rose); }
+    .text-amber { color: var(--amber); }
+    .text-cyan { color: var(--cyan); }
+    .text-slate { color: #f1f5f9; }
+    .text-muted { color: var(--text-muted); }
+    .text-center { text-align: center; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .slots-grid { grid-template-columns: repeat(3, 1fr); }
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      body { padding: 1rem; }
+      header { flex-direction: column; align-items: flex-start; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .slots-grid { grid-template-columns: 1fr; }
+      .status-banner { flex-direction: column; align-items: flex-start; }
+      .status-right { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand-group">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>Central de Investimentos Automatizada</h1>
+          <p>Varredura multiativo e posição do motor de execução</p>
+        </div>
+      </div>
+      <div class="header-actions" x-data="{ confirming: false }">
+        <button class="btn-killswitch" @click="confirming = true" aria-label="Acionar Kill-Switch de Emergência">
+          🛑 Parada de Emergência (Kill-Switch)
+        </button>
+        
+        <!-- Modal de Confirmação -->
+        <div x-show="confirming" class="modal-overlay" style="display: none;" @click="confirming = false"></div>
+        <div x-show="confirming" role="dialog" aria-modal="true" style="display: none;">
+          <h3 class="modal-title">Confirmar Parada de Emergência?</h3>
+          <p class="modal-text">
+            A parada bloqueia novas entradas e solicita o encerramento da posição do motor, se houver.
+          </p>
+          <div class="modal-buttons">
+            <button class="btn-cancel" @click="confirming = false">Cancelar</button>
+            <button class="btn-confirm-kill" hx-post="/api/v1/killswitch" hx-swap="none" @click="confirming = false">
+              Sim, Ativar Parada
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="feedback" role="status"></div>
+
+    <!-- Container Dinâmico HTMX (Auto-refresh a cada 3s) -->
+    <div hx-get="/ui/state" hx-trigger="every 3s" hx-swap="innerHTML">
+      {{template "state" .}}
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('htmx:afterRequest', function(e) {
+      if (e.detail.requestConfig.path === '/api/v1/killswitch') {
+        const feedback = document.getElementById('feedback');
+        if (e.detail.successful) {
+          feedback.textContent = '✅ Kill-Switch ativado com sucesso! Sistema em modo seguro.';
+          feedback.style.color = '#ef4444';
+        } else {
+          feedback.textContent = '❌ Falha ao acionar Kill-Switch: ' + e.detail.xhr.responseText;
+          feedback.style.color = '#f59e0b';
+        }
+        htmx.ajax('GET', '/ui/state', {
+          target: document.querySelector('[hx-get="/ui/state"]'),
+          swap: 'innerHTML'
+        });
+      }
+    });
+  </script>
+</body>
+</html>

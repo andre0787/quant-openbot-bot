@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório Quantitativo de Estratégias & Backtest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        .card { background-color: #161b22; border: 1px solid #30363d; border-radius: 8px; }
+        .tag-trend { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .tag-revert { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .tag-mom { background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.3); }
+        .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .badge-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+        .badge-gray { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
+    </style>
+</head>
+<body class="p-6 max-w-7xl mx-auto space-y-8">
+
+    <!-- Header -->
+    <header class="border-b border-gray-800 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white tracking-tight">Relatório de Backtest Quantitativo</h1>
+            <p class="text-gray-400 mt-1">Avaliação rigorosa Out-Of-Sample (Walk-Forward) em 23 pares de Cripto Perpétuos</p>
+        </div>
+        <div class="flex gap-3 text-xs font-mono">
+            <span class="px-3 py-1.5 card text-gray-300">Total Candles: 201.456 (1h)</span>
+            <span class="px-3 py-1.5 card text-gray-300">Custo: 0.05% Fee + 0.02% Slip</span>
+            <span class="px-3 py-1.5 bg-red-950 border border-red-800 text-red-300 font-semibold rounded">Alpha Real: Inconsistente</span>
+        </div>
+    </header>
+
+    <!-- Resumo Executivo -->
+    <section class="card p-6">
+        <h2 class="text-xl font-semibold text-white mb-3">Resumo Executivo & Conclusão Científica</h2>
+        <p class="text-gray-300 leading-relaxed mb-4">
+            Testamos 5 famílias de estratégias sistemáticas clássicas mais 1 modelo cross-sectional ao longo de 1 ano em 23 moedas. Para evitar a armadilha do <em>overfitting</em> (ajuste excessivo), os parâmetros foram calibrados estritamente nos primeiros 70% dos dados (In-Sample) e medidos sem qualquer viés nos últimos 30% (Out-Of-Sample).
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+            <div class="bg-gray-900/60 p-4 rounded border border-gray-800">
+                <div class="text-sm text-gray-400">Ativos Testados</div>
+                <div class="text-2xl font-bold text-white mt-1">23 Moedas</div>
+                <div class="text-xs text-gray-500 mt-1">BTC, ETH, SOL, AVAX, etc.</div>
+            </div>
+            <div class="bg-gray-900/60 p-4 rounded border border-gray-800">
+                <div class="text-sm text-gray-400">Retorno Mediano OOS</div>
+                <div class="text-2xl font-bold text-red-400 mt-1">-0.94% a -3.56%</div>
+                <div class="text-xs text-gray-500 mt-1">Após custos reais</div>
+            </div>
+            <div class="bg-gray-900/60 p-4 rounded border border-gray-800">
+                <div class="text-sm text-gray-400">Taxa de Acerto OOS</div>
+                <div class="text-2xl font-bold text-yellow-400 mt-1">17% a 45%</div>
+                <div class="text-xs text-gray-500 mt-1">Pares com retorno positivo</div>
+            </div>
+            <div class="bg-gray-900/60 p-4 rounded border border-gray-800">
+                <div class="text-sm text-gray-400">Impacto do Custo Zero</div>
+                <div class="text-2xl font-bold text-gray-300 mt-1">Ainda Negativo</div>
+                <div class="text-xs text-gray-500 mt-1">Indica ausência de borda estatística</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estratégias e Motivadores -->
+    <section class="space-y-6">
+        <h2 class="text-2xl font-bold text-white">Análise Detalhada por Estratégia</h2>
+
+        <!-- Estratégia 1: EMA Trend -->
+        <div class="card p-6">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded tag-trend mr-2">SEGUIDOR DE TENDÊNCIA</span>
+                    <h3 class="text-xl font-bold text-white inline">Crossover de Médias Móveis Exponenciais (EMA)</h3>
+                    <div class="text-sm text-gray-400 mt-1">Melhor configuração In-Sample: <code>EMA 50 / 100 com Stop ATR 2.0x</code></div>
+                </div>
+                <span class="px-2.5 py-1 rounded text-xs font-semibold badge-red">OOS Retorno Mediano: -3.00%</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">💡 Motivador & Hipótese de Mercado</h4>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Criptoativos tendem a exibir fortes tendências direcionais com efeito manada decorrente de ciclos de liquidez e alavancagem. O cruzamento da média rápida (EMA 50) acima da lenta (EMA 100) busca surfar grandes pernadas de alta/baixa, cortando perdas rápido pelo ATR.
+                    </p>
+                    <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                        <li><strong>Vantagem esperada:</strong> Poucos trades com lucro muito grande (alto Payoff) compensando várias perdas pequenas.</li>
+                        <li><strong>Sensibilidade:</strong> Mercados laterais com falso rompimento (whipsaws) corroem o capital.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-900/40 p-4 rounded border border-gray-800 space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">📊 Resultados e Diagnóstico</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div>In-Sample Retorno: <span class="text-green-400">+0.25%</span> (Sharpe 0.12)</div>
+                        <div>Out-Of-Sample Ret: <span class="text-red-400">-3.00%</span> (Sharpe -0.32)</div>
+                        <div>Símbolos Positivos: <span class="text-yellow-400">38%</span></div>
+                        <div>Trades no OOS: <span>1.729 trades</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400 pt-2 border-t border-gray-800">
+                        <strong>Por que falhou:</strong> Embora tenha capturado excelentes altas isoladas (SOL 4h: +35.8%, ETH 4h: +26.5%), nos tempos gráficos curtos (1h) e em períodos de consolidação o custo de corretagem + saídas falsas acumulou -11% no BTC e -27% no INJ.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estratégia 2: Donchian Breakout -->
+        <div class="card p-6">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded tag-trend mr-2">BREAKOUT</span>
+                    <h3 class="text-xl font-bold text-white inline">Canais de Donchian (Turtle Trading Clássico)</h3>
+                    <div class="text-sm text-gray-400 mt-1">Melhor configuração In-Sample: <code>Janela 100 períodos com Stop ATR 2.0x</code></div>
+                </div>
+                <span class="px-2.5 py-1 rounded text-xs font-semibold badge-red">OOS Retorno Mediano: -1.16%</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">💡 Motivador & Hipótese de Mercado</h4>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Rompimentos de máximas e mínimas de 100 períodos costumam atrair ordens de stop e liquidação em massa nas exchanges de derivativos, gerando cascata de liquidez e continuação imediata de preço.
+                    </p>
+                    <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                        <li><strong>Vantagem esperada:</strong> Participação garantida em todo grande rali parabólico ou crash.</li>
+                        <li><strong>Sensibilidade:</strong> Falsos breakouts provocados por manipulação de liquidez ("stop hunts").</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-900/40 p-4 rounded border border-gray-800 space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">📊 Resultados e Diagnóstico</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div>In-Sample Retorno: <span class="text-red-400">-0.25%</span> (Sharpe -0.08)</div>
+                        <div>Out-Of-Sample Ret: <span class="text-red-400">-1.16%</span> (Sharpe -0.06)</div>
+                        <div>Símbolos Positivos: <span class="text-yellow-400">41%</span></div>
+                        <div>Trades no OOS: <span>1.257 trades</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400 pt-2 border-t border-gray-800">
+                        <strong>Destaques:</strong> Produziu o melhor resultado individual no BTC 4h (+21.8%) e LINK 1h (+35.0%), mas na mediana permaneceu negativo devido a falsos rompimentos frequentes em altcoins secundárias (TRX -31.8%, ATOM -24.8%).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estratégia 3: RSI Mean Reversion -->
+        <div class="card p-6">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded tag-revert mr-2">REVERSÃO À MÉDIA</span>
+                    <h3 class="text-xl font-bold text-white inline">RSI Overbought / Oversold</h3>
+                    <div class="text-sm text-gray-400 mt-1">Melhor configuração In-Sample: <code>RSI 14 (35/65) com Stop ATR 3.0x</code></div>
+                </div>
+                <span class="px-2.5 py-1 rounded text-xs font-semibold badge-red">OOS Retorno Mediano: -3.56%</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">💡 Motivador & Hipótese de Mercado</h4>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Mercados passam a maior parte do tempo em equilíbrio (consolidação). Quando o RSI sinaliza sobrecompra ou sobrevenda extrema, aposta-se na exaustão dos compradores/vendedores imediatos e no retorno ao valor justo.
+                    </p>
+                    <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                        <li><strong>Vantagem esperada:</strong> Alta taxa de acerto e operações de curta duração.</li>
+                        <li><strong>Sensibilidade:</strong> Movimentos parabólicos ("irrational exuberance") causam stops em série.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-900/40 p-4 rounded border border-gray-800 space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">📊 Resultados e Diagnóstico</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div>In-Sample Retorno: <span class="text-red-400">-4.22%</span> (Sharpe -0.59)</div>
+                        <div>Out-Of-Sample Ret: <span class="text-red-400">-3.56%</span> (Sharpe -1.48)</div>
+                        <div>Símbolos Positivos: <span class="text-red-400">17%</span></div>
+                        <div>Trades no OOS: <span>3.145 trades</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400 pt-2 border-t border-gray-800">
+                        <strong>Pior desempenho global:</strong> Reversão simples em cripto opera contra tendências institucionais fortes. Tentar comprar sobrevenda em altcoins em queda livre levou a prejuízos severos generalizados.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estratégia 4: Bollinger Reversion -->
+        <div class="card p-6">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded tag-revert mr-2">VOLATILIDADE & CANAIS</span>
+                    <h3 class="text-xl font-bold text-white inline">Bandas de Bollinger Excursion</h3>
+                    <div class="text-sm text-gray-400 mt-1">Melhor configuração In-Sample: <code>20 períodos, 3.0 desvios com Stop ATR 2.0x</code></div>
+                </div>
+                <span class="px-2.5 py-1 rounded text-xs font-semibold badge-red">OOS Retorno Mediano: -2.74%</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">💡 Motivador & Hipótese de Mercado</h4>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Distendimentos de 3 desvios-padrão são eventos estatisticamente raros (~99.7% da distribuição normal). O modelo pressupõe que o preço se esticou além do sustentável e deve recuar para a média móvel central.
+                    </p>
+                    <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                        <li><strong>Vantagem esperada:</strong> Entradas cirúrgicas em pontos de clímax de volume e liquidações.</li>
+                        <li><strong>Sensibilidade:</strong> "Walking the bands" — em tendências exponenciais, o preço se mantém grudado na banda extrema.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-900/40 p-4 rounded border border-gray-800 space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">📊 Resultados e Diagnóstico</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div>In-Sample Retorno: <span class="text-red-400">-0.77%</span> (Sharpe -0.11)</div>
+                        <div>Out-Of-Sample Ret: <span class="text-red-400">-2.74%</span> (Sharpe -0.85)</div>
+                        <div>Símbolos Positivos: <span class="text-yellow-400">28%</span></div>
+                        <div>Trades no OOS: <span>1.679 trades</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400 pt-2 border-t border-gray-800">
+                        <strong>Resultado:</strong> Comportamento similar ao RSI; mesmo com 3 desvios, rupturas de volatilidade continuam a correr em vez de reverter de imediato.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estratégia 5: Time-Series Momentum -->
+        <div class="card p-6">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded tag-mom mr-2">MOMENTUM ISOLADO</span>
+                    <h3 class="text-xl font-bold text-white inline">Time-Series Momentum (ROC)</h3>
+                    <div class="text-sm text-gray-400 mt-1">Melhor configuração In-Sample: <code>Janela 168h (7 dias), threshold 5% com Stop ATR 3.0x</code></div>
+                </div>
+                <span class="px-2.5 py-1 rounded text-xs font-semibold badge-gray">OOS Retorno Mediano: -0.94%</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">💡 Motivador & Hipótese de Mercado</h4>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Ativos que tiveram performance positiva superior a 5% nos últimos 7 dias atraem atenção de varejo e algoritmos seguidores de fluxo, mantendo inércia positiva para os dias seguintes.
+                    </p>
+                </div>
+                <div class="bg-gray-900/40 p-4 rounded border border-gray-800 space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">📊 Resultados e Diagnóstico</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div>In-Sample Retorno: <span class="text-red-400">-1.17%</span> (Sharpe -0.12)</div>
+                        <div>Out-Of-Sample Ret: <span class="text-gray-300">-0.94%</span> (Sharpe -0.30)</div>
+                        <div>Símbolos Positivos: <span class="text-yellow-400">45%</span></div>
+                        <div>Trades no OOS: <span>2.184 trades</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400 pt-2 border-t border-gray-800">
+                        <strong>Destaque:</strong> Menor taxa de degradação entre as estratégias isoladas; no teste de custo zero chegou a ficar ligeiramente positivo (+0.59%).
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estratégia 6: Cross-Sectional Momentum -->
+        <div class="card p-6 border-amber-800/40">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
+                <div>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 mr-2">PORTFÓLIO RELATIVO</span>
+                    <h3 class="text-xl font-bold text-white inline">Cross-Sectional Momentum (Ranking de Força Relativa)</h3>
+                    <div class="text-sm text-gray-400 mt-1">Regra: <code>Comprar a moeda #1 mais forte dos últimos 90 dias, rebalanceando a cada 14 dias</code></div>
+                </div>
+                <span class="px-2.5 py-1 rounded text-xs font-semibold badge-red">OOS Retorno: -8.50%</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div class="space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">💡 Motivador & Hipótese de Mercado</h4>
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Ao invés de operar cada moeda no vácuo, o capital é alocado exclusivamente no líder de mercado (ativo com maior força relativa acumulada). Se o mercado rotacionar liquidez de BTC para SOL ou DeFi, o ranking automaticamente migra o patrimônio para o setor vencedor.
+                    </p>
+                    <ul class="text-xs text-gray-400 list-disc list-inside space-y-1">
+                        <li><strong>Vantagem esperada:</strong> Evitar moedas zumbis e capturar os "super ciclos" de altcoins de topo.</li>
+                        <li><strong>Sensibilidade:</strong> Rotação violenta de liderança que compra no topo histórico e vende no fundo.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-900/40 p-4 rounded border border-gray-800 space-y-3">
+                    <h4 class="text-sm font-semibold uppercase tracking-wider text-gray-400">📊 Resultados e Diagnóstico</h4>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div>In-Sample Retorno: <span class="text-green-400">+23.23%</span> (Sharpe 0.80)</div>
+                        <div>Out-Of-Sample Ret: <span class="text-red-400">-8.50%</span> (Sharpe 0.23)</div>
+                        <div>Max Drawdown OOS: <span class="text-red-400">50.26%</span></div>
+                        <div>Benchmark Equal-Weight: <span class="text-green-400">+8.67%</span></div>
+                    </div>
+                    <p class="text-xs text-gray-400 pt-2 border-t border-gray-800">
+                        <strong>Alerta de Overfitting clássico:</strong> No in-sample teve retorno espetacular (+23.2% com o benchmark caindo -52%), mas no out-of-sample falhou completamente, com drawdown superior a 50%.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Tabela Comparativa de Ativos -->
+    <section class="card p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Matriz de Performance Out-Of-Sample por Ativo (Destaques)</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-gray-800 text-gray-400 font-mono text-xs">
+                        <th class="py-2.5 px-3">Ativo</th>
+                        <th class="py-2.5 px-3">Timeframe</th>
+                        <th class="py-2.5 px-3">EMA Trend</th>
+                        <th class="py-2.5 px-3">Donchian</th>
+                        <th class="py-2.5 px-3">RSI Revert</th>
+                        <th class="py-2.5 px-3">Bollinger</th>
+                        <th class="py-2.5 px-3">TS Momentum</th>
+                        <th class="py-2.5 px-3">Buy & Hold</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800 font-mono text-xs">
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-white">BTC</td>
+                        <td class="py-2.5 px-3 text-gray-400">4h</td>
+                        <td class="py-2.5 px-3 text-green-400">+6.0%</td>
+                        <td class="py-2.5 px-3 text-green-400 font-bold">+21.8%</td>
+                        <td class="py-2.5 px-3 text-red-400">-2.6%</td>
+                        <td class="py-2.5 px-3 text-red-400">-11.2%</td>
+                        <td class="py-2.5 px-3 text-green-400">+1.2%</td>
+                        <td class="py-2.5 px-3 text-gray-300">+1.5%</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-white">ETH</td>
+                        <td class="py-2.5 px-3 text-gray-400">4h</td>
+                        <td class="py-2.5 px-3 text-green-400 font-bold">+26.5%</td>
+                        <td class="py-2.5 px-3 text-green-400 font-bold">+27.6%</td>
+                        <td class="py-2.5 px-3 text-green-400">+1.4%</td>
+                        <td class="py-2.5 px-3 text-red-400">-6.3%</td>
+                        <td class="py-2.5 px-3 text-green-400">+7.4%</td>
+                        <td class="py-2.5 px-3 text-red-400">-4.1%</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-white">SOL</td>
+                        <td class="py-2.5 px-3 text-gray-400">1h / 4h</td>
+                        <td class="py-2.5 px-3 text-green-400 font-bold">+37.2%</td>
+                        <td class="py-2.5 px-3 text-green-400 font-bold">+30.4%</td>
+                        <td class="py-2.5 px-3 text-red-400">-12.7%</td>
+                        <td class="py-2.5 px-3 text-red-400">-8.3%</td>
+                        <td class="py-2.5 px-3 text-green-400">+17.2%</td>
+                        <td class="py-2.5 px-3 text-red-400">-2.5%</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-white">LINK</td>
+                        <td class="py-2.5 px-3 text-gray-400">1h</td>
+                        <td class="py-2.5 px-3 text-green-400">+11.3%</td>
+                        <td class="py-2.5 px-3 text-green-400 font-bold">+35.0%</td>
+                        <td class="py-2.5 px-3 text-red-400">-10.0%</td>
+                        <td class="py-2.5 px-3 text-red-400">-7.6%</td>
+                        <td class="py-2.5 px-3 text-green-400">+10.2%</td>
+                        <td class="py-2.5 px-3 text-green-400">+10.4%</td>
+                    </tr>
+                    <tr class="bg-red-950/20">
+                        <td class="py-2.5 px-3 font-bold text-white">TRX</td>
+                        <td class="py-2.5 px-3 text-gray-400">1h</td>
+                        <td class="py-2.5 px-3 text-red-400">-40.0%</td>
+                        <td class="py-2.5 px-3 text-red-400">-31.8%</td>
+                        <td class="py-2.5 px-3 text-red-400">-24.3%</td>
+                        <td class="py-2.5 px-3 text-red-400">-8.0%</td>
+                        <td class="py-2.5 px-3 text-red-400">-6.2%</td>
+                        <td class="py-2.5 px-3 text-red-400">-7.2%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Próximos Passos -->
+    <footer class="card p-6 border-blue-900/40">
+        <h3 class="text-lg font-bold text-white mb-2">Recomendações e Próximos Passos</h3>
+        <p class="text-gray-300 text-sm leading-relaxed mb-4">
+            Regras estáticas e isoladas de análise técnica em tempos gráficos curtos não sustentam lucro após fricção de corretagem. O motor e os adaptadores construídos permitem evoluir para:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 bg-gray-900 rounded border border-gray-800">
+                <strong class="text-blue-400 block mb-1">1. Filtro de Regime de Mercado</strong>
+                Usar o LLM OpenBot para classificar o regime macro (alta volatilidade, consolidação, tendência) e ligar/desligar módulos específicos (ex: Donchian só em tendência, Grid só em consolidação).
+            </div>
+            <div class="p-3 bg-gray-900 rounded border border-gray-800">
+                <strong class="text-blue-400 block mb-1">2. Grid Trading Dinâmico</strong>
+                Aproveitar o módulo de Grid já implementado no bot para capturar rentabilidade em mercados laterais com ordens limitadas (reduzindo taxas de taker para maker).
+            </div>
+            <div class="p-3 bg-gray-900 rounded border border-gray-800">
+                <strong class="text-blue-400 block mb-1">3. Confluência Multitemporal</strong>
+                Entrar em timeframes menores (1h) apenas se o alinhamento de tendência do 4h ou 1d for estritamente favorável (onde BTC, ETH e SOL performaram melhor).
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

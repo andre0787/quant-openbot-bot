@@ -1,0 +1,3928 @@
+{
+  "generated_at": "2026-11-16T02:14:17Z",
+  "split_pct": 70,
+  "options": {
+    "1d": {
+      "RiskPct": 1,
+      "MaxLeverage": 3,
+      "FeeRate": 0.0005,
+      "Slippage": 0.0002,
+      "InitialEquity": 10000,
+      "BarsPerYear": 365
+    },
+    "1h": {
+      "RiskPct": 1,
+      "MaxLeverage": 3,
+      "FeeRate": 0.0005,
+      "Slippage": 0.0002,
+      "InitialEquity": 10000,
+      "BarsPerYear": 8760
+    },
+    "4h": {
+      "RiskPct": 1,
+      "MaxLeverage": 3,
+      "FeeRate": 0.0005,
+      "Slippage": 0.0002,
+      "InitialEquity": 10000,
+      "BarsPerYear": 2190
+    }
+  },
+  "bars_": {
+    "ADA": 8759,
+    "APT": 8759,
+    "ARB": 8759,
+    "ATOM": 8759,
+    "AVAX": 8758,
+    "BCH": 8759,
+    "BNB": 8759,
+    "BTC": 8759,
+    "DOGE": 8759,
+    "DOT": 8759,
+    "ETH": 8759,
+    "INJ": 8759,
+    "LINK": 8759,
+    "LTC": 8759,
+    "NEAR": 8759,
+    "OP": 8759,
+    "PEPE": 8759,
+    "SEI": 8759,
+    "SOL": 8759,
+    "SUI": 8759,
+    "TIA": 8759,
+    "TRX": 8759,
+    "XRP": 8759
+  },
+  "gaps": {
+    "ADA": 0,
+    "APT": 0,
+    "ARB": 0,
+    "ATOM": 0,
+    "AVAX": 0,
+    "BCH": 0,
+    "BNB": 0,
+    "BTC": 0,
+    "DOGE": 0,
+    "DOT": 0,
+    "ETH": 0,
+    "INJ": 0,
+    "LINK": 0,
+    "LTC": 0,
+    "NEAR": 0,
+    "OP": 0,
+    "PEPE": 0,
+    "SEI": 0,
+    "SOL": 0,
+    "SUI": 0,
+    "TIA": 0,
+    "TRX": 0,
+    "XRP": 0
+  },
+  "families": [
+    {
+      "family": "ema_trend",
+      "params": "ema50_100_atr2",
+      "in_sample": {
+        "symbols": 69,
+        "median_return_pct": 0.2523653955216254,
+        "mean_return_pct": -7.3014398992286225,
+        "median_sharpe": 0.1207672127430892,
+        "pct_positive": 52.17391304347826,
+        "median_max_dd_pct": 10.34556474445605,
+        "worst_max_dd_pct": 62.864266544475,
+        "trades": 3641,
+        "median_exposure_pct": 92.62883235485975,
+        "median_win_rate_pct": 25,
+        "median_profit_factor": 1.038803411484481
+      },
+      "out_of_sample": {
+        "symbols": 69,
+        "median_return_pct": -3.0000262454179194,
+        "mean_return_pct": -0.15430630648171664,
+        "median_sharpe": -0.3164736964012481,
+        "pct_positive": 37.68115942028986,
+        "median_max_dd_pct": 11.600110351466588,
+        "worst_max_dd_pct": 47.048205534201806,
+        "trades": 1729,
+        "median_exposure_pct": 98.32826747720364,
+        "median_win_rate_pct": 22.22222222222222,
+        "median_profit_factor": 0.8278197432599824
+      },
+      "symbols": [
+        {
+          "symbol": "ADA",
+          "tf": "1d",
+          "return_pct": -4.834344533048885,
+          "max_dd_pct": 6.608743623226726,
+          "sharpe": -2.1082987687309656,
+          "trades": 9,
+          "win_rate_pct": 11.11111111111111,
+          "buy_hold_pct": -9.669811320754718
+        },
+        {
+          "symbol": "ADA",
+          "tf": "1h",
+          "return_pct": 11.554879473972335,
+          "max_dd_pct": 11.770276403950138,
+          "sharpe": 1.327472771510938,
+          "trades": 36,
+          "win_rate_pct": 36.11111111111111,
+          "buy_hold_pct": -7.038834951456307
+        },
+        {
+          "symbol": "ADA",
+          "tf": "4h",
+          "return_pct": -1.8588278581058826,
+          "max_dd_pct": 12.768554216816897,
+          "sharpe": -0.3164736964012481,
+          "trades": 15,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -5.954573357888271
+        },
+        {
+          "symbol": "APT",
+          "tf": "1d",
+          "return_pct": -3.968063562317925,
+          "max_dd_pct": 7.496789881046509,
+          "sharpe": -1.4124834700746507,
+          "trades": 10,
+          "win_rate_pct": 20,
+          "buy_hold_pct": -21.206259890979428
+        },
+        {
+          "symbol": "APT",
+          "tf": "1h",
+          "return_pct": 10.101799314685579,
+          "max_dd_pct": 15.190543338954454,
+          "sharpe": 1.1755418911314104,
+          "trades": 35,
+          "win_rate_pct": 34.285714285714285,
+          "buy_hold_pct": -19.623318385650222
+        },
+        {
+          "symbol": "APT",
+          "tf": "4h",
+          "return_pct": -8.688605777878477,
+          "max_dd_pct": 15.275099182270091,
+          "sharpe": -1.846159869354486,
+          "trades": 23,
+          "win_rate_pct": 13.043478260869565,
+          "buy_hold_pct": -19.953554841014643
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1d",
+          "return_pct": -9.709707792952738,
+          "max_dd_pct": 10.596719770374312,
+          "sharpe": -2.329010053627366,
+          "trades": 11,
+          "win_rate_pct": 9.090909090909092,
+          "buy_hold_pct": 72.34070052992114
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1h",
+          "return_pct": 7.469610948462413,
+          "max_dd_pct": 17.283450965534577,
+          "sharpe": 0.8178034297256794,
+          "trades": 50,
+          "win_rate_pct": 26,
+          "buy_hold_pct": 71.36614830998585
+        },
+        {
+          "symbol": "ARB",
+          "tf": "4h",
+          "return_pct": 15.465748579915006,
+          "max_dd_pct": 15.28267776010788,
+          "sharpe": 1.5979544067323568,
+          "trades": 9,
+          "win_rate_pct": 22.22222222222222,
+          "buy_hold_pct": 71.08031819348216
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1d",
+          "return_pct": -5.990846088990798,
+          "max_dd_pct": 7.708477072041324,
+          "sharpe": -2.555254710633412,
+          "trades": 9,
+          "win_rate_pct": 11.11111111111111,
+          "buy_hold_pct": 0.9382329945269774
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1h",
+          "return_pct": -19.942564488525292,
+          "max_dd_pct": 28.636945611448777,
+          "sharpe": -2.218348594151535,
+          "trades": 57,
+          "win_rate_pct": 19.298245614035086,
+          "buy_hold_pct": 0.7806401249024209
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "4h",
+          "return_pct": -3.0000262454179194,
+          "max_dd_pct": 9.681844452909326,
+          "sharpe": -0.4595439539184953,
+          "trades": 15,
+          "win_rate_pct": 26.666666666666668,
+          "buy_hold_pct": 1.413982717989004
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1d",
+          "return_pct": -8.687762701066637,
+          "max_dd_pct": 9.158656493914417,
+          "sharpe": -4.335503821361646,
+          "trades": 10,
+          "win_rate_pct": 10,
+          "buy_hold_pct": 11.817757735966406
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1h",
+          "return_pct": -12.504286756902916,
+          "max_dd_pct": 22.062564944855158,
+          "sharpe": -1.0439309144812305,
+          "trades": 61,
+          "win_rate_pct": 19.672131147540984,
+          "buy_hold_pct": 12.376933895921226
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "4h",
+          "return_pct": 10.166542416093183,
+          "max_dd_pct": 5.769906061742326,
+          "sharpe": 1.5991762594062247,
+          "trades": 9,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": 12.729267910330776
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1d",
+          "return_pct": -3.1692072212092026,
+          "max_dd_pct": 5.632328160433609,
+          "sharpe": -1.4793974543888517,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": -4.142066420664214
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1h",
+          "return_pct": -1.7724798865378921,
+          "max_dd_pct": 29.747831296085998,
+          "sharpe": 0.030809097129653133,
+          "trades": 56,
+          "win_rate_pct": 17.857142857142858,
+          "buy_hold_pct": -1.038095238095238
+        },
+        {
+          "symbol": "BCH",
+          "tf": "4h",
+          "return_pct": -3.875176838127792,
+          "max_dd_pct": 10.75816547972983,
+          "sharpe": -0.7214775888930125,
+          "trades": 18,
+          "win_rate_pct": 22.22222222222222,
+          "buy_hold_pct": -1.3668723303274732
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1d",
+          "return_pct": -5.919793300672005,
+          "max_dd_pct": 6.608526460809175,
+          "sharpe": -2.769927781659035,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -0.3328264909613132
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1h",
+          "return_pct": 11.098646229530363,
+          "max_dd_pct": 17.14342648955178,
+          "sharpe": 1.1734008016942903,
+          "trades": 40,
+          "win_rate_pct": 27.500000000000004,
+          "buy_hold_pct": 3.824357620556129
+        },
+        {
+          "symbol": "BNB",
+          "tf": "4h",
+          "return_pct": 10.408251994314078,
+          "max_dd_pct": 8.764016705216207,
+          "sharpe": 1.8652905733196443,
+          "trades": 9,
+          "win_rate_pct": 22.22222222222222,
+          "buy_hold_pct": 3.787825475017592
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1d",
+          "return_pct": -6.362093890489673,
+          "max_dd_pct": 7.010771330801339,
+          "sharpe": -3.194243015966024,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": 0.19627039915006694
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1h",
+          "return_pct": -11.032236020935592,
+          "max_dd_pct": 36.254214606039255,
+          "sharpe": -0.8853673939581685,
+          "trades": 69,
+          "win_rate_pct": 17.391304347826086,
+          "buy_hold_pct": 0.3794899086315695
+        },
+        {
+          "symbol": "BTC",
+          "tf": "4h",
+          "return_pct": 6.04611632367742,
+          "max_dd_pct": 7.851327407376556,
+          "sharpe": 1.2742721783112079,
+          "trades": 15,
+          "win_rate_pct": 26.666666666666668,
+          "buy_hold_pct": 1.4728765820755552
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1d",
+          "return_pct": -5.959194277507307,
+          "max_dd_pct": 8.641465130727473,
+          "sharpe": -2.877009821145994,
+          "trades": 11,
+          "win_rate_pct": 9.090909090909092,
+          "buy_hold_pct": -16.002834868887316
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1h",
+          "return_pct": -5.917193924623476,
+          "max_dd_pct": 34.3863064991886,
+          "sharpe": -0.16847151195249063,
+          "trades": 66,
+          "win_rate_pct": 24.242424242424242,
+          "buy_hold_pct": -16.12172682236377
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "4h",
+          "return_pct": 3.9281552040493217,
+          "max_dd_pct": 11.982262372815047,
+          "sharpe": 0.7339572439520681,
+          "trades": 11,
+          "win_rate_pct": 18.181818181818183,
+          "buy_hold_pct": -15.523877405559517
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1d",
+          "return_pct": -4.83640786715479,
+          "max_dd_pct": 6.722454379788499,
+          "sharpe": -1.9799942744175452,
+          "trades": 10,
+          "win_rate_pct": 20,
+          "buy_hold_pct": -6.197109751334462
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1h",
+          "return_pct": -10.221710427490216,
+          "max_dd_pct": 28.771397292749747,
+          "sharpe": -1.0475380201987712,
+          "trades": 53,
+          "win_rate_pct": 22.641509433962266,
+          "buy_hold_pct": -5.197368421052628
+        },
+        {
+          "symbol": "DOT",
+          "tf": "4h",
+          "return_pct": -1.3116025285316968,
+          "max_dd_pct": 10.492248427717547,
+          "sharpe": -0.18196761290779742,
+          "trades": 16,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -5.034928166600761
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1d",
+          "return_pct": -5.975736914280638,
+          "max_dd_pct": 6.570586122762904,
+          "sharpe": -3.3137768980247833,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": -5.432509530489749
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1h",
+          "return_pct": 1.3784537670966657,
+          "max_dd_pct": 31.047276095529757,
+          "sharpe": 0.3162329927412921,
+          "trades": 61,
+          "win_rate_pct": 24.59016393442623,
+          "buy_hold_pct": -4.986062498690091
+        },
+        {
+          "symbol": "ETH",
+          "tf": "4h",
+          "return_pct": 26.512247708679503,
+          "max_dd_pct": 6.99967979881483,
+          "sharpe": 3.6059015188692025,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -4.116412244013102
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1d",
+          "return_pct": 4.493090710091918,
+          "max_dd_pct": 4.686031405623671,
+          "sharpe": 0.9942186719587012,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": 35.78274760383386
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1h",
+          "return_pct": -27.671137200537487,
+          "max_dd_pct": 31.417603575682147,
+          "sharpe": -3.1114950572491002,
+          "trades": 72,
+          "win_rate_pct": 19.444444444444446,
+          "buy_hold_pct": 49.64788732394367
+        },
+        {
+          "symbol": "INJ",
+          "tf": "4h",
+          "return_pct": -0.945949292686743,
+          "max_dd_pct": 11.898115301399388,
+          "sharpe": -0.0019302931437354567,
+          "trades": 16,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": 49.38488576449913
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1d",
+          "return_pct": -6.685298287065978,
+          "max_dd_pct": 7.470920689714787,
+          "sharpe": -3.0756721504812323,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": 7.989111137412719
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1h",
+          "return_pct": 11.300739947191252,
+          "max_dd_pct": 26.610338190284683,
+          "sharpe": 1.13131785264457,
+          "trades": 47,
+          "win_rate_pct": 27.659574468085108,
+          "buy_hold_pct": 10.406582768635065
+        },
+        {
+          "symbol": "LINK",
+          "tf": "4h",
+          "return_pct": 12.561749539158939,
+          "max_dd_pct": 11.824233176825468,
+          "sharpe": 1.90643613220421,
+          "trades": 12,
+          "win_rate_pct": 41.66666666666667,
+          "buy_hold_pct": 10.313142304437184
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1d",
+          "return_pct": -3.850590100340834,
+          "max_dd_pct": 5.638419017110361,
+          "sharpe": -1.6832116422331662,
+          "trades": 6,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -2.0636663007683853
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1h",
+          "return_pct": 24.77922480334167,
+          "max_dd_pct": 15.638485074109049,
+          "sharpe": 1.9610854880801214,
+          "trades": 36,
+          "win_rate_pct": 27.77777777777778,
+          "buy_hold_pct": -0.712219007344761
+        },
+        {
+          "symbol": "LTC",
+          "tf": "4h",
+          "return_pct": 19.066481297453986,
+          "max_dd_pct": 8.440553631606443,
+          "sharpe": 2.3320256392588945,
+          "trades": 10,
+          "win_rate_pct": 20,
+          "buy_hold_pct": -0.8005336891260817
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1d",
+          "return_pct": 4.7262564715906175,
+          "max_dd_pct": 12.6275839884981,
+          "sharpe": 0.7921052836156586,
+          "trades": 5,
+          "win_rate_pct": 40,
+          "buy_hold_pct": 86.69451073985681
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1h",
+          "return_pct": -11.66447552526153,
+          "max_dd_pct": 25.973382880209282,
+          "sharpe": -0.7471642678755045,
+          "trades": 78,
+          "win_rate_pct": 19.230769230769234,
+          "buy_hold_pct": 97.91271347248578
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "4h",
+          "return_pct": 19.57396692126563,
+          "max_dd_pct": 9.415920449995223,
+          "sharpe": 2.080078231872716,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 98.03797468354429
+        },
+        {
+          "symbol": "OP",
+          "tf": "1d",
+          "return_pct": -9.3021016722175,
+          "max_dd_pct": 11.086799089340115,
+          "sharpe": -2.7604873202441795,
+          "trades": 13,
+          "win_rate_pct": 15.384615384615385,
+          "buy_hold_pct": -8.950301376094604
+        },
+        {
+          "symbol": "OP",
+          "tf": "1h",
+          "return_pct": -7.733904856311713,
+          "max_dd_pct": 16.057739499280792,
+          "sharpe": -0.6938123816542773,
+          "trades": 51,
+          "win_rate_pct": 19.607843137254903,
+          "buy_hold_pct": -7.187572455367485
+        },
+        {
+          "symbol": "OP",
+          "tf": "4h",
+          "return_pct": -7.547875801138071,
+          "max_dd_pct": 13.753595857374462,
+          "sharpe": -1.6327410211815814,
+          "trades": 21,
+          "win_rate_pct": 23.809523809523807,
+          "buy_hold_pct": -7.487866882366534
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1d",
+          "return_pct": -1.2937873088428753,
+          "max_dd_pct": 4.4977396480402865,
+          "sharpe": -0.29786754778969643,
+          "trades": 6,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": 38.4932995291561
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1h",
+          "return_pct": -22.9699825076769,
+          "max_dd_pct": 28.469245891177565,
+          "sharpe": -2.1204087071244744,
+          "trades": 74,
+          "win_rate_pct": 21.62162162162162,
+          "buy_hold_pct": 40.83977900552487
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "4h",
+          "return_pct": -9.036598790625305,
+          "max_dd_pct": 12.657589831539088,
+          "sharpe": -1.4427577458966179,
+          "trades": 17,
+          "win_rate_pct": 17.647058823529413,
+          "buy_hold_pct": 40.99557522123894
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1d",
+          "return_pct": -9.784269153264036,
+          "max_dd_pct": 11.657694661941132,
+          "sharpe": -4.442228849233172,
+          "trades": 12,
+          "win_rate_pct": 8.333333333333332,
+          "buy_hold_pct": -8.203677510608198
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1h",
+          "return_pct": 26.519969539500245,
+          "max_dd_pct": 18.519335242673492,
+          "sharpe": 2.270354683417115,
+          "trades": 34,
+          "win_rate_pct": 35.294117647058826,
+          "buy_hold_pct": -6.775197510174769
+        },
+        {
+          "symbol": "SEI",
+          "tf": "4h",
+          "return_pct": 1.8557909088509517,
+          "max_dd_pct": 10.575849768909649,
+          "sharpe": 0.43065636962381826,
+          "trades": 14,
+          "win_rate_pct": 21.428571428571427,
+          "buy_hold_pct": -6.573896353166986
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1d",
+          "return_pct": -9.969895632260418,
+          "max_dd_pct": 10.482461453325415,
+          "sharpe": -5.736618552313721,
+          "trades": 11,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -3.492276695768981
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1h",
+          "return_pct": 37.247489757889916,
+          "max_dd_pct": 12.653920067333809,
+          "sharpe": 2.877353242433713,
+          "trades": 39,
+          "win_rate_pct": 30.76923076923077,
+          "buy_hold_pct": -2.4837133550488777
+        },
+        {
+          "symbol": "SOL",
+          "tf": "4h",
+          "return_pct": 35.78971056459004,
+          "max_dd_pct": 8.973849638496294,
+          "sharpe": 3.644520268551963,
+          "trades": 6,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -1.6965385141606393
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1d",
+          "return_pct": -9.485447739958087,
+          "max_dd_pct": 10.295664490112829,
+          "sharpe": -4.330840037390443,
+          "trades": 11,
+          "win_rate_pct": 9.090909090909092,
+          "buy_hold_pct": 4.106419895893576
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1h",
+          "return_pct": 17.802703044998424,
+          "max_dd_pct": 13.488349813253658,
+          "sharpe": 1.5669160890362528,
+          "trades": 40,
+          "win_rate_pct": 35,
+          "buy_hold_pct": 5.170902716914982
+        },
+        {
+          "symbol": "SUI",
+          "tf": "4h",
+          "return_pct": -1.617973524631111,
+          "max_dd_pct": 10.56226585342248,
+          "sharpe": -0.25532088324141694,
+          "trades": 12,
+          "win_rate_pct": 16.666666666666664,
+          "buy_hold_pct": 5.52542869705408
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1d",
+          "return_pct": -5.718742855907144,
+          "max_dd_pct": 6.751944924762703,
+          "sharpe": -1.6444935617509961,
+          "trades": 7,
+          "win_rate_pct": 14.285714285714285,
+          "buy_hold_pct": 8.129584352078245
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1h",
+          "return_pct": 7.18133924337736,
+          "max_dd_pct": 15.085637479757851,
+          "sharpe": 0.8774121853935845,
+          "trades": 32,
+          "win_rate_pct": 34.375,
+          "buy_hold_pct": 12.24619289340103
+        },
+        {
+          "symbol": "TIA",
+          "tf": "4h",
+          "return_pct": 0.8669354075858671,
+          "max_dd_pct": 9.809397589296458,
+          "sharpe": 0.24137403443104596,
+          "trades": 15,
+          "win_rate_pct": 26.666666666666668,
+          "buy_hold_pct": 12.424531299650464
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1d",
+          "return_pct": -0.13139968589804818,
+          "max_dd_pct": 4.046527703667286,
+          "sharpe": 0.00802200657484758,
+          "trades": 3,
+          "win_rate_pct": 66.66666666666666,
+          "buy_hold_pct": -7.678250540614629
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1h",
+          "return_pct": -39.992547004551106,
+          "max_dd_pct": 47.048205534201806,
+          "sharpe": -2.5441897777665208,
+          "trades": 79,
+          "win_rate_pct": 15.18987341772152,
+          "buy_hold_pct": -7.166482910694594
+        },
+        {
+          "symbol": "TRX",
+          "tf": "4h",
+          "return_pct": -15.427366735612068,
+          "max_dd_pct": 18.946513216928942,
+          "sharpe": -3.351938964949132,
+          "trades": 21,
+          "win_rate_pct": 14.285714285714285,
+          "buy_hold_pct": -7.052618667974986
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1d",
+          "return_pct": -3.0254064904354894,
+          "max_dd_pct": 5.465463317641295,
+          "sharpe": -1.425099688842328,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": -11.031042128603108
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1h",
+          "return_pct": 2.2993547764914135,
+          "max_dd_pct": 37.066225991577454,
+          "sharpe": 0.39841442398805366,
+          "trades": 62,
+          "win_rate_pct": 17.741935483870968,
+          "buy_hold_pct": -10.418604651162788
+        },
+        {
+          "symbol": "XRP",
+          "tf": "4h",
+          "return_pct": -1.4497709731023822,
+          "max_dd_pct": 11.600110351466588,
+          "sharpe": -0.21389350561709167,
+          "trades": 12,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -9.797677032596486
+        }
+      ]
+    },
+    {
+      "family": "donchian",
+      "params": "donchian100_atr2",
+      "in_sample": {
+        "symbols": 69,
+        "median_return_pct": -0.24740309078000733,
+        "mean_return_pct": -6.723889543100761,
+        "median_sharpe": -0.07604840026144019,
+        "pct_positive": 44.927536231884055,
+        "median_max_dd_pct": 10.592523021700059,
+        "worst_max_dd_pct": 53.12574971693028,
+        "trades": 2526,
+        "median_exposure_pct": 87.99739073711676,
+        "median_win_rate_pct": 18.461538461538463,
+        "median_profit_factor": 0.840762871993166
+      },
+      "out_of_sample": {
+        "symbols": 69,
+        "median_return_pct": -1.164918708439966,
+        "mean_return_pct": 1.1341638519295663,
+        "median_sharpe": -0.05720342567302009,
+        "pct_positive": 40.57971014492754,
+        "median_max_dd_pct": 11.93416721327836,
+        "worst_max_dd_pct": 36.86519265953694,
+        "trades": 1257,
+        "median_exposure_pct": 98.59208523592086,
+        "median_win_rate_pct": 16.666666666666664,
+        "median_profit_factor": 0.9613365736150017
+      },
+      "symbols": [
+        {
+          "symbol": "ADA",
+          "tf": "1d",
+          "return_pct": -10.998415086153546,
+          "max_dd_pct": 11.17494117479433,
+          "sharpe": -5.462479636404205,
+          "trades": 12,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -9.669811320754718
+        },
+        {
+          "symbol": "ADA",
+          "tf": "1h",
+          "return_pct": 14.207344495850482,
+          "max_dd_pct": 17.690206877567665,
+          "sharpe": 1.5201146113408253,
+          "trades": 26,
+          "win_rate_pct": 34.61538461538461,
+          "buy_hold_pct": -7.038834951456307
+        },
+        {
+          "symbol": "ADA",
+          "tf": "4h",
+          "return_pct": 16.7874832626987,
+          "max_dd_pct": 7.734106484277968,
+          "sharpe": 2.41996115373984,
+          "trades": 3,
+          "win_rate_pct": 66.66666666666666,
+          "buy_hold_pct": -5.954573357888271
+        },
+        {
+          "symbol": "APT",
+          "tf": "1d",
+          "return_pct": -5.951496869184303,
+          "max_dd_pct": 6.965174149909233,
+          "sharpe": -2.2164670127230894,
+          "trades": 7,
+          "win_rate_pct": 14.285714285714285,
+          "buy_hold_pct": -21.206259890979428
+        },
+        {
+          "symbol": "APT",
+          "tf": "1h",
+          "return_pct": -2.003289714120493,
+          "max_dd_pct": 20.132145768983452,
+          "sharpe": -0.06658803406647379,
+          "trades": 32,
+          "win_rate_pct": 18.75,
+          "buy_hold_pct": -19.623318385650222
+        },
+        {
+          "symbol": "APT",
+          "tf": "4h",
+          "return_pct": -2.6502993408592523,
+          "max_dd_pct": 12.096980759756926,
+          "sharpe": -0.34570295030034576,
+          "trades": 18,
+          "win_rate_pct": 11.11111111111111,
+          "buy_hold_pct": -19.953554841014643
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1d",
+          "return_pct": -5.261691007357627,
+          "max_dd_pct": 7.929381436079094,
+          "sharpe": -1.0134012520669284,
+          "trades": 7,
+          "win_rate_pct": 14.285714285714285,
+          "buy_hold_pct": 72.34070052992114
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1h",
+          "return_pct": 6.522854935784461,
+          "max_dd_pct": 24.279586453952774,
+          "sharpe": 0.7380299518425514,
+          "trades": 36,
+          "win_rate_pct": 19.444444444444446,
+          "buy_hold_pct": 71.36614830998585
+        },
+        {
+          "symbol": "ARB",
+          "tf": "4h",
+          "return_pct": 17.141816421556655,
+          "max_dd_pct": 13.949519142526595,
+          "sharpe": 1.5952273198043596,
+          "trades": 11,
+          "win_rate_pct": 27.27272727272727,
+          "buy_hold_pct": 71.08031819348216
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1d",
+          "return_pct": -9.975939974421799,
+          "max_dd_pct": 10.578245810436622,
+          "sharpe": -4.502657246373782,
+          "trades": 11,
+          "win_rate_pct": 0,
+          "buy_hold_pct": 0.9382329945269774
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1h",
+          "return_pct": -24.81143115485812,
+          "max_dd_pct": 31.31833726067234,
+          "sharpe": -2.509057168925761,
+          "trades": 44,
+          "win_rate_pct": 13.636363636363635,
+          "buy_hold_pct": 0.7806401249024209
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "4h",
+          "return_pct": 5.489328611965183,
+          "max_dd_pct": 9.675192377208715,
+          "sharpe": 0.8007163545212542,
+          "trades": 5,
+          "win_rate_pct": 40,
+          "buy_hold_pct": 1.413982717989004
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1d",
+          "return_pct": -6.80174947572244,
+          "max_dd_pct": 7.282369368240013,
+          "sharpe": -3.225228461377776,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": 11.817757735966406
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1h",
+          "return_pct": 8.91160194250984,
+          "max_dd_pct": 16.503432529774276,
+          "sharpe": 0.9383267718306111,
+          "trades": 31,
+          "win_rate_pct": 16.129032258064516,
+          "buy_hold_pct": 12.376933895921226
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "4h",
+          "return_pct": 13.070708619115855,
+          "max_dd_pct": 9.125924841425858,
+          "sharpe": 1.732902902405825,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 12.729267910330776
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1d",
+          "return_pct": -6.618146511676537,
+          "max_dd_pct": 8.474181226470943,
+          "sharpe": -3.2559349775324873,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": -4.142066420664214
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1h",
+          "return_pct": -2.474640400798267,
+          "max_dd_pct": 25.901133401591615,
+          "sharpe": -0.05720342567302009,
+          "trades": 43,
+          "win_rate_pct": 18.6046511627907,
+          "buy_hold_pct": -1.038095238095238
+        },
+        {
+          "symbol": "BCH",
+          "tf": "4h",
+          "return_pct": -11.85269497876974,
+          "max_dd_pct": 21.312250790129358,
+          "sharpe": -2.111885394773556,
+          "trades": 20,
+          "win_rate_pct": 10,
+          "buy_hold_pct": -1.3668723303274732
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1d",
+          "return_pct": -0.5949185160654125,
+          "max_dd_pct": 7.60105505491865,
+          "sharpe": -0.1405016332290186,
+          "trades": 2,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -0.3328264909613132
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1h",
+          "return_pct": -3.7685646505051795,
+          "max_dd_pct": 30.917353211658515,
+          "sharpe": -0.15934860195500444,
+          "trades": 42,
+          "win_rate_pct": 16.666666666666664,
+          "buy_hold_pct": 3.824357620556129
+        },
+        {
+          "symbol": "BNB",
+          "tf": "4h",
+          "return_pct": 9.802257207234621,
+          "max_dd_pct": 9.500410150282223,
+          "sharpe": 1.8225403285858333,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 3.787825475017592
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1d",
+          "return_pct": -8.791863503651342,
+          "max_dd_pct": 9.423708693022142,
+          "sharpe": -4.578713039917002,
+          "trades": 10,
+          "win_rate_pct": 10,
+          "buy_hold_pct": 0.19627039915006694
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1h",
+          "return_pct": 16.712531075294066,
+          "max_dd_pct": 23.167134210926807,
+          "sharpe": 1.5667384728863039,
+          "trades": 31,
+          "win_rate_pct": 19.35483870967742,
+          "buy_hold_pct": 0.3794899086315695
+        },
+        {
+          "symbol": "BTC",
+          "tf": "4h",
+          "return_pct": 21.781499908718516,
+          "max_dd_pct": 5.2276258959881625,
+          "sharpe": 3.9257062487319745,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 1.4728765820755552
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1d",
+          "return_pct": -1.164918708439966,
+          "max_dd_pct": 5.320741208265145,
+          "sharpe": -0.5478823385454992,
+          "trades": 6,
+          "win_rate_pct": 16.666666666666664,
+          "buy_hold_pct": -16.002834868887316
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1h",
+          "return_pct": 12.903534202481959,
+          "max_dd_pct": 22.336589843224267,
+          "sharpe": 1.1924011890952042,
+          "trades": 32,
+          "win_rate_pct": 18.75,
+          "buy_hold_pct": -16.12172682236377
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "4h",
+          "return_pct": 10.799115213928978,
+          "max_dd_pct": 7.596456560079844,
+          "sharpe": 1.6346591039358385,
+          "trades": 5,
+          "win_rate_pct": 40,
+          "buy_hold_pct": -15.523877405559517
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1d",
+          "return_pct": -9.924649854872204,
+          "max_dd_pct": 10.481804021361093,
+          "sharpe": -4.131119456268088,
+          "trades": 11,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -6.197109751334462
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1h",
+          "return_pct": -1.390673444649615,
+          "max_dd_pct": 16.00461827584579,
+          "sharpe": -0.009765331838227538,
+          "trades": 31,
+          "win_rate_pct": 19.35483870967742,
+          "buy_hold_pct": -5.197368421052628
+        },
+        {
+          "symbol": "DOT",
+          "tf": "4h",
+          "return_pct": -0.03758717141345569,
+          "max_dd_pct": 7.241841350874205,
+          "sharpe": 0.07259450625445295,
+          "trades": 11,
+          "win_rate_pct": 18.181818181818183,
+          "buy_hold_pct": -5.034928166600761
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1d",
+          "return_pct": -7.187202346697996,
+          "max_dd_pct": 7.774387158460446,
+          "sharpe": -3.8618532074264045,
+          "trades": 8,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -5.432509530489749
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1h",
+          "return_pct": -2.143192706969821,
+          "max_dd_pct": 23.377313610295676,
+          "sharpe": 0.01775378322681607,
+          "trades": 43,
+          "win_rate_pct": 13.953488372093023,
+          "buy_hold_pct": -4.986062498690091
+        },
+        {
+          "symbol": "ETH",
+          "tf": "4h",
+          "return_pct": 27.563776540872077,
+          "max_dd_pct": 3.42620435550912,
+          "sharpe": 4.090808160517467,
+          "trades": 3,
+          "win_rate_pct": 66.66666666666666,
+          "buy_hold_pct": -4.116412244013102
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1d",
+          "return_pct": 4.493090710091918,
+          "max_dd_pct": 4.686031405623671,
+          "sharpe": 0.9942186719587012,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": 35.78274760383386
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1h",
+          "return_pct": -22.079387744148683,
+          "max_dd_pct": 30.125844627438454,
+          "sharpe": -2.3552116431895667,
+          "trades": 55,
+          "win_rate_pct": 14.545454545454545,
+          "buy_hold_pct": 49.64788732394367
+        },
+        {
+          "symbol": "INJ",
+          "tf": "4h",
+          "return_pct": -8.60882847017821,
+          "max_dd_pct": 12.863828895095105,
+          "sharpe": -1.8141541803350816,
+          "trades": 15,
+          "win_rate_pct": 13.333333333333334,
+          "buy_hold_pct": 49.38488576449913
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1d",
+          "return_pct": -6.685298287065978,
+          "max_dd_pct": 7.470920689714787,
+          "sharpe": -3.0756721504812323,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": 7.989111137412719
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1h",
+          "return_pct": 34.98478265207699,
+          "max_dd_pct": 13.538690240285403,
+          "sharpe": 2.841164246010329,
+          "trades": 21,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": 10.406582768635065
+        },
+        {
+          "symbol": "LINK",
+          "tf": "4h",
+          "return_pct": -0.6300826343892174,
+          "max_dd_pct": 16.086600250966654,
+          "sharpe": -0.008197750523370089,
+          "trades": 15,
+          "win_rate_pct": 13.333333333333334,
+          "buy_hold_pct": 10.313142304437184
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1d",
+          "return_pct": -6.916614457739945,
+          "max_dd_pct": 7.45809556187168,
+          "sharpe": -3.3920297379448967,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": -2.0636663007683853
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1h",
+          "return_pct": 20.407869142595313,
+          "max_dd_pct": 19.565155422895224,
+          "sharpe": 1.5438987503381025,
+          "trades": 32,
+          "win_rate_pct": 15.625,
+          "buy_hold_pct": -0.712219007344761
+        },
+        {
+          "symbol": "LTC",
+          "tf": "4h",
+          "return_pct": 12.96653774778389,
+          "max_dd_pct": 13.068698262586404,
+          "sharpe": 1.5724892641576094,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": -0.8005336891260817
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1d",
+          "return_pct": 8.631531162461602,
+          "max_dd_pct": 13.651190913890568,
+          "sharpe": 1.2433096825574683,
+          "trades": 1,
+          "win_rate_pct": 100,
+          "buy_hold_pct": 86.69451073985681
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1h",
+          "return_pct": -18.29865955801435,
+          "max_dd_pct": 21.547391975846413,
+          "sharpe": -1.498531504554993,
+          "trades": 55,
+          "win_rate_pct": 9.090909090909092,
+          "buy_hold_pct": 97.91271347248578
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "4h",
+          "return_pct": 16.12029843818923,
+          "max_dd_pct": 12.402699945664512,
+          "sharpe": 1.6930504012611647,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 98.03797468354429
+        },
+        {
+          "symbol": "OP",
+          "tf": "1d",
+          "return_pct": -10.68528167666436,
+          "max_dd_pct": 11.470548852787392,
+          "sharpe": -3.222203115722369,
+          "trades": 12,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -8.950301376094604
+        },
+        {
+          "symbol": "OP",
+          "tf": "1h",
+          "return_pct": -20.34002671569013,
+          "max_dd_pct": 30.11872355327092,
+          "sharpe": -2.4337598163157033,
+          "trades": 49,
+          "win_rate_pct": 14.285714285714285,
+          "buy_hold_pct": -7.187572455367485
+        },
+        {
+          "symbol": "OP",
+          "tf": "4h",
+          "return_pct": -2.6740109193229777,
+          "max_dd_pct": 11.468105407294397,
+          "sharpe": -0.46898461088700144,
+          "trades": 13,
+          "win_rate_pct": 15.384615384615385,
+          "buy_hold_pct": -7.487866882366534
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1d",
+          "return_pct": -5.968979851346356,
+          "max_dd_pct": 6.600786467787953,
+          "sharpe": -2.038754321644072,
+          "trades": 7,
+          "win_rate_pct": 0,
+          "buy_hold_pct": 38.4932995291561
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1h",
+          "return_pct": -1.9448336803580046,
+          "max_dd_pct": 22.835233795920193,
+          "sharpe": 0.03301461017475083,
+          "trades": 41,
+          "win_rate_pct": 14.634146341463413,
+          "buy_hold_pct": 40.83977900552487
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "4h",
+          "return_pct": -13.676662984231957,
+          "max_dd_pct": 16.89472155551092,
+          "sharpe": -2.3419364896203203,
+          "trades": 19,
+          "win_rate_pct": 10.526315789473683,
+          "buy_hold_pct": 40.99557522123894
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1d",
+          "return_pct": -10.975017897219786,
+          "max_dd_pct": 11.93416721327836,
+          "sharpe": -5.121934795135946,
+          "trades": 12,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -8.203677510608198
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1h",
+          "return_pct": 27.51745769194538,
+          "max_dd_pct": 15.964903344186762,
+          "sharpe": 2.240387113200528,
+          "trades": 30,
+          "win_rate_pct": 26.666666666666668,
+          "buy_hold_pct": -6.775197510174769
+        },
+        {
+          "symbol": "SEI",
+          "tf": "4h",
+          "return_pct": 3.1542210719431196,
+          "max_dd_pct": 9.091824499100287,
+          "sharpe": 0.6836847575616107,
+          "trades": 9,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -6.573896353166986
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1d",
+          "return_pct": -9.969895632260418,
+          "max_dd_pct": 10.482461453325415,
+          "sharpe": -5.736618552313721,
+          "trades": 11,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -3.492276695768981
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1h",
+          "return_pct": 30.35850772659181,
+          "max_dd_pct": 16.7487323678443,
+          "sharpe": 2.445454013777646,
+          "trades": 28,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -2.4837133550488777
+        },
+        {
+          "symbol": "SOL",
+          "tf": "4h",
+          "return_pct": 21.77325298113395,
+          "max_dd_pct": 7.6411279291141385,
+          "sharpe": 3.1668292121568715,
+          "trades": 6,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -1.6965385141606393
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1d",
+          "return_pct": -7.615910353897148,
+          "max_dd_pct": 8.442861766792904,
+          "sharpe": -3.007260431609814,
+          "trades": 9,
+          "win_rate_pct": 11.11111111111111,
+          "buy_hold_pct": 4.106419895893576
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1h",
+          "return_pct": 1.8796540225619385,
+          "max_dd_pct": 16.930582076607223,
+          "sharpe": 0.3554254437193477,
+          "trades": 34,
+          "win_rate_pct": 23.52941176470588,
+          "buy_hold_pct": 5.170902716914982
+        },
+        {
+          "symbol": "SUI",
+          "tf": "4h",
+          "return_pct": 6.279262649094175,
+          "max_dd_pct": 7.314937646787796,
+          "sharpe": 1.149200448940425,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": 5.52542869705408
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1d",
+          "return_pct": -1.954353448050461,
+          "max_dd_pct": 8.919569653687272,
+          "sharpe": -0.3987770256369213,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": 8.129584352078245
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1h",
+          "return_pct": -1.131541714909634,
+          "max_dd_pct": 16.976611903282315,
+          "sharpe": 0.061247150645002385,
+          "trades": 31,
+          "win_rate_pct": 29.03225806451613,
+          "buy_hold_pct": 12.24619289340103
+        },
+        {
+          "symbol": "TIA",
+          "tf": "4h",
+          "return_pct": 5.406040237368281,
+          "max_dd_pct": 10.859177203540423,
+          "sharpe": 0.7887351892011987,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 12.424531299650464
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1d",
+          "return_pct": -1.1628377344330865,
+          "max_dd_pct": 5.032381029926392,
+          "sharpe": -0.35181806236069163,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -7.678250540614629
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1h",
+          "return_pct": -31.763846555227538,
+          "max_dd_pct": 33.98815928145323,
+          "sharpe": -4.051036471828623,
+          "trades": 41,
+          "win_rate_pct": 14.634146341463413,
+          "buy_hold_pct": -7.166482910694594
+        },
+        {
+          "symbol": "TRX",
+          "tf": "4h",
+          "return_pct": -21.555679262040695,
+          "max_dd_pct": 22.874342383343482,
+          "sharpe": -5.022926806864905,
+          "trades": 23,
+          "win_rate_pct": 4.3478260869565215,
+          "buy_hold_pct": -7.052618667974986
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1d",
+          "return_pct": -0.3208407538581759,
+          "max_dd_pct": 5.198740244627617,
+          "sharpe": -0.127631530481423,
+          "trades": 5,
+          "win_rate_pct": 20,
+          "buy_hold_pct": -11.031042128603108
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1h",
+          "return_pct": 27.938362042962204,
+          "max_dd_pct": 36.86519265953694,
+          "sharpe": 1.7611987353624763,
+          "trades": 40,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": -10.418604651162788
+        },
+        {
+          "symbol": "XRP",
+          "tf": "4h",
+          "return_pct": 4.0145408165630725,
+          "max_dd_pct": 13.932614323445613,
+          "sharpe": 0.7473667364505194,
+          "trades": 11,
+          "win_rate_pct": 18.181818181818183,
+          "buy_hold_pct": -9.797677032596486
+        }
+      ]
+    },
+    {
+      "family": "rsi_mean",
+      "params": "rsi14_35_65_atr3",
+      "in_sample": {
+        "symbols": 69,
+        "median_return_pct": -4.21832836999505,
+        "mean_return_pct": -5.6188305783767065,
+        "median_sharpe": -0.5908326170331213,
+        "pct_positive": 20.28985507246377,
+        "median_max_dd_pct": 10.054116599352003,
+        "worst_max_dd_pct": 52.54639645473509,
+        "trades": 7020,
+        "median_exposure_pct": 46.875,
+        "median_win_rate_pct": 57.52212389380531,
+        "median_profit_factor": 0.8855985440915658
+      },
+      "out_of_sample": {
+        "symbols": 69,
+        "median_return_pct": -3.5642064102060056,
+        "mean_return_pct": -4.707571784865847,
+        "median_sharpe": -1.479089251756216,
+        "pct_positive": 17.391304347826086,
+        "median_max_dd_pct": 7.308476425817992,
+        "worst_max_dd_pct": 25.195205991132504,
+        "trades": 3145,
+        "median_exposure_pct": 47.86910197869102,
+        "median_win_rate_pct": 55.172413793103445,
+        "median_profit_factor": 0.7510223420626557
+      },
+      "symbols": [
+        {
+          "symbol": "ADA",
+          "tf": "1d",
+          "return_pct": -1.8851461313266538,
+          "max_dd_pct": 3.1299254249912685,
+          "sharpe": -1.1740441395474963,
+          "trades": 10,
+          "win_rate_pct": 40,
+          "buy_hold_pct": -9.669811320754718
+        },
+        {
+          "symbol": "ADA",
+          "tf": "1h",
+          "return_pct": -8.711898737290635,
+          "max_dd_pct": 13.426191637890966,
+          "sharpe": -1.977242839202578,
+          "trades": 96,
+          "win_rate_pct": 60.416666666666664,
+          "buy_hold_pct": -7.038834951456307
+        },
+        {
+          "symbol": "ADA",
+          "tf": "4h",
+          "return_pct": -3.5307714733188944,
+          "max_dd_pct": 6.787227274734725,
+          "sharpe": -1.518539701218127,
+          "trades": 28,
+          "win_rate_pct": 57.14285714285714,
+          "buy_hold_pct": -5.954573357888271
+        },
+        {
+          "symbol": "APT",
+          "tf": "1d",
+          "return_pct": -0.9299951302000009,
+          "max_dd_pct": 2.627026746305198,
+          "sharpe": -0.4958434202676368,
+          "trades": 10,
+          "win_rate_pct": 40,
+          "buy_hold_pct": -21.206259890979428
+        },
+        {
+          "symbol": "APT",
+          "tf": "1h",
+          "return_pct": -8.70200067007978,
+          "max_dd_pct": 13.031280713163268,
+          "sharpe": -1.968411515736419,
+          "trades": 101,
+          "win_rate_pct": 57.42574257425742,
+          "buy_hold_pct": -19.623318385650222
+        },
+        {
+          "symbol": "APT",
+          "tf": "4h",
+          "return_pct": -3.5642064102060056,
+          "max_dd_pct": 7.6591208818659915,
+          "sharpe": -1.4154116857618588,
+          "trades": 29,
+          "win_rate_pct": 51.724137931034484,
+          "buy_hold_pct": -19.953554841014643
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1d",
+          "return_pct": -6.959954321266649,
+          "max_dd_pct": 11.100114354461494,
+          "sharpe": -2.274170808593429,
+          "trades": 14,
+          "win_rate_pct": 21.428571428571427,
+          "buy_hold_pct": 72.34070052992114
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1h",
+          "return_pct": -4.925364852302283,
+          "max_dd_pct": 11.131581816885134,
+          "sharpe": -1.0044319432968272,
+          "trades": 99,
+          "win_rate_pct": 56.56565656565656,
+          "buy_hold_pct": 71.36614830998585
+        },
+        {
+          "symbol": "ARB",
+          "tf": "4h",
+          "return_pct": -1.4342691048793155,
+          "max_dd_pct": 5.729539632980302,
+          "sharpe": -0.43856767917944,
+          "trades": 32,
+          "win_rate_pct": 56.25,
+          "buy_hold_pct": 71.08031819348216
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1d",
+          "return_pct": 4.023336708314229,
+          "max_dd_pct": 2.3411154733139816,
+          "sharpe": 2.4295381103353586,
+          "trades": 8,
+          "win_rate_pct": 75,
+          "buy_hold_pct": 0.9382329945269774
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1h",
+          "return_pct": -11.73289105179498,
+          "max_dd_pct": 13.086356892788464,
+          "sharpe": -2.5647052577645626,
+          "trades": 101,
+          "win_rate_pct": 55.44554455445545,
+          "buy_hold_pct": 0.7806401249024209
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "4h",
+          "return_pct": -2.0824226856707706,
+          "max_dd_pct": 6.375136526163687,
+          "sharpe": -0.859986147543665,
+          "trades": 27,
+          "win_rate_pct": 55.55555555555556,
+          "buy_hold_pct": 1.413982717989004
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1d",
+          "return_pct": -1.6068966838735599,
+          "max_dd_pct": 2.0319293044604274,
+          "sharpe": -0.9414217124711607,
+          "trades": 6,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 11.817757735966406
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1h",
+          "return_pct": 0.7471101564020532,
+          "max_dd_pct": 10.171781466196657,
+          "sharpe": 0.24386048015059753,
+          "trades": 94,
+          "win_rate_pct": 62.76595744680851,
+          "buy_hold_pct": 12.376933895921226
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "4h",
+          "return_pct": 4.137124459429842,
+          "max_dd_pct": 6.322988776864196,
+          "sharpe": 1.7334995042248815,
+          "trades": 26,
+          "win_rate_pct": 61.53846153846154,
+          "buy_hold_pct": 12.729267910330776
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1d",
+          "return_pct": 2.6043886000109984,
+          "max_dd_pct": 2.0267804665143982,
+          "sharpe": 2.092105183058597,
+          "trades": 5,
+          "win_rate_pct": 60,
+          "buy_hold_pct": -4.142066420664214
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1h",
+          "return_pct": -4.711675415093364,
+          "max_dd_pct": 12.743633664308812,
+          "sharpe": -1.0291588648932362,
+          "trades": 95,
+          "win_rate_pct": 61.05263157894737,
+          "buy_hold_pct": -1.038095238095238
+        },
+        {
+          "symbol": "BCH",
+          "tf": "4h",
+          "return_pct": -5.153957267062781,
+          "max_dd_pct": 7.72771729259081,
+          "sharpe": -2.397319664731489,
+          "trades": 25,
+          "win_rate_pct": 48,
+          "buy_hold_pct": -1.3668723303274732
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1d",
+          "return_pct": -3.514331813065641,
+          "max_dd_pct": 3.9501008561388122,
+          "sharpe": -3.0482617532225915,
+          "trades": 6,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -0.3328264909613132
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1h",
+          "return_pct": -18.14684641897727,
+          "max_dd_pct": 19.415960089132913,
+          "sharpe": -4.0002589035524565,
+          "trades": 106,
+          "win_rate_pct": 56.60377358490566,
+          "buy_hold_pct": 3.824357620556129
+        },
+        {
+          "symbol": "BNB",
+          "tf": "4h",
+          "return_pct": -6.184099509203866,
+          "max_dd_pct": 7.717001548350442,
+          "sharpe": -2.508573731509008,
+          "trades": 30,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 3.787825475017592
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1d",
+          "return_pct": -0.4744834811068577,
+          "max_dd_pct": 1.4804170695946048,
+          "sharpe": -0.487810390529035,
+          "trades": 6,
+          "win_rate_pct": 66.66666666666666,
+          "buy_hold_pct": 0.19627039915006694
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1h",
+          "return_pct": -16.576241506378665,
+          "max_dd_pct": 19.136902458122506,
+          "sharpe": -3.6460162162916063,
+          "trades": 107,
+          "win_rate_pct": 55.140186915887845,
+          "buy_hold_pct": 0.3794899086315695
+        },
+        {
+          "symbol": "BTC",
+          "tf": "4h",
+          "return_pct": -2.6284070999432863,
+          "max_dd_pct": 5.746203203760395,
+          "sharpe": -1.0869855412315448,
+          "trades": 30,
+          "win_rate_pct": 60,
+          "buy_hold_pct": 1.4728765820755552
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1d",
+          "return_pct": -1.5727855001224422,
+          "max_dd_pct": 2.278468426771141,
+          "sharpe": -1.0338616121588642,
+          "trades": 8,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -16.002834868887316
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1h",
+          "return_pct": -8.80681778144452,
+          "max_dd_pct": 15.66142109700339,
+          "sharpe": -1.9097026862776243,
+          "trades": 97,
+          "win_rate_pct": 57.73195876288659,
+          "buy_hold_pct": -16.12172682236377
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "4h",
+          "return_pct": -6.116430551866547,
+          "max_dd_pct": 7.308476425817992,
+          "sharpe": -2.948715001268782,
+          "trades": 28,
+          "win_rate_pct": 53.57142857142857,
+          "buy_hold_pct": -15.523877405559517
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1d",
+          "return_pct": 1.166899465393434,
+          "max_dd_pct": 2.705995191031575,
+          "sharpe": 0.7152178779289515,
+          "trades": 9,
+          "win_rate_pct": 55.55555555555556,
+          "buy_hold_pct": -6.197109751334462
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1h",
+          "return_pct": -2.8486735560930954,
+          "max_dd_pct": 12.810271957090052,
+          "sharpe": -0.593887940404111,
+          "trades": 99,
+          "win_rate_pct": 61.61616161616161,
+          "buy_hold_pct": -5.197368421052628
+        },
+        {
+          "symbol": "DOT",
+          "tf": "4h",
+          "return_pct": -5.364892064116134,
+          "max_dd_pct": 8.003367565168523,
+          "sharpe": -2.2103362824293633,
+          "trades": 31,
+          "win_rate_pct": 48.38709677419355,
+          "buy_hold_pct": -5.034928166600761
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1d",
+          "return_pct": -2.368554734451467,
+          "max_dd_pct": 2.9627132851727493,
+          "sharpe": -1.9017904144205857,
+          "trades": 8,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -5.432509530489749
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1h",
+          "return_pct": -11.566829007677626,
+          "max_dd_pct": 15.422359771731065,
+          "sharpe": -2.580470865493266,
+          "trades": 104,
+          "win_rate_pct": 55.769230769230774,
+          "buy_hold_pct": -4.986062498690091
+        },
+        {
+          "symbol": "ETH",
+          "tf": "4h",
+          "return_pct": 1.3998108336235493,
+          "max_dd_pct": 4.52783934819581,
+          "sharpe": 0.6772665106066429,
+          "trades": 27,
+          "win_rate_pct": 62.96296296296296,
+          "buy_hold_pct": -4.116412244013102
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1d",
+          "return_pct": 3.629943617298581,
+          "max_dd_pct": 1.3435032351369425,
+          "sharpe": 2.1133407883622604,
+          "trades": 5,
+          "win_rate_pct": 80,
+          "buy_hold_pct": 35.78274760383386
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1h",
+          "return_pct": -13.430688278250768,
+          "max_dd_pct": 17.75008577055077,
+          "sharpe": -3.1397325898772266,
+          "trades": 100,
+          "win_rate_pct": 53,
+          "buy_hold_pct": 49.64788732394367
+        },
+        {
+          "symbol": "INJ",
+          "tf": "4h",
+          "return_pct": -0.7404313376754512,
+          "max_dd_pct": 6.6401649438218175,
+          "sharpe": -0.29121041741045783,
+          "trades": 26,
+          "win_rate_pct": 57.692307692307686,
+          "buy_hold_pct": 49.38488576449913
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1d",
+          "return_pct": -1.5985541883885124,
+          "max_dd_pct": 3.0993204726562458,
+          "sharpe": -0.9616111861321682,
+          "trades": 8,
+          "win_rate_pct": 37.5,
+          "buy_hold_pct": 7.989111137412719
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1h",
+          "return_pct": -9.958250613202635,
+          "max_dd_pct": 15.58024051843869,
+          "sharpe": -2.218993761982079,
+          "trades": 98,
+          "win_rate_pct": 57.14285714285714,
+          "buy_hold_pct": 10.406582768635065
+        },
+        {
+          "symbol": "LINK",
+          "tf": "4h",
+          "return_pct": -4.212604906823236,
+          "max_dd_pct": 7.381373251522618,
+          "sharpe": -1.8018457243554076,
+          "trades": 27,
+          "win_rate_pct": 48.148148148148145,
+          "buy_hold_pct": 10.313142304437184
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1d",
+          "return_pct": -4.147819813798648,
+          "max_dd_pct": 4.201192982648838,
+          "sharpe": -2.870681912283542,
+          "trades": 9,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -2.0636663007683853
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1h",
+          "return_pct": -15.860660117591962,
+          "max_dd_pct": 18.229011570714007,
+          "sharpe": -3.6419519884083336,
+          "trades": 104,
+          "win_rate_pct": 56.730769230769226,
+          "buy_hold_pct": -0.712219007344761
+        },
+        {
+          "symbol": "LTC",
+          "tf": "4h",
+          "return_pct": -7.594638353685712,
+          "max_dd_pct": 9.443880972107992,
+          "sharpe": -3.1466140040470254,
+          "trades": 30,
+          "win_rate_pct": 43.333333333333336,
+          "buy_hold_pct": -0.8005336891260817
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1d",
+          "return_pct": -8.25649025259516,
+          "max_dd_pct": 11.299595001354266,
+          "sharpe": -2.8922020245708047,
+          "trades": 14,
+          "win_rate_pct": 21.428571428571427,
+          "buy_hold_pct": 86.69451073985681
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1h",
+          "return_pct": 3.100126784543833,
+          "max_dd_pct": 7.188385571726352,
+          "sharpe": 0.7780974592704851,
+          "trades": 98,
+          "win_rate_pct": 64.28571428571429,
+          "buy_hold_pct": 97.91271347248578
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "4h",
+          "return_pct": -5.8579426238908,
+          "max_dd_pct": 11.193838925593615,
+          "sharpe": -2.067696680238861,
+          "trades": 30,
+          "win_rate_pct": 46.666666666666664,
+          "buy_hold_pct": 98.03797468354429
+        },
+        {
+          "symbol": "OP",
+          "tf": "1d",
+          "return_pct": -0.4341986561361644,
+          "max_dd_pct": 3.229879040314255,
+          "sharpe": -0.21679294865507914,
+          "trades": 8,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -8.950301376094604
+        },
+        {
+          "symbol": "OP",
+          "tf": "1h",
+          "return_pct": -10.610315660521808,
+          "max_dd_pct": 13.760428114780488,
+          "sharpe": -2.571984759769965,
+          "trades": 94,
+          "win_rate_pct": 57.446808510638306,
+          "buy_hold_pct": -7.187572455367485
+        },
+        {
+          "symbol": "OP",
+          "tf": "4h",
+          "return_pct": -0.15240959402584853,
+          "max_dd_pct": 4.62240486755282,
+          "sharpe": -0.024497872870860995,
+          "trades": 27,
+          "win_rate_pct": 59.25925925925925,
+          "buy_hold_pct": -7.487866882366534
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1d",
+          "return_pct": -1.8064401677988617,
+          "max_dd_pct": 3.5836580527440693,
+          "sharpe": -0.8093571370233703,
+          "trades": 10,
+          "win_rate_pct": 30,
+          "buy_hold_pct": 38.4932995291561
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1h",
+          "return_pct": -6.037765768972713,
+          "max_dd_pct": 9.951240747003109,
+          "sharpe": -1.3777317107182607,
+          "trades": 96,
+          "win_rate_pct": 59.375,
+          "buy_hold_pct": 40.83977900552487
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "4h",
+          "return_pct": -2.0670986165910787,
+          "max_dd_pct": 6.243341192704651,
+          "sharpe": -0.7860924447200496,
+          "trades": 26,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 40.99557522123894
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1d",
+          "return_pct": -2.7751315600402227,
+          "max_dd_pct": 4.205971515764183,
+          "sharpe": -1.479089251756216,
+          "trades": 11,
+          "win_rate_pct": 36.36363636363637,
+          "buy_hold_pct": -8.203677510608198
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1h",
+          "return_pct": -8.47692790664385,
+          "max_dd_pct": 14.078374163066712,
+          "sharpe": -1.992062940643648,
+          "trades": 96,
+          "win_rate_pct": 58.333333333333336,
+          "buy_hold_pct": -6.775197510174769
+        },
+        {
+          "symbol": "SEI",
+          "tf": "4h",
+          "return_pct": -4.713071095335685,
+          "max_dd_pct": 7.838407039747389,
+          "sharpe": -1.9305946060658261,
+          "trades": 29,
+          "win_rate_pct": 51.724137931034484,
+          "buy_hold_pct": -6.573896353166986
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1d",
+          "return_pct": -4.7367857133037035,
+          "max_dd_pct": 4.937809842582446,
+          "sharpe": -3.424151170025653,
+          "trades": 10,
+          "win_rate_pct": 30,
+          "buy_hold_pct": -3.492276695768981
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1h",
+          "return_pct": -12.748568939793403,
+          "max_dd_pct": 16.222649511662226,
+          "sharpe": -2.9710631923189714,
+          "trades": 98,
+          "win_rate_pct": 55.10204081632652,
+          "buy_hold_pct": -2.4837133550488777
+        },
+        {
+          "symbol": "SOL",
+          "tf": "4h",
+          "return_pct": -6.778603622932334,
+          "max_dd_pct": 7.961992855270974,
+          "sharpe": -2.98811725156712,
+          "trades": 26,
+          "win_rate_pct": 46.15384615384615,
+          "buy_hold_pct": -1.6965385141606393
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1d",
+          "return_pct": -1.5057187099727476,
+          "max_dd_pct": 2.7969499353731457,
+          "sharpe": -0.7533471705276819,
+          "trades": 9,
+          "win_rate_pct": 44.44444444444444,
+          "buy_hold_pct": 4.106419895893576
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1h",
+          "return_pct": -7.45896713870432,
+          "max_dd_pct": 13.301318216837926,
+          "sharpe": -1.625667113420952,
+          "trades": 105,
+          "win_rate_pct": 60,
+          "buy_hold_pct": 5.170902716914982
+        },
+        {
+          "symbol": "SUI",
+          "tf": "4h",
+          "return_pct": 0.7065886137637145,
+          "max_dd_pct": 6.634681606160569,
+          "sharpe": 0.3299251946164288,
+          "trades": 31,
+          "win_rate_pct": 58.06451612903226,
+          "buy_hold_pct": 5.52542869705408
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1d",
+          "return_pct": 2.53842464139975,
+          "max_dd_pct": 4.693474546241904,
+          "sharpe": 1.1557615814232942,
+          "trades": 9,
+          "win_rate_pct": 55.55555555555556,
+          "buy_hold_pct": 8.129584352078245
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1h",
+          "return_pct": -8.113380848042272,
+          "max_dd_pct": 16.321773230461048,
+          "sharpe": -1.7888703717467567,
+          "trades": 99,
+          "win_rate_pct": 53.535353535353536,
+          "buy_hold_pct": 12.24619289340103
+        },
+        {
+          "symbol": "TIA",
+          "tf": "4h",
+          "return_pct": -2.253288894633898,
+          "max_dd_pct": 5.144884013873255,
+          "sharpe": -0.9086945932172403,
+          "trades": 29,
+          "win_rate_pct": 55.172413793103445,
+          "buy_hold_pct": 12.424531299650464
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1d",
+          "return_pct": 2.0818972471659647,
+          "max_dd_pct": 1.5389613106104958,
+          "sharpe": 2.02049643504338,
+          "trades": 6,
+          "win_rate_pct": 66.66666666666666,
+          "buy_hold_pct": -7.678250540614629
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1h",
+          "return_pct": -24.25687179628351,
+          "max_dd_pct": 25.195205991132504,
+          "sharpe": -5.290537921747876,
+          "trades": 111,
+          "win_rate_pct": 52.25225225225225,
+          "buy_hold_pct": -7.166482910694594
+        },
+        {
+          "symbol": "TRX",
+          "tf": "4h",
+          "return_pct": 0.5554581309335394,
+          "max_dd_pct": 3.7685409622180104,
+          "sharpe": 0.2991496114874781,
+          "trades": 23,
+          "win_rate_pct": 65.21739130434783,
+          "buy_hold_pct": -7.052618667974986
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1d",
+          "return_pct": -1.7708335754045623,
+          "max_dd_pct": 3.545153868759142,
+          "sharpe": -0.9897662750891145,
+          "trades": 9,
+          "win_rate_pct": 44.44444444444444,
+          "buy_hold_pct": -11.031042128603108
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1h",
+          "return_pct": -16.038375921521965,
+          "max_dd_pct": 18.846209372191016,
+          "sharpe": -3.690199941812882,
+          "trades": 103,
+          "win_rate_pct": 52.42718446601942,
+          "buy_hold_pct": -10.418604651162788
+        },
+        {
+          "symbol": "XRP",
+          "tf": "4h",
+          "return_pct": -5.0198847826478765,
+          "max_dd_pct": 7.388524829265057,
+          "sharpe": -2.0031971973444764,
+          "trades": 29,
+          "win_rate_pct": 48.275862068965516,
+          "buy_hold_pct": -9.797677032596486
+        }
+      ]
+    },
+    {
+      "family": "bollinger",
+      "params": "boll20_3.0_atr2",
+      "in_sample": {
+        "symbols": 69,
+        "median_return_pct": -0.7696115981429497,
+        "mean_return_pct": -3.449041416191753,
+        "median_sharpe": -0.10938518466434559,
+        "pct_positive": 36.231884057971016,
+        "median_max_dd_pct": 6.656916144616633,
+        "worst_max_dd_pct": 30.917532243766278,
+        "trades": 3366,
+        "median_exposure_pct": 12.393998695368557,
+        "median_win_rate_pct": 50,
+        "median_profit_factor": 0.9226155171398756
+      },
+      "out_of_sample": {
+        "symbols": 69,
+        "median_return_pct": -2.7394734526260844,
+        "mean_return_pct": -3.2341690185712886,
+        "median_sharpe": -0.852431509286137,
+        "pct_positive": 27.536231884057973,
+        "median_max_dd_pct": 6.631799966846279,
+        "worst_max_dd_pct": 22.725166855704664,
+        "trades": 1679,
+        "median_exposure_pct": 17.960426179604262,
+        "median_win_rate_pct": 47.69230769230769,
+        "median_profit_factor": 0.788690230200382
+      },
+      "symbols": [
+        {
+          "symbol": "ADA",
+          "tf": "1d",
+          "return_pct": 0.4255789098487561,
+          "max_dd_pct": 1.0843543054683424,
+          "sharpe": 0.46696618623491387,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -9.669811320754718
+        },
+        {
+          "symbol": "ADA",
+          "tf": "1h",
+          "return_pct": -8.847364674004698,
+          "max_dd_pct": 11.991258564674407,
+          "sharpe": -2.0679696456646486,
+          "trades": 57,
+          "win_rate_pct": 43.859649122807014,
+          "buy_hold_pct": -7.038834951456307
+        },
+        {
+          "symbol": "ADA",
+          "tf": "4h",
+          "return_pct": -1.5186078894802613,
+          "max_dd_pct": 6.631799966846279,
+          "sharpe": -0.7663554095519296,
+          "trades": 12,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -5.954573357888271
+        },
+        {
+          "symbol": "APT",
+          "tf": "1d",
+          "return_pct": 0,
+          "max_dd_pct": 0,
+          "sharpe": 0,
+          "trades": 0,
+          "win_rate_pct": 0,
+          "buy_hold_pct": -21.206259890979428
+        },
+        {
+          "symbol": "APT",
+          "tf": "1h",
+          "return_pct": -4.095759496373574,
+          "max_dd_pct": 12.894798507242044,
+          "sharpe": -1.0416813521654398,
+          "trades": 47,
+          "win_rate_pct": 46.808510638297875,
+          "buy_hold_pct": -19.623318385650222
+        },
+        {
+          "symbol": "APT",
+          "tf": "4h",
+          "return_pct": -3.5564058903640006,
+          "max_dd_pct": 6.5256520955252615,
+          "sharpe": -1.8387473087097632,
+          "trades": 13,
+          "win_rate_pct": 38.46153846153847,
+          "buy_hold_pct": -19.953554841014643
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1d",
+          "return_pct": -2.7394734526260844,
+          "max_dd_pct": 6.288998915210417,
+          "sharpe": -1.4036206298996332,
+          "trades": 6,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": 72.34070052992114
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1h",
+          "return_pct": -3.4880388322529488,
+          "max_dd_pct": 9.046925084060932,
+          "sharpe": -0.8191034795174051,
+          "trades": 49,
+          "win_rate_pct": 48.97959183673469,
+          "buy_hold_pct": 71.36614830998585
+        },
+        {
+          "symbol": "ARB",
+          "tf": "4h",
+          "return_pct": -4.287725723741442,
+          "max_dd_pct": 10.132399715863992,
+          "sharpe": -1.620333503835393,
+          "trades": 23,
+          "win_rate_pct": 43.47826086956522,
+          "buy_hold_pct": 71.08031819348216
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1d",
+          "return_pct": 3.35424882161941,
+          "max_dd_pct": 0.15332695923053202,
+          "sharpe": 4.608465786544723,
+          "trades": 2,
+          "win_rate_pct": 100,
+          "buy_hold_pct": 0.9382329945269774
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1h",
+          "return_pct": 0.9396960271341959,
+          "max_dd_pct": 5.865283813285236,
+          "sharpe": 0.3060951725310569,
+          "trades": 44,
+          "win_rate_pct": 52.27272727272727,
+          "buy_hold_pct": 0.7806401249024209
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "4h",
+          "return_pct": -0.39265732717989055,
+          "max_dd_pct": 2.975869498257337,
+          "sharpe": -0.16668314114983412,
+          "trades": 13,
+          "win_rate_pct": 53.84615384615385,
+          "buy_hold_pct": 1.413982717989004
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1d",
+          "return_pct": -0.7773291267193949,
+          "max_dd_pct": 2.20998835257702,
+          "sharpe": -0.5335588661545292,
+          "trades": 5,
+          "win_rate_pct": 60,
+          "buy_hold_pct": 11.817757735966406
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1h",
+          "return_pct": -5.705518545582889,
+          "max_dd_pct": 14.989215958420827,
+          "sharpe": -1.2442082400828693,
+          "trades": 59,
+          "win_rate_pct": 49.152542372881356,
+          "buy_hold_pct": 12.376933895921226
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "4h",
+          "return_pct": 2.285685284370853,
+          "max_dd_pct": 7.733444255998921,
+          "sharpe": 0.9520608575814057,
+          "trades": 16,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 12.729267910330776
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1d",
+          "return_pct": 2.6974572175275657,
+          "max_dd_pct": 0.6668819465055988,
+          "sharpe": 3.266193235838435,
+          "trades": 2,
+          "win_rate_pct": 100,
+          "buy_hold_pct": -4.142066420664214
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1h",
+          "return_pct": -16.977616846820474,
+          "max_dd_pct": 22.725166855704664,
+          "sharpe": -4.153216688848268,
+          "trades": 62,
+          "win_rate_pct": 38.70967741935484,
+          "buy_hold_pct": -1.038095238095238
+        },
+        {
+          "symbol": "BCH",
+          "tf": "4h",
+          "return_pct": -10.543826421726244,
+          "max_dd_pct": 11.219584161071962,
+          "sharpe": -4.810599172334241,
+          "trades": 22,
+          "win_rate_pct": 27.27272727272727,
+          "buy_hold_pct": -1.3668723303274732
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1d",
+          "return_pct": -3.958090738253961,
+          "max_dd_pct": 5.641443584863475,
+          "sharpe": -2.870015235453858,
+          "trades": 6,
+          "win_rate_pct": 16.666666666666664,
+          "buy_hold_pct": -0.3328264909613132
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1h",
+          "return_pct": -10.144487144930048,
+          "max_dd_pct": 13.919501012738891,
+          "sharpe": -2.22373183286759,
+          "trades": 59,
+          "win_rate_pct": 49.152542372881356,
+          "buy_hold_pct": 3.824357620556129
+        },
+        {
+          "symbol": "BNB",
+          "tf": "4h",
+          "return_pct": -3.742638215052352,
+          "max_dd_pct": 7.770227360225483,
+          "sharpe": -1.4874264513756743,
+          "trades": 21,
+          "win_rate_pct": 47.61904761904761,
+          "buy_hold_pct": 3.787825475017592
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1d",
+          "return_pct": -1.4781426077376425,
+          "max_dd_pct": 2.7374278608071108,
+          "sharpe": -1.2477581903178152,
+          "trades": 4,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 0.19627039915006694
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1h",
+          "return_pct": -14.935913113531296,
+          "max_dd_pct": 16.161212575553183,
+          "sharpe": -3.3288709946752673,
+          "trades": 65,
+          "win_rate_pct": 46.15384615384615,
+          "buy_hold_pct": 0.3794899086315695
+        },
+        {
+          "symbol": "BTC",
+          "tf": "4h",
+          "return_pct": -11.194382715882146,
+          "max_dd_pct": 11.504774480431774,
+          "sharpe": -4.101267761647882,
+          "trades": 23,
+          "win_rate_pct": 30.434782608695656,
+          "buy_hold_pct": 1.4728765820755552
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1d",
+          "return_pct": -1.4132207798389973,
+          "max_dd_pct": 3.2156563367724815,
+          "sharpe": -1.0100464035914605,
+          "trades": 5,
+          "win_rate_pct": 40,
+          "buy_hold_pct": -16.002834868887316
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1h",
+          "return_pct": -3.125235479616695,
+          "max_dd_pct": 10.439615731230903,
+          "sharpe": -0.6744726551964344,
+          "trades": 54,
+          "win_rate_pct": 51.85185185185185,
+          "buy_hold_pct": -16.12172682236377
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "4h",
+          "return_pct": -13.165444090989553,
+          "max_dd_pct": 13.58235437735575,
+          "sharpe": -4.895603664677596,
+          "trades": 25,
+          "win_rate_pct": 28.000000000000004,
+          "buy_hold_pct": -15.523877405559517
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1d",
+          "return_pct": 3.2305054106226194,
+          "max_dd_pct": 1.1233788899870136,
+          "sharpe": 3.1449187480388265,
+          "trades": 4,
+          "win_rate_pct": 75,
+          "buy_hold_pct": -6.197109751334462
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1h",
+          "return_pct": 4.354682028618884,
+          "max_dd_pct": 6.401885941317794,
+          "sharpe": 1.1449319595266425,
+          "trades": 47,
+          "win_rate_pct": 57.446808510638306,
+          "buy_hold_pct": -5.197368421052628
+        },
+        {
+          "symbol": "DOT",
+          "tf": "4h",
+          "return_pct": -0.2981288662751158,
+          "max_dd_pct": 3.6293094774842953,
+          "sharpe": -0.10990735527540309,
+          "trades": 15,
+          "win_rate_pct": 53.333333333333336,
+          "buy_hold_pct": -5.034928166600761
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1d",
+          "return_pct": -1.3224286856375889,
+          "max_dd_pct": 2.22325332529992,
+          "sharpe": -1.176951229181732,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -5.432509530489749
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1h",
+          "return_pct": -4.008849866927977,
+          "max_dd_pct": 8.856611583393443,
+          "sharpe": -0.852431509286137,
+          "trades": 64,
+          "win_rate_pct": 51.5625,
+          "buy_hold_pct": -4.986062498690091
+        },
+        {
+          "symbol": "ETH",
+          "tf": "4h",
+          "return_pct": -6.258016116708188,
+          "max_dd_pct": 8.440382446462857,
+          "sharpe": -2.3703779699238003,
+          "trades": 24,
+          "win_rate_pct": 41.66666666666667,
+          "buy_hold_pct": -4.116412244013102
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1d",
+          "return_pct": 0,
+          "max_dd_pct": 0,
+          "sharpe": 0,
+          "trades": 0,
+          "win_rate_pct": 0,
+          "buy_hold_pct": 35.78274760383386
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1h",
+          "return_pct": -3.4152363903276473,
+          "max_dd_pct": 14.26928851269017,
+          "sharpe": -0.8214338714102907,
+          "trades": 47,
+          "win_rate_pct": 53.191489361702125,
+          "buy_hold_pct": 49.64788732394367
+        },
+        {
+          "symbol": "INJ",
+          "tf": "4h",
+          "return_pct": 2.5602210760893085,
+          "max_dd_pct": 4.08733672934741,
+          "sharpe": 1.298807125578141,
+          "trades": 14,
+          "win_rate_pct": 64.28571428571429,
+          "buy_hold_pct": 49.38488576449913
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1d",
+          "return_pct": 0,
+          "max_dd_pct": 0,
+          "sharpe": 0,
+          "trades": 0,
+          "win_rate_pct": 0,
+          "buy_hold_pct": 7.989111137412719
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1h",
+          "return_pct": -7.620004396981361,
+          "max_dd_pct": 10.19412070625587,
+          "sharpe": -1.6875953140685627,
+          "trades": 53,
+          "win_rate_pct": 47.16981132075472,
+          "buy_hold_pct": 10.406582768635065
+        },
+        {
+          "symbol": "LINK",
+          "tf": "4h",
+          "return_pct": -1.552136926097314,
+          "max_dd_pct": 7.6864949812897985,
+          "sharpe": -0.7160911997344879,
+          "trades": 14,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 10.313142304437184
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1d",
+          "return_pct": 0.5642040444765684,
+          "max_dd_pct": 2.6016546650281125,
+          "sharpe": 0.5521477666784734,
+          "trades": 3,
+          "win_rate_pct": 66.66666666666666,
+          "buy_hold_pct": -2.0636663007683853
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1h",
+          "return_pct": -6.425750223416726,
+          "max_dd_pct": 12.547130536726133,
+          "sharpe": -1.5669642275708757,
+          "trades": 44,
+          "win_rate_pct": 45.45454545454545,
+          "buy_hold_pct": -0.712219007344761
+        },
+        {
+          "symbol": "LTC",
+          "tf": "4h",
+          "return_pct": -3.3805383210808726,
+          "max_dd_pct": 7.6467579615634715,
+          "sharpe": -1.764685853640468,
+          "trades": 12,
+          "win_rate_pct": 41.66666666666667,
+          "buy_hold_pct": -0.8005336891260817
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1d",
+          "return_pct": -8.184693837472047,
+          "max_dd_pct": 10.40683656333487,
+          "sharpe": -3.3839407003590893,
+          "trades": 11,
+          "win_rate_pct": 9.090909090909092,
+          "buy_hold_pct": 86.69451073985681
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1h",
+          "return_pct": 3.3829992851709623,
+          "max_dd_pct": 3.2924705821334626,
+          "sharpe": 1.2715911272413722,
+          "trades": 25,
+          "win_rate_pct": 72,
+          "buy_hold_pct": 97.91271347248578
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "4h",
+          "return_pct": 0.16891678377268793,
+          "max_dd_pct": 4.114279542806542,
+          "sharpe": 0.11921225166450511,
+          "trades": 12,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 98.03797468354429
+        },
+        {
+          "symbol": "OP",
+          "tf": "1d",
+          "return_pct": -0.33606422109956346,
+          "max_dd_pct": 2.3188530380727754,
+          "sharpe": -0.3271654947238222,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -8.950301376094604
+        },
+        {
+          "symbol": "OP",
+          "tf": "1h",
+          "return_pct": -8.35655282382124,
+          "max_dd_pct": 12.84898845669161,
+          "sharpe": -2.0563714329833123,
+          "trades": 54,
+          "win_rate_pct": 44.44444444444444,
+          "buy_hold_pct": -7.187572455367485
+        },
+        {
+          "symbol": "OP",
+          "tf": "4h",
+          "return_pct": -3.093084233603627,
+          "max_dd_pct": 7.50102395757761,
+          "sharpe": -1.3069206666328517,
+          "trades": 19,
+          "win_rate_pct": 47.368421052631575,
+          "buy_hold_pct": -7.487866882366534
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1d",
+          "return_pct": 0.42817800301993003,
+          "max_dd_pct": 1.5646997939018013,
+          "sharpe": 0.33294295128996526,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 38.4932995291561
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1h",
+          "return_pct": -3.7983455858576765,
+          "max_dd_pct": 13.267022242424176,
+          "sharpe": -0.8030675009422978,
+          "trades": 59,
+          "win_rate_pct": 49.152542372881356,
+          "buy_hold_pct": 40.83977900552487
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "4h",
+          "return_pct": -6.939645308322384,
+          "max_dd_pct": 10.592249326257335,
+          "sharpe": -2.512864175224438,
+          "trades": 22,
+          "win_rate_pct": 31.818181818181817,
+          "buy_hold_pct": 40.99557522123894
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1d",
+          "return_pct": 0.3333685721524038,
+          "max_dd_pct": 2.1307257418513976,
+          "sharpe": 0.26237254966858786,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -8.203677510608198
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1h",
+          "return_pct": -2.172062791975482,
+          "max_dd_pct": 12.05835111662074,
+          "sharpe": -0.5172817852798618,
+          "trades": 45,
+          "win_rate_pct": 53.333333333333336,
+          "buy_hold_pct": -6.775197510174769
+        },
+        {
+          "symbol": "SEI",
+          "tf": "4h",
+          "return_pct": 1.8330957309297347,
+          "max_dd_pct": 3.256011905054037,
+          "sharpe": 1.1098396390527905,
+          "trades": 10,
+          "win_rate_pct": 70,
+          "buy_hold_pct": -6.573896353166986
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1d",
+          "return_pct": -3.5652703305558475,
+          "max_dd_pct": 4.060047912010414,
+          "sharpe": -3.03199690420816,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": -3.492276695768981
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1h",
+          "return_pct": -8.308924134262629,
+          "max_dd_pct": 11.678887258422284,
+          "sharpe": -1.8213120571481825,
+          "trades": 65,
+          "win_rate_pct": 47.69230769230769,
+          "buy_hold_pct": -2.4837133550488777
+        },
+        {
+          "symbol": "SOL",
+          "tf": "4h",
+          "return_pct": -10.442495464294222,
+          "max_dd_pct": 10.946503818682752,
+          "sharpe": -5.197833735337439,
+          "trades": 17,
+          "win_rate_pct": 23.52941176470588,
+          "buy_hold_pct": -1.6965385141606393
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1d",
+          "return_pct": -0.5559001718104639,
+          "max_dd_pct": 2.46351487876982,
+          "sharpe": -0.32840248448537085,
+          "trades": 5,
+          "win_rate_pct": 40,
+          "buy_hold_pct": 4.106419895893576
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1h",
+          "return_pct": -10.4930102003162,
+          "max_dd_pct": 17.01039551728676,
+          "sharpe": -2.3898662532195427,
+          "trades": 61,
+          "win_rate_pct": 47.540983606557376,
+          "buy_hold_pct": 5.170902716914982
+        },
+        {
+          "symbol": "SUI",
+          "tf": "4h",
+          "return_pct": 0.36570629847163527,
+          "max_dd_pct": 5.5312462974522605,
+          "sharpe": 0.20161124191257448,
+          "trades": 13,
+          "win_rate_pct": 53.84615384615385,
+          "buy_hold_pct": 5.52542869705408
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1d",
+          "return_pct": 1.3745557703140454,
+          "max_dd_pct": 3.167924472090843,
+          "sharpe": 1.0391113246771633,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 8.129584352078245
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1h",
+          "return_pct": 1.3977262169680982,
+          "max_dd_pct": 10.09169311520198,
+          "sharpe": 0.49998717268432497,
+          "trades": 31,
+          "win_rate_pct": 54.83870967741935,
+          "buy_hold_pct": 12.24619289340103
+        },
+        {
+          "symbol": "TIA",
+          "tf": "4h",
+          "return_pct": -4.240604010466653,
+          "max_dd_pct": 6.485210274479907,
+          "sharpe": -2.0972094056652977,
+          "trades": 13,
+          "win_rate_pct": 38.46153846153847,
+          "buy_hold_pct": 12.424531299650464
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1d",
+          "return_pct": 1.9140248322278453,
+          "max_dd_pct": 0.9412544948821244,
+          "sharpe": 1.6675626241536607,
+          "trades": 2,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -7.678250540614629
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1h",
+          "return_pct": -7.958850154327301,
+          "max_dd_pct": 12.750342331358741,
+          "sharpe": -1.937157328006315,
+          "trades": 48,
+          "win_rate_pct": 52.083333333333336,
+          "buy_hold_pct": -7.166482910694594
+        },
+        {
+          "symbol": "TRX",
+          "tf": "4h",
+          "return_pct": 4.300292401342332,
+          "max_dd_pct": 3.8045903779475405,
+          "sharpe": 1.8316830180218724,
+          "trades": 13,
+          "win_rate_pct": 69.23076923076923,
+          "buy_hold_pct": -7.052618667974986
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1d",
+          "return_pct": -1.5966384752013618,
+          "max_dd_pct": 2.431199796950041,
+          "sharpe": -1.5395342579679185,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -11.031042128603108
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1h",
+          "return_pct": -14.225808957548214,
+          "max_dd_pct": 17.401420837779327,
+          "sharpe": -3.0367712225268484,
+          "trades": 69,
+          "win_rate_pct": 42.028985507246375,
+          "buy_hold_pct": -10.418604651162788
+        },
+        {
+          "symbol": "XRP",
+          "tf": "4h",
+          "return_pct": -4.431885389004342,
+          "max_dd_pct": 8.97597980390119,
+          "sharpe": -1.7270671458214626,
+          "trades": 17,
+          "win_rate_pct": 35.294117647058826,
+          "buy_hold_pct": -9.797677032596486
+        }
+      ]
+    },
+    {
+      "family": "momentum",
+      "params": "mom168_5_atr3",
+      "in_sample": {
+        "symbols": 69,
+        "median_return_pct": -1.173154023302192,
+        "mean_return_pct": -2.9535513356825587,
+        "median_sharpe": -0.12198426733908944,
+        "pct_positive": 43.47826086956522,
+        "median_max_dd_pct": 7.413321076746674,
+        "worst_max_dd_pct": 25.77354502324578,
+        "trades": 4972,
+        "median_exposure_pct": 46.90150032615786,
+        "median_win_rate_pct": 29.25170068027211,
+        "median_profit_factor": 0.9597409109851285
+      },
+      "out_of_sample": {
+        "symbols": 69,
+        "median_return_pct": -0.9356550672350195,
+        "mean_return_pct": 0.4082571421904881,
+        "median_sharpe": -0.29995574357634686,
+        "pct_positive": 44.927536231884055,
+        "median_max_dd_pct": 7.072577721102332,
+        "worst_max_dd_pct": 23.06646968513972,
+        "trades": 2184,
+        "median_exposure_pct": 75.98784194528876,
+        "median_win_rate_pct": 28.846153846153843,
+        "median_profit_factor": 0.9749835166055926
+      },
+      "symbols": [
+        {
+          "symbol": "ADA",
+          "tf": "1d",
+          "return_pct": -4.18189606027669,
+          "max_dd_pct": 7.33913125214304,
+          "sharpe": -2.0544994526165397,
+          "trades": 11,
+          "win_rate_pct": 18.181818181818183,
+          "buy_hold_pct": -9.669811320754718
+        },
+        {
+          "symbol": "ADA",
+          "tf": "1h",
+          "return_pct": 0.2979362331924751,
+          "max_dd_pct": 10.84939366614953,
+          "sharpe": 0.15314745869753912,
+          "trades": 81,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -7.038834951456307
+        },
+        {
+          "symbol": "ADA",
+          "tf": "4h",
+          "return_pct": 0.7982199656388245,
+          "max_dd_pct": 5.64730731009067,
+          "sharpe": 0.3017925398867085,
+          "trades": 19,
+          "win_rate_pct": 31.57894736842105,
+          "buy_hold_pct": -5.954573357888271
+        },
+        {
+          "symbol": "APT",
+          "tf": "1d",
+          "return_pct": -3.6826723448626253,
+          "max_dd_pct": 9.087950101837974,
+          "sharpe": -1.4200180903221145,
+          "trades": 10,
+          "win_rate_pct": 10,
+          "buy_hold_pct": -21.206259890979428
+        },
+        {
+          "symbol": "APT",
+          "tf": "1h",
+          "return_pct": -4.854051996659969,
+          "max_dd_pct": 15.594200489622828,
+          "sharpe": -0.7267947211274489,
+          "trades": 80,
+          "win_rate_pct": 21.25,
+          "buy_hold_pct": -19.623318385650222
+        },
+        {
+          "symbol": "APT",
+          "tf": "4h",
+          "return_pct": -3.2232848048629914,
+          "max_dd_pct": 8.293305957791508,
+          "sharpe": -0.9804718679544047,
+          "trades": 22,
+          "win_rate_pct": 13.636363636363635,
+          "buy_hold_pct": -19.953554841014643
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1d",
+          "return_pct": -3.3019065040214235,
+          "max_dd_pct": 7.929381436079103,
+          "sharpe": -0.6257058048997286,
+          "trades": 5,
+          "win_rate_pct": 20,
+          "buy_hold_pct": 72.34070052992114
+        },
+        {
+          "symbol": "ARB",
+          "tf": "1h",
+          "return_pct": -5.428691763693183,
+          "max_dd_pct": 14.541254331171876,
+          "sharpe": -0.7505800654250332,
+          "trades": 83,
+          "win_rate_pct": 27.710843373493976,
+          "buy_hold_pct": 71.36614830998585
+        },
+        {
+          "symbol": "ARB",
+          "tf": "4h",
+          "return_pct": 12.592036387278105,
+          "max_dd_pct": 8.112429334543462,
+          "sharpe": 1.8162617555269187,
+          "trades": 15,
+          "win_rate_pct": 40,
+          "buy_hold_pct": 71.08031819348216
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1d",
+          "return_pct": -5.157849561475036,
+          "max_dd_pct": 8.350185271191442,
+          "sharpe": -2.9564238723257783,
+          "trades": 11,
+          "win_rate_pct": 18.181818181818183,
+          "buy_hold_pct": 0.9382329945269774
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "1h",
+          "return_pct": -18.265542887490803,
+          "max_dd_pct": 23.06646968513972,
+          "sharpe": -3.254171295159597,
+          "trades": 99,
+          "win_rate_pct": 23.232323232323232,
+          "buy_hold_pct": 0.7806401249024209
+        },
+        {
+          "symbol": "ATOM",
+          "tf": "4h",
+          "return_pct": -2.5451686425403186,
+          "max_dd_pct": 5.97018942705455,
+          "sharpe": -0.7782203391064294,
+          "trades": 19,
+          "win_rate_pct": 36.84210526315789,
+          "buy_hold_pct": 1.413982717989004
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1d",
+          "return_pct": -2.5402714167127805,
+          "max_dd_pct": 4.844330990312267,
+          "sharpe": -1.1286867797430318,
+          "trades": 6,
+          "win_rate_pct": 16.666666666666664,
+          "buy_hold_pct": 11.817757735966406
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "1h",
+          "return_pct": -3.534940128938324,
+          "max_dd_pct": 10.302621796998592,
+          "sharpe": -0.48935475001254947,
+          "trades": 78,
+          "win_rate_pct": 30.76923076923077,
+          "buy_hold_pct": 12.376933895921226
+        },
+        {
+          "symbol": "AVAX",
+          "tf": "4h",
+          "return_pct": 4.366595129806017,
+          "max_dd_pct": 3.8123266900686583,
+          "sharpe": 1.1754979433499069,
+          "trades": 11,
+          "win_rate_pct": 45.45454545454545,
+          "buy_hold_pct": 12.729267910330776
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1d",
+          "return_pct": 1.8538429000323209,
+          "max_dd_pct": 3.415974591983245,
+          "sharpe": 1.0204073574280756,
+          "trades": 3,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -4.142066420664214
+        },
+        {
+          "symbol": "BCH",
+          "tf": "1h",
+          "return_pct": -1.4445331346781276,
+          "max_dd_pct": 13.778337249283085,
+          "sharpe": -0.1375043994459735,
+          "trades": 54,
+          "win_rate_pct": 22.22222222222222,
+          "buy_hold_pct": -1.038095238095238
+        },
+        {
+          "symbol": "BCH",
+          "tf": "4h",
+          "return_pct": -4.220857758765395,
+          "max_dd_pct": 11.457015688727921,
+          "sharpe": -1.1246692089888717,
+          "trades": 18,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -1.3668723303274732
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1d",
+          "return_pct": -1.0541321286015592,
+          "max_dd_pct": 2.348551271613062,
+          "sharpe": -0.7779244023202624,
+          "trades": 10,
+          "win_rate_pct": 20,
+          "buy_hold_pct": -0.3328264909613132
+        },
+        {
+          "symbol": "BNB",
+          "tf": "1h",
+          "return_pct": -2.0638070127157015,
+          "max_dd_pct": 14.133291368382913,
+          "sharpe": -0.3876460122001962,
+          "trades": 55,
+          "win_rate_pct": 25.454545454545453,
+          "buy_hold_pct": 3.824357620556129
+        },
+        {
+          "symbol": "BNB",
+          "tf": "4h",
+          "return_pct": 12.559706646746971,
+          "max_dd_pct": 8.180638560800821,
+          "sharpe": 2.2713141804501142,
+          "trades": 19,
+          "win_rate_pct": 26.31578947368421,
+          "buy_hold_pct": 3.787825475017592
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1d",
+          "return_pct": -0.36781761430587645,
+          "max_dd_pct": 1.5315196980901136,
+          "sharpe": -0.3083789786290164,
+          "trades": 8,
+          "win_rate_pct": 62.5,
+          "buy_hold_pct": 0.19627039915006694
+        },
+        {
+          "symbol": "BTC",
+          "tf": "1h",
+          "return_pct": 3.4682855412342617,
+          "max_dd_pct": 9.606585643179292,
+          "sharpe": 1.152934810337686,
+          "trades": 26,
+          "win_rate_pct": 30.76923076923077,
+          "buy_hold_pct": 0.3794899086315695
+        },
+        {
+          "symbol": "BTC",
+          "tf": "4h",
+          "return_pct": 1.1752758886253378,
+          "max_dd_pct": 6.510070033955033,
+          "sharpe": 0.5194800318077475,
+          "trades": 19,
+          "win_rate_pct": 42.10526315789473,
+          "buy_hold_pct": 1.4728765820755552
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1d",
+          "return_pct": -1.8557961768043474,
+          "max_dd_pct": 5.2108658225854905,
+          "sharpe": -1.0503327058994194,
+          "trades": 10,
+          "win_rate_pct": 30,
+          "buy_hold_pct": -16.002834868887316
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "1h",
+          "return_pct": 11.351417514921035,
+          "max_dd_pct": 8.875631747702226,
+          "sharpe": 1.814247165793193,
+          "trades": 45,
+          "win_rate_pct": 31.11111111111111,
+          "buy_hold_pct": -16.12172682236377
+        },
+        {
+          "symbol": "DOGE",
+          "tf": "4h",
+          "return_pct": 0.5538051165115077,
+          "max_dd_pct": 6.45084515439477,
+          "sharpe": 0.22508950074884887,
+          "trades": 16,
+          "win_rate_pct": 31.25,
+          "buy_hold_pct": -15.523877405559517
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1d",
+          "return_pct": -0.9647382587937847,
+          "max_dd_pct": 4.847037993562433,
+          "sharpe": -0.4247190797528303,
+          "trades": 10,
+          "win_rate_pct": 30,
+          "buy_hold_pct": -6.197109751334462
+        },
+        {
+          "symbol": "DOT",
+          "tf": "1h",
+          "return_pct": 0.13039050523204754,
+          "max_dd_pct": 11.694196457185226,
+          "sharpe": 0.12515194931185647,
+          "trades": 87,
+          "win_rate_pct": 34.48275862068966,
+          "buy_hold_pct": -5.197368421052628
+        },
+        {
+          "symbol": "DOT",
+          "tf": "4h",
+          "return_pct": 1.867128407757912,
+          "max_dd_pct": 4.3262474546869445,
+          "sharpe": 0.5946894438615205,
+          "trades": 20,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -5.034928166600761
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1d",
+          "return_pct": -1.8426454300297657,
+          "max_dd_pct": 2.954022836442794,
+          "sharpe": -1.2936135986076505,
+          "trades": 10,
+          "win_rate_pct": 20,
+          "buy_hold_pct": -5.432509530489749
+        },
+        {
+          "symbol": "ETH",
+          "tf": "1h",
+          "return_pct": 2.9551729669705207,
+          "max_dd_pct": 7.996159496685443,
+          "sharpe": 0.8495130234930248,
+          "trades": 37,
+          "win_rate_pct": 24.324324324324326,
+          "buy_hold_pct": -4.986062498690091
+        },
+        {
+          "symbol": "ETH",
+          "tf": "4h",
+          "return_pct": 7.360402574176672,
+          "max_dd_pct": 1.927162425850434,
+          "sharpe": 2.5314191325535944,
+          "trades": 10,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -4.116412244013102
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1d",
+          "return_pct": 4.215884579581686,
+          "max_dd_pct": 4.9424823634837605,
+          "sharpe": 0.9395770093764877,
+          "trades": 4,
+          "win_rate_pct": 25,
+          "buy_hold_pct": 35.78274760383386
+        },
+        {
+          "symbol": "INJ",
+          "tf": "1h",
+          "return_pct": -12.496757235812183,
+          "max_dd_pct": 14.78040388447314,
+          "sharpe": -2.185115148912897,
+          "trades": 84,
+          "win_rate_pct": 30.952380952380953,
+          "buy_hold_pct": 49.64788732394367
+        },
+        {
+          "symbol": "INJ",
+          "tf": "4h",
+          "return_pct": 0.13200588413355696,
+          "max_dd_pct": 7.169285672842552,
+          "sharpe": 0.10635739288713919,
+          "trades": 38,
+          "win_rate_pct": 28.947368421052634,
+          "buy_hold_pct": 49.38488576449913
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1d",
+          "return_pct": -1.722472854207191,
+          "max_dd_pct": 6.737436596019379,
+          "sharpe": -0.654893669737306,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": 7.989111137412719
+        },
+        {
+          "symbol": "LINK",
+          "tf": "1h",
+          "return_pct": 10.151072991351207,
+          "max_dd_pct": 7.712523269472558,
+          "sharpe": 1.6373921554120836,
+          "trades": 63,
+          "win_rate_pct": 34.92063492063492,
+          "buy_hold_pct": 10.406582768635065
+        },
+        {
+          "symbol": "LINK",
+          "tf": "4h",
+          "return_pct": 8.42809736546739,
+          "max_dd_pct": 6.993147091823972,
+          "sharpe": 2.073670079123337,
+          "trades": 16,
+          "win_rate_pct": 50,
+          "buy_hold_pct": 10.313142304437184
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1d",
+          "return_pct": -2.3120044259158257,
+          "max_dd_pct": 3.0564188122439973,
+          "sharpe": -1.5208451716603866,
+          "trades": 8,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -2.0636663007683853
+        },
+        {
+          "symbol": "LTC",
+          "tf": "1h",
+          "return_pct": -5.426632616910587,
+          "max_dd_pct": 13.237726991604637,
+          "sharpe": -0.79778435817665,
+          "trades": 87,
+          "win_rate_pct": 26.436781609195403,
+          "buy_hold_pct": -0.712219007344761
+        },
+        {
+          "symbol": "LTC",
+          "tf": "4h",
+          "return_pct": 8.27846643075667,
+          "max_dd_pct": 5.63448611283225,
+          "sharpe": 2.095732477305053,
+          "trades": 8,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -0.8005336891260817
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1d",
+          "return_pct": 8.631531162461602,
+          "max_dd_pct": 13.651190913890568,
+          "sharpe": 1.2433096825574683,
+          "trades": 1,
+          "win_rate_pct": 100,
+          "buy_hold_pct": 86.69451073985681
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "1h",
+          "return_pct": 0.8691246099550964,
+          "max_dd_pct": 11.87226432841553,
+          "sharpe": 0.24395574425207656,
+          "trades": 97,
+          "win_rate_pct": 27.835051546391753,
+          "buy_hold_pct": 97.91271347248578
+        },
+        {
+          "symbol": "NEAR",
+          "tf": "4h",
+          "return_pct": 12.303839531110029,
+          "max_dd_pct": 5.988042823583444,
+          "sharpe": 2.0228197915211523,
+          "trades": 13,
+          "win_rate_pct": 46.15384615384615,
+          "buy_hold_pct": 98.03797468354429
+        },
+        {
+          "symbol": "OP",
+          "tf": "1d",
+          "return_pct": -2.8280887317570724,
+          "max_dd_pct": 6.980633918415647,
+          "sharpe": -0.8948642643870428,
+          "trades": 12,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -8.950301376094604
+        },
+        {
+          "symbol": "OP",
+          "tf": "1h",
+          "return_pct": -4.9774293478970115,
+          "max_dd_pct": 14.397313493150223,
+          "sharpe": -0.720436512256237,
+          "trades": 83,
+          "win_rate_pct": 32.53012048192771,
+          "buy_hold_pct": -7.187572455367485
+        },
+        {
+          "symbol": "OP",
+          "tf": "4h",
+          "return_pct": 1.3705821550466402,
+          "max_dd_pct": 4.0630890925028895,
+          "sharpe": 0.46414575162237304,
+          "trades": 16,
+          "win_rate_pct": 31.25,
+          "buy_hold_pct": -7.487866882366534
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1d",
+          "return_pct": -9.17158992850946,
+          "max_dd_pct": 9.781963520482966,
+          "sharpe": -3.3716848154837913,
+          "trades": 15,
+          "win_rate_pct": 20,
+          "buy_hold_pct": 38.4932995291561
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "1h",
+          "return_pct": -7.972177521485335,
+          "max_dd_pct": 17.546027301813066,
+          "sharpe": -1.1322927521792436,
+          "trades": 85,
+          "win_rate_pct": 21.176470588235293,
+          "buy_hold_pct": 40.83977900552487
+        },
+        {
+          "symbol": "PEPE",
+          "tf": "4h",
+          "return_pct": -9.023255206256087,
+          "max_dd_pct": 9.947801501075842,
+          "sharpe": -2.6300002376859366,
+          "trades": 29,
+          "win_rate_pct": 24.137931034482758,
+          "buy_hold_pct": 40.99557522123894
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1d",
+          "return_pct": 0.2926698442509812,
+          "max_dd_pct": 3.941012582947425,
+          "sharpe": 0.16348077256036966,
+          "trades": 6,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -8.203677510608198
+        },
+        {
+          "symbol": "SEI",
+          "tf": "1h",
+          "return_pct": 14.957573514353273,
+          "max_dd_pct": 11.312629493244339,
+          "sharpe": 2.130429181599708,
+          "trades": 84,
+          "win_rate_pct": 33.33333333333333,
+          "buy_hold_pct": -6.775197510174769
+        },
+        {
+          "symbol": "SEI",
+          "tf": "4h",
+          "return_pct": 0.610788369932469,
+          "max_dd_pct": 6.10791401718235,
+          "sharpe": 0.24012284582504564,
+          "trades": 16,
+          "win_rate_pct": 37.5,
+          "buy_hold_pct": -6.573896353166986
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1d",
+          "return_pct": -3.3345725451510266,
+          "max_dd_pct": 3.8996628561203868,
+          "sharpe": -1.9152660073961312,
+          "trades": 8,
+          "win_rate_pct": 12.5,
+          "buy_hold_pct": -3.492276695768981
+        },
+        {
+          "symbol": "SOL",
+          "tf": "1h",
+          "return_pct": 17.160807522158784,
+          "max_dd_pct": 7.072577721102332,
+          "sharpe": 2.702797759852541,
+          "trades": 52,
+          "win_rate_pct": 28.846153846153843,
+          "buy_hold_pct": -2.4837133550488777
+        },
+        {
+          "symbol": "SOL",
+          "tf": "4h",
+          "return_pct": 10.695964448935346,
+          "max_dd_pct": 7.017506865251801,
+          "sharpe": 2.547845318544574,
+          "trades": 11,
+          "win_rate_pct": 18.181818181818183,
+          "buy_hold_pct": -1.6965385141606393
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1d",
+          "return_pct": -1.3844645095935637,
+          "max_dd_pct": 4.993208356313578,
+          "sharpe": -0.5169125634477131,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": 4.106419895893576
+        },
+        {
+          "symbol": "SUI",
+          "tf": "1h",
+          "return_pct": 7.2284799107913855,
+          "max_dd_pct": 7.579298968055191,
+          "sharpe": 1.1811066469812348,
+          "trades": 74,
+          "win_rate_pct": 43.24324324324324,
+          "buy_hold_pct": 5.170902716914982
+        },
+        {
+          "symbol": "SUI",
+          "tf": "4h",
+          "return_pct": -1.6269366870606428,
+          "max_dd_pct": 6.5816922924931465,
+          "sharpe": -0.4293430461954432,
+          "trades": 21,
+          "win_rate_pct": 14.285714285714285,
+          "buy_hold_pct": 5.52542869705408
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1d",
+          "return_pct": -5.2765488427264255,
+          "max_dd_pct": 6.955004784715249,
+          "sharpe": -1.3481820837361398,
+          "trades": 17,
+          "win_rate_pct": 23.52941176470588,
+          "buy_hold_pct": 8.129584352078245
+        },
+        {
+          "symbol": "TIA",
+          "tf": "1h",
+          "return_pct": -0.1093976922090012,
+          "max_dd_pct": 11.177560214235454,
+          "sharpe": 0.08874597919100913,
+          "trades": 73,
+          "win_rate_pct": 32.87671232876712,
+          "buy_hold_pct": 12.24619289340103
+        },
+        {
+          "symbol": "TIA",
+          "tf": "4h",
+          "return_pct": 0.14076396581046424,
+          "max_dd_pct": 6.648511123357201,
+          "sharpe": 0.11118035310857524,
+          "trades": 21,
+          "win_rate_pct": 42.857142857142854,
+          "buy_hold_pct": 12.424531299650464
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1d",
+          "return_pct": -0.02986719327408016,
+          "max_dd_pct": 2.367310348599895,
+          "sharpe": 0.009083734899088893,
+          "trades": 4,
+          "win_rate_pct": 50,
+          "buy_hold_pct": -7.678250540614629
+        },
+        {
+          "symbol": "TRX",
+          "tf": "1h",
+          "return_pct": -6.17893547181324,
+          "max_dd_pct": 6.096412132631267,
+          "sharpe": -5.19771867590575,
+          "trades": 15,
+          "win_rate_pct": 13.333333333333334,
+          "buy_hold_pct": -7.166482910694594
+        },
+        {
+          "symbol": "TRX",
+          "tf": "4h",
+          "return_pct": -0.9356550672350195,
+          "max_dd_pct": 3.9827489124832938,
+          "sharpe": -0.5025609136459546,
+          "trades": 7,
+          "win_rate_pct": 28.57142857142857,
+          "buy_hold_pct": -7.052618667974986
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1d",
+          "return_pct": -1.8717720877102662,
+          "max_dd_pct": 4.763438755858021,
+          "sharpe": -1.1525455761840944,
+          "trades": 10,
+          "win_rate_pct": 30,
+          "buy_hold_pct": -11.031042128603108
+        },
+        {
+          "symbol": "XRP",
+          "tf": "1h",
+          "return_pct": 9.837110499079781,
+          "max_dd_pct": 14.64643331003769,
+          "sharpe": 1.4385786696831073,
+          "trades": 60,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -10.418604651162788
+        },
+        {
+          "symbol": "XRP",
+          "tf": "4h",
+          "return_pct": -1.2560741604039638,
+          "max_dd_pct": 9.736238116529083,
+          "sharpe": -0.29995574357634686,
+          "trades": 24,
+          "win_rate_pct": 25,
+          "buy_hold_pct": -9.797677032596486
+        }
+      ]
+    }
+  ],
+  "portfolio": {
+    "params": "rank90_top1_rb14",
+    "lookback_days": 90,
+    "top_k": 1,
+    "rebalance_days": 14,
+    "in_sample": {
+      "return_pct": 23.22732723085066,
+      "cagr_pct": 34.68783777254794,
+      "max_dd_pct": 39.007428998287644,
+      "sharpe": 0.8047194182718125,
+      "turnover_pct": 28.69375531712856,
+      "exposure_pct": 61.71875,
+      "rebalances": 12,
+      "days": 256,
+      "benchmark_pct": -52.23691767551405,
+      "btc_only_pct": -32.84256486292366
+    },
+    "out_of_sample": {
+      "return_pct": -8.503122150257436,
+      "cagr_pct": -25.537261693158875,
+      "max_dd_pct": 50.25656232038804,
+      "sharpe": 0.2310997735587067,
+      "turnover_pct": 115.40159911040573,
+      "exposure_pct": 87.27272727272727,
+      "rebalances": 7,
+      "days": 110,
+      "benchmark_pct": 8.668774726769058,
+      "btc_only_pct": 1.453678367602218
+    }
+  },
+  "robustness": [
+    {
+      "name": "zero_cost",
+      "families": [
+        {
+          "family": "ema_trend",
+          "params": "ema50_200_atr2",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -1.008211263477099,
+            "mean_return_pct": 3.8106466968576997,
+            "median_sharpe": -0.12199479640239137,
+            "pct_positive": 46.3768115942029,
+            "median_max_dd_pct": 11.038714273799748,
+            "worst_max_dd_pct": 35.07303969539986,
+            "trades": 1345,
+            "median_exposure_pct": 98.63221884498479,
+            "median_win_rate_pct": 25,
+            "median_profit_factor": 0.8766846060879845
+          }
+        },
+        {
+          "family": "donchian",
+          "params": "donchian100_atr3",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -0.03377005264317834,
+            "mean_return_pct": 1.4724841982191381,
+            "median_sharpe": 0.07692406979559044,
+            "pct_positive": 49.275362318840585,
+            "median_max_dd_pct": 9.516477188294688,
+            "worst_max_dd_pct": 25.228808351374372,
+            "trades": 979,
+            "median_exposure_pct": 99.08814589665653,
+            "median_win_rate_pct": 20.833333333333336,
+            "median_profit_factor": 0.9914297885459883
+          }
+        },
+        {
+          "family": "rsi_mean",
+          "params": "rsi7_25_75_atr2",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -2.481835944916233,
+            "mean_return_pct": -2.6841083540097928,
+            "median_sharpe": -0.9212229384268664,
+            "pct_positive": 26.08695652173913,
+            "median_max_dd_pct": 8.6482752516359,
+            "worst_max_dd_pct": 23.081197260051006,
+            "trades": 4283,
+            "median_exposure_pct": 35.08371385083714,
+            "median_win_rate_pct": 53.284671532846716,
+            "median_profit_factor": 0.8649264294159006
+          }
+        },
+        {
+          "family": "bollinger",
+          "params": "boll20_3.0_atr2",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -0.8876510294365314,
+            "mean_return_pct": -1.170386079653611,
+            "median_sharpe": -0.2769502829137748,
+            "pct_positive": 36.231884057971016,
+            "median_max_dd_pct": 6.454107879899963,
+            "worst_max_dd_pct": 19.69316232772671,
+            "trades": 1674,
+            "median_exposure_pct": 17.960426179604262,
+            "median_win_rate_pct": 48.97959183673469,
+            "median_profit_factor": 0.8605768331505909
+          }
+        },
+        {
+          "family": "momentum",
+          "params": "mom168_5_atr3",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": 0.5854121548638735,
+            "mean_return_pct": 2.102970096533726,
+            "median_sharpe": 0.20308445021302504,
+            "pct_positive": 53.62318840579711,
+            "median_max_dd_pct": 6.799873942281291,
+            "worst_max_dd_pct": 19.445649403046435,
+            "trades": 2184,
+            "median_exposure_pct": 75.98784194528876,
+            "median_win_rate_pct": 32.53012048192771,
+            "median_profit_factor": 1.0843691578537615
+          }
+        }
+      ],
+      "portfolio": {
+        "return_pct": -8.06151129376962,
+        "cagr_pct": -24.338036877811454,
+        "max_dd_pct": 50.180964128422,
+        "sharpe": 0.24571577925153118,
+        "turnover_pct": 115.61803090199234,
+        "exposure_pct": 87.27272727272727,
+        "rebalances": 7,
+        "days": 110,
+        "benchmark_pct": 8.668774726769058,
+        "btc_only_pct": 1.453678367602218
+      }
+    },
+    {
+      "name": "split_50_50",
+      "families": [
+        {
+          "family": "ema_trend",
+          "params": "ema9_200_atr2",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -0.5274642119056039,
+            "mean_return_pct": 2.818495140375834,
+            "median_sharpe": 0.009520527590216791,
+            "pct_positive": 49.275362318840585,
+            "median_max_dd_pct": 12.917466796660737,
+            "worst_max_dd_pct": 51.72536112148515,
+            "trades": 2691,
+            "median_exposure_pct": 98.8138686131387,
+            "median_win_rate_pct": 22.058823529411764,
+            "median_profit_factor": 0.9268225634734086
+          }
+        },
+        {
+          "family": "donchian",
+          "params": "donchian100_atr3",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -0.9759325320910617,
+            "mean_return_pct": 1.3636424894487615,
+            "median_sharpe": -0.07132546215855165,
+            "pct_positive": 44.927536231884055,
+            "median_max_dd_pct": 9.990022048992172,
+            "worst_max_dd_pct": 34.07978698349551,
+            "trades": 1430,
+            "median_exposure_pct": 99.17789449646038,
+            "median_win_rate_pct": 22.727272727272727,
+            "median_profit_factor": 0.9297204336513631
+          }
+        },
+        {
+          "family": "rsi_mean",
+          "params": "rsi14_25_75_atr2",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -3.8279281269476217,
+            "mean_return_pct": -5.889862001709084,
+            "median_sharpe": -1.2371210322534165,
+            "pct_positive": 18.84057971014493,
+            "median_max_dd_pct": 9.061907997333037,
+            "worst_max_dd_pct": 35.40076355748437,
+            "trades": 2320,
+            "median_exposure_pct": 18.356164383561644,
+            "median_win_rate_pct": 41.83673469387755,
+            "median_profit_factor": 0.6943032203522227
+          }
+        },
+        {
+          "family": "bollinger",
+          "params": "boll20_3.0_atr2",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -2.5205789473777607,
+            "mean_return_pct": -4.049022296145111,
+            "median_sharpe": -0.8840757105127558,
+            "pct_positive": 23.18840579710145,
+            "median_max_dd_pct": 7.733444255998901,
+            "worst_max_dd_pct": 27.31946478836804,
+            "trades": 2432,
+            "median_exposure_pct": 14.754098360655737,
+            "median_win_rate_pct": 48.64864864864865,
+            "median_profit_factor": 0.820207525476626
+          }
+        },
+        {
+          "family": "momentum",
+          "params": "mom72_5_atr3",
+          "out_of_sample": {
+            "symbols": 69,
+            "median_return_pct": -1.844082858240892,
+            "mean_return_pct": -1.2266124092326331,
+            "median_sharpe": -0.21017957913622645,
+            "pct_positive": 43.47826086956522,
+            "median_max_dd_pct": 9.131652164400865,
+            "worst_max_dd_pct": 26.31498037209247,
+            "trades": 4480,
+            "median_exposure_pct": 65.23722627737226,
+            "median_win_rate_pct": 28.57142857142857,
+            "median_profit_factor": 0.9421405623702668
+          }
+        }
+      ],
+      "portfolio": {
+        "return_pct": -49.1756840901416,
+        "cagr_pct": -74.07318015132061,
+        "max_dd_pct": 50.833767346785166,
+        "sharpe": -0.951284283346328,
+        "turnover_pct": 43.49104335430376,
+        "exposure_pct": 84.69945355191257,
+        "rebalances": 12,
+        "days": 183,
+        "benchmark_pct": -15.065772309166537,
+        "btc_only_pct": -16.18588128915586
+      }
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+{
+  "portfolio_mode": "alpha-3book",
+  "last_rotation_rebalance": "2026-11-26T12:00:00Z",
+  "market_margin": {
+    "regime": "DEFENSIVE_STORM",
+    "total_margin_cap_pct": 20,
+    "trend_margin_pct": 15,
+    "dca_margin_pct": 5,
+    "min_free_cash_pct": 80,
+    "max_risk_per_trade_pct": 0.75,
+    "reason": "Contração Defensiva: Mercado Lateral / Sem Tendência (ADX \u003c 18) • Teto 20% Margem, 80% Caixa Livre"
+  },
+  "schema_version": 1,
+  "cash_events": [
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-25T04:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T04:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.001997395"
+    },
+    {
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800/funding/2026-11-25T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T08:00:00Z",
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800",
+      "amount": "0.00293990910167644956"
+    },
+    {
+      "id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800/funding/2026-11-25T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T08:00:00Z",
+      "position_id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800",
+      "amount": "-0.0041789711836199058"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-25T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T08:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.001987435"
+    },
+    {
+      "id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600/HYPE-USDT-SWAP/funding/2026-11-25T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T08:00:00Z",
+      "position_id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600",
+      "amount": "-0.00377988313072686372"
+    },
+    {
+      "id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600/SOL-USDT-SWAP/funding/2026-11-25T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T08:00:00Z",
+      "position_id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600",
+      "amount": "0.003644209727590061"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-25T12:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T12:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.00194303"
+    },
+    {
+      "id": "ALPHA-MR-ARB-USDT-SWAP-1795615200/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-MR-ARB-USDT-SWAP-1795615200",
+      "amount": "-0.0067158204319324496"
+    },
+    {
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800",
+      "amount": "0.0019035782542542906"
+    },
+    {
+      "id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800",
+      "amount": "-0.0072446012677080216"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.0019256"
+    },
+    {
+      "id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600/HYPE-USDT-SWAP/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600",
+      "amount": "-0.0024474577554698022"
+    },
+    {
+      "id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600/SOL-USDT-SWAP/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600",
+      "amount": "-0.00277195613835612168"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.0027376"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/ARB-USDT-SWAP/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "0.003112980294331041344"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-25T20:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T20:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.00202105"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-25T20:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T20:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.0028733"
+    },
+    {
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800",
+      "amount": "0.003138383528225246"
+    },
+    {
+      "id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800",
+      "amount": "-0.004532865212795811"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.00200196"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/LINK-USDT-SWAP/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.00543"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/INJ-USDT-SWAP/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.0039284831844230362"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.00284616"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/ARB-USDT-SWAP/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "0.00113879478588627367"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-26T04:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T04:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.002019805"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-26T04:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T04:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.00287153"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-26T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T08:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.0020169"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/LINK-USDT-SWAP/funding/2026-11-26T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T08:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.005493"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/INJ-USDT-SWAP/funding/2026-11-26T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T08:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.00046630921032980024"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-26T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T08:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.0028674"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/ARB-USDT-SWAP/funding/2026-11-26T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T08:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "0.00332594231775929552"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-26T12:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T12:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.00203765"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-26T12:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T12:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.0028969"
+    },
+    {
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795694400/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795694400",
+      "amount": "0.00017972931718525896"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.002006525"
+    },
+    {
+      "id": "ALPHA-ROT-UNI-USDT-SWAP-1795694400/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-ROT-UNI-USDT-SWAP-1795694400",
+      "amount": "0.003383798930539104"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/LINK-USDT-SWAP/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.0055092"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/INJ-USDT-SWAP/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.0011515671635687466"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.00285265"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/ARB-USDT-SWAP/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "0.001150725948529518242"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-26T20:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T20:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.001996565"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-26T20:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T20:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.00283849"
+    },
+    {
+      "id": "ALPHA-MR-HYPE-USDT-SWAP-1795726800/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-MR-HYPE-USDT-SWAP-1795726800",
+      "amount": "0.00325171450324737324"
+    },
+    {
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795694400/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795694400",
+      "amount": "0.00139359192996315996"
+    },
+    {
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "amount": "0.00202852"
+    },
+    {
+      "id": "ALPHA-ROT-UNI-USDT-SWAP-1795694400/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-ROT-UNI-USDT-SWAP-1795694400",
+      "amount": "0.0037060460918396784"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/LINK-USDT-SWAP/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.003841693084454976"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/INJ-USDT-SWAP/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "-0.00155220681781135724"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.00288392"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/ARB-USDT-SWAP/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "0.002184196921814045292"
+    },
+    {
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600/PYTH-USDT-SWAP/funding/2026-11-27T04:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T04:00:00Z",
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "amount": "-0.00296888"
+    },
+    {
+      "id": "ALPHA-MR-HYPE-USDT-SWAP-1795748400/funding/2026-11-27T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T08:00:00Z",
+      "position_id": "ALPHA-MR-HYPE-USDT-SWAP-1795748400",
+      "amount": "0.00850291"
+    },
+    {
+      "id": "ALPHA-MR-SOL-USDT-SWAP-1795748400/funding/2026-11-27T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T08:00:00Z",
+      "position_id": "ALPHA-MR-SOL-USDT-SWAP-1795748400",
+      "amount": "0.00901344"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/LINK-USDT-SWAP/funding/2026-11-27T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T08:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.005380283496207165"
+    },
+    {
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400/INJ-USDT-SWAP/funding/2026-11-27T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T08:00:00Z",
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "amount": "0.00092079398871064072"
+    },
+    {
+      "id": "ALPHA-MR-HYPE-USDT-SWAP-1795748400/funding/2026-11-27T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T16:00:00Z",
+      "position_id": "ALPHA-MR-HYPE-USDT-SWAP-1795748400",
+      "amount": "-0.00205546287535566822"
+    }
+  ],
+  "notification_ids": {
+    "BREAKEVEN/ALPHA-MR-ARB-USDT-SWAP-1795615200": true,
+    "BREAKEVEN/ALPHA-MR-HYPE-USDT-SWAP-1795726800": true,
+    "BREAKEVEN/ALPHA-MR-HYPE-USDT-SWAP-1795748400": true,
+    "BREAKEVEN/ALPHA-MR-SOL-USDT-SWAP-1795748400": true,
+    "CLOSE/ALPHA-MR-ARB-USDT-SWAP-1795615200": true,
+    "CLOSE/ALPHA-MR-HYPE-USDT-SWAP-1795726800": true,
+    "CLOSE/ALPHA-MR-SOL-USDT-SWAP-1795748400": true,
+    "CLOSE/ALPHA-MR-UNI-USDT-SWAP-1795593600": true,
+    "CLOSE/ALPHA-PAIR-ETH-USDT-SWAP_BTC-USDT-SWAP-1795597200": true,
+    "CLOSE/ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600": true,
+    "CLOSE/ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400": true,
+    "CLOSE/ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600": true,
+    "CLOSE/ALPHA-ROT-HYPE-USDT-SWAP-1795564800": true,
+    "CLOSE/ALPHA-ROT-HYPE-USDT-SWAP-1795694400": true,
+    "CLOSE/ALPHA-ROT-INJ-USDT-SWAP-1795564800": true,
+    "CLOSE/ALPHA-ROT-PYTH-USDT-SWAP-1795564800": true,
+    "CLOSE/ALPHA-ROT-UNI-USDT-SWAP-1795694400": true,
+    "OPEN/ALPHA-MR-ARB-USDT-SWAP-1795615200": true,
+    "OPEN/ALPHA-MR-HYPE-USDT-SWAP-1795726800": true,
+    "OPEN/ALPHA-MR-HYPE-USDT-SWAP-1795748400": true,
+    "OPEN/ALPHA-MR-SOL-USDT-SWAP-1795748400": true,
+    "OPEN/ALPHA-MR-UNI-USDT-SWAP-1795593600": true,
+    "OPEN/ALPHA-PAIR-ETH-USDT-SWAP_BTC-USDT-SWAP-1795597200": true,
+    "OPEN/ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400": true,
+    "OPEN/ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600": true,
+    "OPEN/ALPHA-ROT-HYPE-USDT-SWAP-1795564800": true,
+    "OPEN/ALPHA-ROT-HYPE-USDT-SWAP-1795694400": true,
+    "OPEN/ALPHA-ROT-INJ-USDT-SWAP-1795564800": true,
+    "OPEN/ALPHA-ROT-PYTH-USDT-SWAP-1795564800": true,
+    "OPEN/ALPHA-ROT-UNI-USDT-SWAP-1795694400": true
+  },
+  "day_equity_peak": 1001.1802830259666,
+  "consumed_signals": {
+    "HYPE-USDT-SWAP/1H/btc-gated momentum rotation (12h)": "2026-11-25T03:00:00Z",
+    "INJ-USDT-SWAP/1H/btc-gated momentum rotation (12h)": "2026-11-25T03:00:00Z",
+    "MR/ARB-USDT-SWAP/1H": "2026-11-25T14:00:00Z",
+    "MR/HYPE-USDT-SWAP/1H": "2026-11-27T03:00:00Z",
+    "MR/SOL-USDT-SWAP/1H": "2026-11-27T03:00:00Z",
+    "MR/UNI-USDT-SWAP/1H": "2026-11-25T08:00:00Z",
+    "PYTH-USDT-SWAP/1H/btc-gated momentum rotation (12h)": "2026-11-25T03:00:00Z"
+  },
+  "initial_equity": 1000,
+  "current_equity": 999.9567383659665,
+  "cash_balance": 969.8913981259666,
+  "allocated_margin": 28.2711,
+  "max_margin_pct": 35,
+  "trend_margin_pct": 35,
+  "dca_margin_pct": 10,
+  "dca_symbols": [
+    "SOL-USDT-SWAP",
+    "NEAR-USDT-SWAP",
+    "BTC-USDT-SWAP",
+    "ETH-USDT-SWAP",
+    "SUI-USDT-SWAP"
+  ],
+  "max_parallel": 24,
+  "margin_per_trade": 15,
+  "fee_rate": 0.0002,
+  "slippage": 0.0002,
+  "positions": {
+    "MR:HYPE-USDT-SWAP": {
+      "accrued_funding": 0.0064474471246443316,
+      "entry_spread": 0.001,
+      "tick_size": 0.001,
+      "lot_size": 0.1,
+      "min_size": 0.1,
+      "last_funding_at": "2026-11-27T16:00:00Z",
+      "id": "ALPHA-MR-HYPE-USDT-SWAP-1795748400",
+      "symbol": "HYPE-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy_key": "regime-mr-1h",
+      "strategy": "RegimeMR 1H (ADX\u003c22 BB+RSI)",
+      "side": "SHORT",
+      "entry_time": "2026-11-27T03:05:28.192877877Z",
+      "entry_price": 65.241,
+      "stop_loss": 65.207,
+      "initial_stop_loss": 67.274,
+      "take_profit": 61.9882,
+      "breakeven_triggered": true,
+      "breakeven_price": 63.71625,
+      "margin": 28.2711,
+      "leverage": 3,
+      "notional": 84.8133,
+      "size": 1.3,
+      "current_price": 63.822,
+      "unrealized_pnl": 1.79424024,
+      "unrealized_pnl_pct": 6.34655262794868,
+      "peak_price": 62.881,
+      "max_holding_hours": 16,
+      "atr_at_entry": 0.9477856152243415
+    }
+  },
+  "closed_trades": [
+    {
+      "position_id": "ALPHA-PAIR-ETH-USDT-SWAP_BTC-USDT-SWAP-1795597200",
+      "fees": 0.042972072,
+      "id": "ALPHA-PAIR-ETH-USDT-SWAP_BTC-USDT-SWAP-1795597200",
+      "symbol": "ETH-USDT-SWAP/BTC-USDT-SWAP",
+      "class": "StatArb Pairs",
+      "timeframe": "1H",
+      "strategy": "StatArb Crypto Pairs Core8",
+      "side": "LONG/SHORT",
+      "entry_time": "2026-11-25T09:05:22.0427428Z",
+      "exit_time": "2026-11-25T13:05:16.132016304Z",
+      "entry_price": -2.7453526721820056,
+      "exit_price": 0.04122524069597487,
+      "margin": 53.86488,
+      "leverage": 2,
+      "pnl": 0.430127928,
+      "return_pct": 0.79853130277093,
+      "reason": "StatArb Reversão à Média (|Z| \u003c= 0.2)"
+    },
+    {
+      "position_id": "ALPHA-MR-UNI-USDT-SWAP-1795593600",
+      "fees": 0.0339264,
+      "id": "ALPHA-MR-UNI-USDT-SWAP-1795593600",
+      "symbol": "UNI-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "RegimeMR 1H (ADX\u003c22 BB+RSI)",
+      "side": "LONG",
+      "entry_time": "2026-11-25T08:05:16.523589961Z",
+      "exit_time": "2026-11-25T14:35:20.384885246Z",
+      "entry_price": 4.55,
+      "exit_price": 4.378,
+      "margin": 28.816666666666666,
+      "leverage": 3,
+      "pnl": -3.3019264,
+      "return_pct": -11.45839120879121,
+      "reason": "Stop Loss Atingido"
+    },
+    {
+      "position_id": "ALPHA-MR-ARB-USDT-SWAP-1795615200",
+      "fees": 0.0370362,
+      "id": "ALPHA-MR-ARB-USDT-SWAP-1795615200",
+      "symbol": "ARB-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "RegimeMR 1H (ADX\u003c22 BB+RSI)",
+      "side": "LONG",
+      "entry_time": "2026-11-25T14:05:19.856387694Z",
+      "exit_time": "2026-11-25T19:20:23.055548227Z",
+      "entry_price": 0.10605,
+      "exit_price": 0.11181,
+      "margin": 30.0475,
+      "leverage": 3,
+      "pnl": 4.8589638,
+      "return_pct": 16.17094200848656,
+      "reason": "Alvo Atingido (Take Profit +1.6R)"
+    },
+    {
+      "position_id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600",
+      "fees": 0.04083834,
+      "id": "ALPHA-PAIR-HYPE-USDT-SWAP_SOL-USDT-SWAP-1795575600",
+      "symbol": "HYPE-USDT-SWAP/SOL-USDT-SWAP",
+      "class": "StatArb Pairs",
+      "timeframe": "1H",
+      "strategy": "StatArb Crypto Pairs Core8",
+      "side": "LONG/SHORT",
+      "entry_time": "2026-11-25T03:46:58.998992047Z",
+      "exit_time": "2026-11-25T21:05:19.518885118Z",
+      "entry_price": -2.3709126337794153,
+      "exit_price": 0.025817468615564585,
+      "margin": 50.2245,
+      "leverage": 2,
+      "pnl": 1.49846166,
+      "return_pct": 2.98352728250157,
+      "reason": "StatArb Reversão à Média (|Z| \u003c= 0.2)"
+    },
+    {
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800",
+      "fees": 0.01701294,
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795564800",
+      "symbol": "HYPE-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "BTC-Gated Momentum Rotation (12H)",
+      "side": "SHORT",
+      "entry_time": "2026-11-25T03:42:29.846111952Z",
+      "exit_time": "2026-11-26T00:15:26.380587435Z",
+      "entry_price": 59.127,
+      "exit_price": 62.394,
+      "margin": 20.69445,
+      "leverage": 2,
+      "pnl": -2.30391294,
+      "return_pct": -11.1329991374499,
+      "reason": "Stop Loss Atingido"
+    },
+    {
+      "position_id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800",
+      "fees": 0.0143868,
+      "id": "ALPHA-ROT-INJ-USDT-SWAP-1795564800",
+      "symbol": "INJ-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "BTC-Gated Momentum Rotation (12H)",
+      "side": "SHORT",
+      "entry_time": "2026-11-25T03:42:29.846111952Z",
+      "exit_time": "2026-11-26T05:30:47.524223758Z",
+      "entry_price": 5.822,
+      "exit_price": 6.167,
+      "margin": 17.466,
+      "leverage": 2,
+      "pnl": -2.0843868,
+      "return_pct": -11.93396770869117,
+      "reason": "Stop Loss Atingido"
+    },
+    {
+      "position_id": "ALPHA-MR-HYPE-USDT-SWAP-1795726800",
+      "fees": 0.03559528,
+      "id": "ALPHA-MR-HYPE-USDT-SWAP-1795726800",
+      "symbol": "HYPE-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "RegimeMR 1H (ADX\u003c22 BB+RSI)",
+      "side": "SHORT",
+      "entry_time": "2026-11-26T21:05:29.382466161Z",
+      "exit_time": "2026-11-27T02:10:37.733668624Z",
+      "entry_price": 63.315,
+      "exit_price": 63.811,
+      "margin": 29.547,
+      "leverage": 3,
+      "pnl": -0.72999528,
+      "return_pct": -2.47062402274343,
+      "reason": "Stop de proteção acionado"
+    },
+    {
+      "position_id": "ALPHA-ROT-HYPE-USDT-SWAP-1795694400",
+      "fees": 0.01493784,
+      "id": "ALPHA-ROT-HYPE-USDT-SWAP-1795694400",
+      "symbol": "HYPE-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "BTC-Gated Momentum Rotation (12H)",
+      "side": "SHORT",
+      "entry_time": "2026-11-26T12:00:42.319221096Z",
+      "exit_time": "2026-11-27T02:10:37.733668624Z",
+      "entry_price": 60.671,
+      "exit_price": 63.811,
+      "margin": 18.2013,
+      "leverage": 2,
+      "pnl": -1.89893784,
+      "return_pct": -10.43297918280562,
+      "reason": "Stop Loss Atingido"
+    },
+    {
+      "position_id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "fees": 0.01626966,
+      "id": "ALPHA-ROT-PYTH-USDT-SWAP-1795564800",
+      "symbol": "PYTH-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "BTC-Gated Momentum Rotation (12H)",
+      "side": "SHORT",
+      "entry_time": "2026-11-25T03:42:29.846111952Z",
+      "exit_time": "2026-11-27T03:05:28.192877877Z",
+      "entry_price": 0.04798,
+      "exit_price": 0.05003,
+      "margin": 19.9117,
+      "leverage": 2,
+      "pnl": -1.71776966,
+      "return_pct": -8.62693622342643,
+      "reason": "Disjuntor Sistêmico BTC HIGH_VOL_PAUSE (\u003e 3σ)"
+    },
+    {
+      "position_id": "ALPHA-ROT-UNI-USDT-SWAP-1795694400",
+      "fees": 0.0153152,
+      "id": "ALPHA-ROT-UNI-USDT-SWAP-1795694400",
+      "symbol": "UNI-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "BTC-Gated Momentum Rotation (12H)",
+      "side": "SHORT",
+      "entry_time": "2026-11-26T12:00:42.319221096Z",
+      "exit_time": "2026-11-27T03:05:28.192877877Z",
+      "entry_price": 4.728,
+      "exit_price": 4.844,
+      "margin": 18.912,
+      "leverage": 2,
+      "pnl": -0.9433152,
+      "return_pct": -4.98791878172589,
+      "reason": "Disjuntor Sistêmico BTC HIGH_VOL_PAUSE (\u003e 3σ)"
+    },
+    {
+      "position_id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "fees": 0.040496004,
+      "id": "ALPHA-PAIR-PYTH-USDT-SWAP_ARB-USDT-SWAP-1795611600",
+      "symbol": "PYTH-USDT-SWAP/ARB-USDT-SWAP",
+      "class": "StatArb Pairs",
+      "timeframe": "1H",
+      "strategy": "StatArb Crypto Pairs Core8",
+      "side": "LONG/SHORT",
+      "entry_time": "2026-11-25T13:05:16.132016304Z",
+      "exit_time": "2026-11-27T04:05:36.839383392Z",
+      "entry_price": -2.2052881719256523,
+      "exit_price": 0.2837514936134172,
+      "margin": 48.66174,
+      "leverage": 2,
+      "pnl": 1.023643996,
+      "return_pct": 2.10359102654365,
+      "reason": "StatArb Reversão à Média (|Z| \u003c= 0.2)"
+    },
+    {
+      "position_id": "ALPHA-MR-SOL-USDT-SWAP-1795748400",
+      "fees": 0.03524688,
+      "id": "ALPHA-MR-SOL-USDT-SWAP-1795748400",
+      "symbol": "SOL-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "RegimeMR 1H (ADX\u003c22 BB+RSI)",
+      "side": "SHORT",
+      "entry_time": "2026-11-27T03:05:28.192877877Z",
+      "exit_time": "2026-11-27T15:05:31.859397993Z",
+      "entry_price": 72.66,
+      "exit_price": 70.62,
+      "margin": 29.7906,
+      "leverage": 3,
+      "pnl": 2.47395312,
+      "return_pct": 8.30447563996697,
+      "reason": "Alvo Atingido (Take Profit +1.6R)"
+    },
+    {
+      "position_id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "fees": 0.03456592,
+      "id": "ALPHA-PAIR-LINK-USDT-SWAP_INJ-USDT-SWAP-1795640400",
+      "symbol": "LINK-USDT-SWAP/INJ-USDT-SWAP",
+      "class": "StatArb Pairs",
+      "timeframe": "1H",
+      "strategy": "StatArb Crypto Pairs Core8",
+      "side": "SHORT/LONG",
+      "entry_time": "2026-11-25T21:05:19.518885118Z",
+      "exit_time": "2026-11-27T15:05:31.859397993Z",
+      "entry_price": 1.8550337833709694,
+      "exit_price": -0.39154070577732353,
+      "margin": 43.0164,
+      "leverage": 2,
+      "pnl": 0.81343408,
+      "return_pct": 1.89098594954482,
+      "reason": "StatArb Reversão à Média (|Z| \u003c= 0.2)"
+    }
+  ],
+  "daily_stats": {
+    "date": "2026-11-27",
+    "starting_equity": 999.4982571296434,
+    "realized_pnl": -0.94822406367693,
+    "trades_count": 7,
+    "wins": 3,
+    "losses": 4
+  },
+  "updated_at": "2026-11-27T18:00:30.742455963Z",
+  "current_margin_cap_pct": 35,
+  "min_free_cash_pct": 65
+}

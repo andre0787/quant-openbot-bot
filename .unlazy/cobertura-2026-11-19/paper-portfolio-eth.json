@@ -1,0 +1,193 @@
+{
+  "last_rotation_rebalance": "0001-01-01T00:00:00Z",
+  "legacy_daily": {
+    "date": "2026-11-23",
+    "starting_equity": 1000.446952861359,
+    "realized_pnl": 0,
+    "trades_count": 0,
+    "wins": 0,
+    "losses": 0
+  },
+  "market_margin": {
+    "regime": "DEFENSIVE_STORM",
+    "total_margin_cap_pct": 20,
+    "trend_margin_pct": 15,
+    "dca_margin_pct": 5,
+    "min_free_cash_pct": 80,
+    "max_risk_per_trade_pct": 0.75,
+    "reason": "Contração Defensiva: Mercado Lateral / Sem Tendência (ADX \u003c 18) • Teto 20% Margem, 80% Caixa Livre"
+  },
+  "schema_version": 1,
+  "cash_events": [
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-24T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-24T08:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.000043769025856289988"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-24T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-24T16:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.000223088253573857602"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-25T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T00:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.003948476740150840536"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-25T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T08:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.001920724326006006753"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-25T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-25T16:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.002249925730795533756"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-26T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T00:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.003269695938570577312"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-26T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T08:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.003630593726576887434"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-26T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-26T16:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.002996244003824922312"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-27T00:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T00:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.003926010800200833014"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-27T08:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T08:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "0.004018572964351896315"
+    },
+    {
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z/funding/2026-11-27T16:00:00Z",
+      "kind": "FUNDING",
+      "at": "2026-11-27T16:00:00Z",
+      "position_id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "amount": "-0.000363737201691924315"
+    }
+  ],
+  "notification_ids": {
+    "CLOSE/POS-ETH-USDT-SWAP-1795269917": true,
+    "OPEN/ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z": true
+  },
+  "day_equity_peak": 1000.3400654544943,
+  "consumed_signals": {
+    "ETH-USDT-SWAP/1H/eth-leveraged": "2026-11-24T03:00:00Z"
+  },
+  "initial_equity": 1000,
+  "current_equity": 999.3822232172926,
+  "cash_balance": 989.2680086372926,
+  "allocated_margin": 9.760878,
+  "max_margin_pct": 35,
+  "trend_margin_pct": 25,
+  "dca_margin_pct": 10,
+  "dca_symbols": [
+    "SOL-USDT-SWAP",
+    "NEAR-USDT-SWAP",
+    "BTC-USDT-SWAP",
+    "ETH-USDT-SWAP",
+    "SUI-USDT-SWAP"
+  ],
+  "max_parallel": 15,
+  "margin_per_trade": 10,
+  "fee_rate": 0.0005,
+  "slippage": 0.0002,
+  "positions": {
+    "ETH-USDT-SWAP": {
+      "accrued_funding": 0.025863364308215724,
+      "entry_spread": 0.01,
+      "tick_size": 0.01,
+      "lot_size": 0.001,
+      "min_size": 0.001,
+      "funding_cost_reserve": 0.0003923885844,
+      "last_funding_at": "2026-11-27T16:00:00Z",
+      "id": "ETH-USDT-SWAP/1H/eth-leveraged/2026-11-24T03:00:00Z",
+      "symbol": "ETH-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy_key": "eth-leveraged",
+      "strategy": "ETH Alavancado",
+      "side": "SHORT",
+      "entry_time": "2026-11-24T03:05:21.685881838Z",
+      "entry_price": 1682.91,
+      "stop_loss": 1753.22,
+      "initial_stop_loss": 1753.22,
+      "take_profit": 1507.135,
+      "breakeven_triggered": false,
+      "breakeven_price": 1630.1775,
+      "margin": 9.760878,
+      "leverage": 5,
+      "notional": 48.80439,
+      "size": 0.029,
+      "current_price": 1668.71,
+      "unrealized_pnl": 0.35333658,
+      "unrealized_pnl_pct": 3.61992619926199,
+      "peak_price": 1610.79,
+      "target_1_price": 1577.445
+    }
+  },
+  "closed_trades": [
+    {
+      "position_id": "POS-ETH-USDT-SWAP-1795269917",
+      "fees": 0.08554428377838137,
+      "id": "POS-ETH-USDT-SWAP-1795269917",
+      "symbol": "ETH-USDT-SWAP",
+      "class": "Cripto",
+      "timeframe": "1H",
+      "strategy": "ETH Alavancado",
+      "side": "LONG",
+      "entry_time": "2026-11-21T14:05:17.533969827Z",
+      "exit_time": "2026-11-24T03:05:21.685881838Z",
+      "entry_price": 1700.94,
+      "exit_price": 1682.91335,
+      "margin": 10,
+      "leverage": 8.6,
+      "pnl": -0.9969767270156502,
+      "return_pct": -9.9697672701565,
+      "reason": "Reversão de Sinal (LONG -\u003e SHORT)"
+    }
+  ],
+  "daily_stats": {
+    "date": "2026-11-27",
+    "starting_equity": 998.7841972957298,
+    "realized_pnl": 0.007580846562860805,
+    "trades_count": 0,
+    "wins": 0,
+    "losses": 0
+  },
+  "updated_at": "2026-11-27T18:00:30.729211341Z",
+  "active_regime_mode": "NEUTRAL_STANDARD",
+  "current_margin_cap_pct": 35,
+  "min_free_cash_pct": 65
+}

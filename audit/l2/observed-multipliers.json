@@ -1,0 +1,122 @@
+{
+  "AAPL-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "ARB-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "10": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "BTC-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1/100": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "ETH-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1/10": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "HYPE-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1/10": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "INJ-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1/10": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "LINK-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "NEAR-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "10": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "NVDA-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "PYTH-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "10": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "SOL-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "SUI-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "TSLA-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "UNI-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  },
+  "XAU-USDT-SWAP": {
+    "base_per_contract_observed": {
+      "1/1000": 1944
+    },
+    "candle_count": 1944,
+    "first_open_ms": 1788220800000,
+    "last_open_ms": 1795215600000
+  }
+}

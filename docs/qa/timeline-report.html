@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linha do Tempo de Operações - Bullish Composite Strategy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0b0f17; color: #cbd5e1; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .card { background-color: #131b26; border: 1px solid #233044; border-radius: 10px; }
+        .badge-green { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+        .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    </style>
+</head>
+<body class="p-6 max-w-7xl mx-auto space-y-8">
+
+    <header class="border-b border-gray-800 pb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-green-500/20 text-green-300 border border-green-500/40">Simulação Cronológica Out-Of-Sample</span>
+                <span class="text-xs text-gray-400 font-mono">1h Candles (Agosto a Novembro)</span>
+            </div>
+            <h1 class="text-3xl font-bold text-white tracking-tight">Simulação de Operações na Linha do Tempo</h1>
+            <p class="text-gray-400 mt-1">Execução determinística da estratégia <strong>Bullish Composite (trading_skills)</strong> com capital inicial de $10.000 USD</p>
+        </div>
+        <div class="flex gap-2 text-xs font-mono">
+            <span class="px-3 py-1.5 card text-gray-300">Custos Reais: 0.05% Fee + 0.02% Slip</span>
+            <span class="px-3 py-1.5 card text-gray-300">Risco: 1.0% / Trade</span>
+        </div>
+    </header>
+
+    <!-- Resumo dos Ativos Simulados -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        <div class="card p-5 space-y-2">
+            <div class="flex justify-between items-center">
+                <span class="text-lg font-bold text-white">SOL (1h)</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-gray-800 font-mono text-gray-300">22 trades</span>
+            </div>
+            <div class="text-2xl font-bold text-green-400">+13.63%</div>
+            <div class="text-xs font-mono text-gray-400 space-y-1 pt-2 border-t border-gray-800">
+                <div class="flex justify-between"><span>Patrimônio:</span> <strong class="text-white">$11363.00</strong></div>
+                <div class="flex justify-between"><span>Win Rate:</span> <span>31.8%</span></div>
+                <div class="flex justify-between"><span>Profit Factor:</span> <span class="text-green-400">2.56</span></div>
+                <div class="flex justify-between"><span>Max Drawdown:</span> <span class="text-yellow-400">5.50%</span></div>
+            </div>
+        </div>
+    
+        <div class="card p-5 space-y-2">
+            <div class="flex justify-between items-center">
+                <span class="text-lg font-bold text-white">LINK (1h)</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-gray-800 font-mono text-gray-300">23 trades</span>
+            </div>
+            <div class="text-2xl font-bold text-green-400">+13.80%</div>
+            <div class="text-xs font-mono text-gray-400 space-y-1 pt-2 border-t border-gray-800">
+                <div class="flex justify-between"><span>Patrimônio:</span> <strong class="text-white">$11380.10</strong></div>
+                <div class="flex justify-between"><span>Win Rate:</span> <span>47.8%</span></div>
+                <div class="flex justify-between"><span>Profit Factor:</span> <span class="text-green-400">2.70</span></div>
+                <div class="flex justify-between"><span>Max Drawdown:</span> <span class="text-yellow-400">4.34%</span></div>
+            </div>
+        </div>
+    
+        <div class="card p-5 space-y-2">
+            <div class="flex justify-between items-center">
+                <span class="text-lg font-bold text-white">BTC (1h)</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-gray-800 font-mono text-gray-300">27 trades</span>
+            </div>
+            <div class="text-2xl font-bold text-green-400">+10.17%</div>
+            <div class="text-xs font-mono text-gray-400 space-y-1 pt-2 border-t border-gray-800">
+                <div class="flex justify-between"><span>Patrimônio:</span> <strong class="text-white">$11017.12</strong></div>
+                <div class="flex justify-between"><span>Win Rate:</span> <span>18.5%</span></div>
+                <div class="flex justify-between"><span>Profit Factor:</span> <span class="text-green-400">1.68</span></div>
+                <div class="flex justify-between"><span>Max Drawdown:</span> <span class="text-yellow-400">9.89%</span></div>
+            </div>
+        </div>
+    
+        <div class="card p-5 space-y-2">
+            <div class="flex justify-between items-center">
+                <span class="text-lg font-bold text-white">INJ (1h)</span>
+                <span class="text-xs px-2 py-0.5 rounded bg-gray-800 font-mono text-gray-300">26 trades</span>
+            </div>
+            <div class="text-2xl font-bold text-green-400">+13.47%</div>
+            <div class="text-xs font-mono text-gray-400 space-y-1 pt-2 border-t border-gray-800">
+                <div class="flex justify-between"><span>Patrimônio:</span> <strong class="text-white">$11347.48</strong></div>
+                <div class="flex justify-between"><span>Win Rate:</span> <span>19.2%</span></div>
+                <div class="flex justify-between"><span>Profit Factor:</span> <span class="text-green-400">2.10</span></div>
+                <div class="flex justify-between"><span>Max Drawdown:</span> <span class="text-yellow-400">4.87%</span></div>
+            </div>
+        </div>
+    
+    </section>
+
+    <!-- Linha do Tempo de SOL (Destaque Principal) -->
+    <section class="card p-6 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+                <h2 class="text-xl font-bold text-white">Log Cronológico Completo: Solana (SOL-USDT 1h)</h2>
+                <p class="text-xs text-gray-400">Linha do tempo trade a trade mostrando data de entrada, saída, PnL e evolução da banca.</p>
+            </div>
+            <span class="px-3 py-1 rounded text-xs font-mono font-bold bg-green-950 text-green-300 border border-green-800">Retorno Total: +13.63% | PF: 2.56</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+                <thead>
+                    <tr class="border-b border-gray-800 text-gray-400">
+                        <th class="py-2.5 px-3">#</th>
+                        <th class="py-2.5 px-3">Entrada (UTC)</th>
+                        <th class="py-2.5 px-3">Saída (UTC)</th>
+                        <th class="py-2.5 px-3">Direção</th>
+                        <th class="py-2.5 px-3">Preço Entrada</th>
+                        <th class="py-2.5 px-3">Preço Saída</th>
+                        <th class="py-2.5 px-3">Duração</th>
+                        <th class="py-2.5 px-3">PnL Líquido</th>
+                        <th class="py-2.5 px-3">Retorno %</th>
+                        <th class="py-2.5 px-3">Patrimônio</th>
+                        <th class="py-2.5 px-3">Gatilho Saída</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">01</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-02 05:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-03 01:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$73.49</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$73.17</td>
+                        <td class="py-2.5 px-3 text-gray-400">20h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$33.60</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-0.55%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$9966.40</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">02</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-08 05:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-10 00:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$74.61</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$76.21</td>
+                        <td class="py-2.5 px-3 text-gray-400">43h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$122.51</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+2.04%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$10088.91</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">03</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-18 22:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-22 11:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$76.97</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$92.86</td>
+                        <td class="py-2.5 px-3 text-gray-400">85h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$1333.07</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+20.54%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11421.98</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">04</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-25 02:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-25 14:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$100.47</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$97.09</td>
+                        <td class="py-2.5 px-3 text-gray-400">12h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$78.19</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-3.46%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11343.79</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">05</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-27 01:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-08-28 10:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$100.56</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$105.87</td>
+                        <td class="py-2.5 px-3 text-gray-400">33h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$140.84</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+5.18%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11484.63</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">06</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-03 21:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-04 12:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$104.88</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$101.61</td>
+                        <td class="py-2.5 px-3 text-gray-400">15h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$119.10</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-3.21%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11365.54</td>
+                        <td class="py-2.5 px-3 text-gray-400">Stop ATR (3.0x)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">07</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-06 03:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-07 02:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$104.35</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$105.22</td>
+                        <td class="py-2.5 px-3 text-gray-400">23h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$44.04</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+0.73%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11409.57</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">08</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-11 15:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-12 04:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$103.25</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$101.56</td>
+                        <td class="py-2.5 px-3 text-gray-400">13h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$50.19</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.74%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11359.38</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">09</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-14 23:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-15 03:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$102.85</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$101.92</td>
+                        <td class="py-2.5 px-3 text-gray-400">4h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$45.93</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.00%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11313.46</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">10</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-17 19:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-19 22:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$100.83</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$110.49</td>
+                        <td class="py-2.5 px-3 text-gray-400">51h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$372.97</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+9.47%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11686.43</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">11</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-20 23:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-23 08:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$110.99</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$117.81</td>
+                        <td class="py-2.5 px-3 text-gray-400">57h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$251.65</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+6.04%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11938.08</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">12</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-24 17:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-25 08:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$117.02</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$116.31</td>
+                        <td class="py-2.5 px-3 text-gray-400">15h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$23.73</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-0.71%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11914.35</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">13</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-25 10:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-09-26 10:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$118.35</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$119.92</td>
+                        <td class="py-2.5 px-3 text-gray-400">24h</td>
+                        <td class="py-2.5 px-3 font-bold badge-green px-2 py-0.5 rounded text-center">+$52.73</td>
+                        <td class="py-2.5 px-3 font-bold text-green-400">+1.22%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11967.08</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">14</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-02 09:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-02 16:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$122.03</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$119.90</td>
+                        <td class="py-2.5 px-3 text-gray-400">7h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$75.43</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.85%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11891.65</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">15</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-04 06:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-05 04:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$120.78</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$120.34</td>
+                        <td class="py-2.5 px-3 text-gray-400">22h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$41.97</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-0.47%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11849.68</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">16</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-15 17:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-16 13:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$105.58</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$105.57</td>
+                        <td class="py-2.5 px-3 text-gray-400">20h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$3.27</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-0.11%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11846.42</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">17</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-19 07:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-19 14:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$105.71</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$104.23</td>
+                        <td class="py-2.5 px-3 text-gray-400">7h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$74.77</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.50%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11771.64</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">18</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-21 16:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-22 00:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$108.46</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$106.89</td>
+                        <td class="py-2.5 px-3 text-gray-400">8h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$71.40</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.55%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11700.24</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">19</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-28 03:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-28 14:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$101.63</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$101.09</td>
+                        <td class="py-2.5 px-3 text-gray-400">11h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$39.22</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-0.63%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11661.02</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">20</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-28 20:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-10-29 01:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$103.03</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$100.66</td>
+                        <td class="py-2.5 px-3 text-gray-400">5h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$122.20</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-2.40%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11538.82</td>
+                        <td class="py-2.5 px-3 text-gray-400">Stop ATR (3.0x)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">21</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-11-05 10:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-11-05 13:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$96.83</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$95.27</td>
+                        <td class="py-2.5 px-3 text-gray-400">3h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$66.74</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.71%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11472.08</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                    <tr class="hover:bg-gray-800/40">
+                        <td class="py-2.5 px-3 text-gray-500 font-bold">22</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-11-11 16:00</td>
+                        <td class="py-2.5 px-3 text-gray-300">2026-11-11 23:00</td>
+                        <td class="py-2.5 px-3 font-bold text-sky-400">LONG</td>
+                        <td class="py-2.5 px-3">$84.81</td>
+                        <td class="py-2.5 px-3 font-semibold text-white">$83.45</td>
+                        <td class="py-2.5 px-3 text-gray-400">7h</td>
+                        <td class="py-2.5 px-3 font-bold badge-red px-2 py-0.5 rounded text-center">-$58.71</td>
+                        <td class="py-2.5 px-3 font-bold text-red-400">-1.70%</td>
+                        <td class="py-2.5 px-3 font-bold text-white">$11413.36</td>
+                        <td class="py-2.5 px-3 text-gray-400">Exaustão (Score &le; 3.5)</td>
+                    </tr>
+    
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Conclusão da Dinâmica Temporal -->
+    <section class="card p-6 border-blue-900/50 bg-blue-950/10 space-y-3">
+        <h3 class="text-base font-bold text-white">Análise da Dinâmica dos Trades na Linha do Tempo</h3>
+        <ul class="text-xs text-gray-300 space-y-2 leading-relaxed">
+            <li><strong>Assimetria Positiva Elevada (Alta Relação Ganho/Perda):</strong> Na simulação de SOL, mesmo com taxa de acerto de 31.8%, o modelo alcançou <strong>Profit Factor de 2.56</strong>. Isso ocorre porque o Trade #03 (18/08 a 22/08) surfou a pernada de $76.97 para $92.86 (+20.54% no trade), gerando +$1.333 de lucro.</li>
+            <li><strong>Corte Ágil de Prejuízos:</strong> Os trades perdedores são encerrados rapidamente com perdas pequenas (-$33 a -$78) quando o composite score perde confluência (&le; 3.5), antes mesmo de atingir o Stop Loss catastrófico. Apenas 2 de 22 trades atingiram o Stop de 3x ATR.</li>
+            <li><strong>Preservação de Capital no Drawdown:</strong> O drawdown máximo em SOL foi de apenas 5.50% e em LINK de 4.34%, evidenciando a solidez do controle determinístico de risco em Go.</li>
+        </ul>
+    </section>
+
+</body>
+</html>
