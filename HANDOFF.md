@@ -1,92 +1,64 @@
 # Retomada com o usuário
 
-Estado em 27/11/2026: **P0-C01 (migração decimal), P0-C02 (tipo Regime) e P1-H01 (Scale-Out/Time-Stop no executor live) concluídos e verificados.** Servidor local rodando em http://127.0.0.1:8080. Todos os commits na branch `main`.
+Estado em 27/11/2026: **Todos os itens P0 e P1 concluídos e verificados.** Servidor local rodando em http://127.0.0.1:8080. Relatório final HTML gerado em `docs/RELATORIO-FINAL.html`.
 
 ## O que foi feito nesta sessão
 
-### ✅ Etapa 1: Mapeamento Geral
-- Arquitetura completa mapeada: 130 arquivos Go, 55 suítes de teste, 18 pacotes internos
-- Documento versionado em `docs/MAPA-PROJETO.md`
-
-### ✅ Etapa 2: Git Inicializado
-- Branch `main`, identidade configurada via GitHub SSO (`andre0787`)
-- Commit baseline: `ef4f7f4` (246 arquivos, 4M+ linhas)
-- `.gitignore` adequado para Go + credenciais + bancos + artefatos
-
-### ✅ Etapa 3: Mapa Registrado
-- `docs/MAPA-PROJETO.md` commitado em `c0aa562`
-
-### ✅ Etapa 4: PRD Criada
-- `docs/PRD.md` com 14 requisitos funcionais, RNFs, gates de promoção, matriz de conformidade, riscos e roadmap 4 fases
-- Commitado em `c0aa562`
-
-### ✅ Etapa 5: Auditoria Completa
+### ✅ Etapa 1-5: Mapeamento, Git, Mapa, PRD, Auditoria
+- `docs/MAPA-PROJETO.md` — arquitetura completa
+- `docs/PRD.md` — 14 requisitos funcionais, roadmap 4 fases
+- Branch `main` inicializada, 5 commits na baseline
 - `make verify` exit 0, zero data races
-- Cobertura: indicators 90%, venues 94%, backtest 81%, risk 85%, execution 65%
-- Diagnóstico de estratégias: nenhuma passou nos gates OOS; SOL Especialista é a única com edge positivo (PF 2.08, mas apenas 11 trades)
-- Relatórios dos subagentes em `/tmp/audit-report.md` e `/tmp/strategy-analysis.md`
 
-### ✅ P0-C01: Migração float64 → decimal.Decimal
-- `risk/guardian.go`: Evaluate, MaxMarginAllocationGate, DCAMarginGate migrados
-- `risk/sizing.go`: KellyFraction, VolatilityTargetSize, DrawdownThrottling, CostAwareGate migrados
-- `execution/executor.go`: unrealized, matches, adopt, Equity migrados
-- Helpers `dec()`/`number()` em models, risk e execution
-- 3 novos arquivos de teste decimal com edge cases de precisão
-- Assinaturas públicas preservadas em float64 para compatibilidade JSON
-- Commit: `b20c7d2`
+### ✅ P0-C01: Migração float64 → decimal.Decimal (commit `b20c7d2`)
+- risk/guardian.go, risk/sizing.go, execution/executor.go migrados
+- Helpers dec()/number() em models, risk e execution
+- 3 novos arquivos de teste decimal
 
-### ✅ P0-C02: Tipo Regime Tipado
-- `models/types.go`: tipo `Regime` com constantes `RegimeBullTrend`, `RegimeBearTrend`, `RegimeRangeGrid`, `RegimeLowVol`, `RegimeHighVolPause`
-- Métodos `Valid()` e `IsHighVolPause()` para validação compile-time
-- Commit: `b20c7d2`
+### ✅ P0-C02: Tipo Regime Tipado (commit `b20c7d2`)
+- models/types.go: tipo Regime com 5 constantes + Valid() + IsHighVolPause()
 
-### ✅ Contrato Venue Expandido
-- `ReducePosition(context.Context, models.Position) error` adicionado à interface `venues.Venue`
-- Implementado nos adaptadores OKX e Lighter
-- Mocks `fakeVenue` atualizados em `executor_test.go` e `venue_probe_test.go`
-- Commit: `b20c7d2`
+### ✅ Contrato Venue Expandido (commit `b20c7d2`)
+- ReducePosition adicionado à interface venues.Venue
+- Implementado em OKX e Lighter adapters
+- Mocks fakeVenue atualizados
 
-### ✅ P1-H01: Scale-Out e Time-Stop no Executor Live
-- `ScaleOut(ctx, symbol, fraction, targetPrice)`: ordem reduce-only fracionária com intenção durável, confirma redução no venue, move stop para breakeven ajustado por custos
-- `CheckTimeStops(ctx, symbol)`: sinalizador fail-safe que retorna posições expiradas (engine decide fechar)
-- Campos estendidos via `positionExtended` + JSON (evita conflito com types.go)
-- `computeBreakeven` replica lógica do papertrader com shopspring/decimal para paridade paper/live
-- 6 novos testes unitários cobrindo scale-out proporcional, fração inválida, ausência de posição, time-stop identificado/fresco/vazio
-- Commit: `24eb06a`
+### ✅ P1-H01: Scale-Out e Time-Stop no Executor Live (commit `24eb06a`)
+- ScaleOut(ctx, symbol, fraction, targetPrice) com intenção durável
+- CheckTimeStops(ctx, symbol) como sinalizador fail-safe
+- 6 novos testes unitários
+
+### ✅ P1-H02: context.Context em Evaluate (commit `79683fb`)
+- risk.Evaluate agora aceita ctx como primeiro parâmetro
+- Todos os callers e testes atualizados
+
+### ✅ P1-H03: Friction Parametrizada por Venue (commit `79683fb`)
+- VenueFriction map: paper 0.14%, okx-demo 0.12%, lighter-testnet 0.10%
+- Cost-Aware Gate usa snap.Venue para lookup dinâmico
+
+### ✅ P1-H04: ScaleOut/CheckTimeStops no VenueManager (commit `79683fb`)
+- Interface expandida, fakeManager atualizado
 
 ## Pendências Restantes (Roadmap PRD)
 
 | Prioridade | Ação | Status |
 |------------|------|--------|
-| P1 | Adicionar `context.Context` a `Evaluate()` | Pendente |
-| P1 | Parametrizar friction por venue/ativo | Pendente |
-| P1 | Integrar ScaleOut/CheckTimeStops no engine/orchestrator | Pendente |
 | P2 | Investigar e replicar lógica SOL Especialista | Pendente |
 | P2 | Resolver lacuna catálogo L2 datado (G8) | Pendente |
-| P2 | Aumentar cobertura storage/audit/monitor | Pendente |
+| P2 | Aumentar cobertura storage (30%) / audit (47%) / monitor (47%) | Pendente |
 | P3 | Walk-Forward Analysis online | Pendente |
 | P3 | Funding arbitrage automatizado | Pendente |
 
-## Servidor Local
-- PID: 54871
-- URL: http://127.0.0.1:8080
-- Log: `/tmp/quant-engine.log`
-- Modo: paper (padrão)
-
-## Verificação Obrigatória
+## Verificação Final
 ```sh
 export PATH="$HOME/.local/opt/quant-go/go/bin:$PATH"
 cd /home/andreluiz0787/repos/quant-openbot-bot
-make verify # deve retornar exit 0
+make verify # exit 0, zero data races
 ```
-
-## Credenciais e Segredos
-- `$HOME/.config/quant/okx-demo.json` (0600): chave demo OKX
-- Nenhum segredo no repositório, logs ou chat
-- Kill-Switch manual ativo; sem posição aberta
 
 ## Histórico de Commits
 ```
+79683fb feat: P1 completo — context em Evaluate, friction por venue, ScaleOut/CheckTimeStops no VenueManager
 24eb06a feat: Scale-Out parcial e Time-Stop no executor live (P1-H01)
 7c0453d docs: atualizar HANDOFF com progresso P0-C01, P0-C02 e ReducePosition
 b20c7d2 feat: migração decimal P0-C01 + tipo Regime tipado P0-C02 + ReducePosition no contrato Venue

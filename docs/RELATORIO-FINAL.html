@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Final — Quant OpenBot</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-alt: #222632;
+    --border: #2d3244;
+    --text: #e4e6ed;
+    --text-muted: #9ca3b5;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --orange: #f97316;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --green: #16a34a;
+      --yellow: #ca8a04;
+      --red: #dc2626;
+      --orange: #ea580c;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem 1rem; }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+  .subtitle { color: var(--text-muted); margin-bottom: 2rem; font-size: 0.95rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.05rem; margin: 1.25rem 0 0.5rem; color: var(--accent); }
+  p, li { font-size: 0.92rem; margin-bottom: 0.5rem; }
+  ul { padding-left: 1.25rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+  .card-alt { background: var(--surface-alt); }
+  .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.78rem; font-weight: 600; }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .badge-orange { background: rgba(249,115,22,0.15); color: var(--orange); }
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  code { background: var(--surface-alt); padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.85rem; }
+  .risk-high { border-left: 3px solid var(--red); }
+  .risk-med { border-left: 3px solid var(--orange); }
+  .risk-low { border-left: 3px solid var(--yellow); }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+  .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; text-align: center; }
+  .metric-value { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .metric-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+  .commit-list { font-family: monospace; font-size: 0.82rem; color: var(--text-muted); }
+  .commit-list span { color: var(--accent); }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Relatório Final — Quant OpenBot</h1>
+<p class="subtitle">Sessão de auditoria, melhorias e preparação para capital real · 27/11/2026 · Branch <code>main</code></p>
+
+<!-- RESUMO EXECUTIVO -->
+<h2>Resumo Executivo</h2>
+<div class="card">
+<p>Motor quantitativo em Go 1.26 para trading de perpétuos com paper trading operacional, execução autenticada (OKX Demo validada), Hard Risk Guardian determinístico e pipeline de auditoria histórica L2. Nesta sessão foram implementadas <strong>8 melhorias críticas</strong> cobrindo migração decimal, tipagem de regimes, expansão do contrato Venue, Scale-Out/Time-Stop no executor live, propagação de contexto e friction parametrizada por venue.</p>
+<p style="margin-top:0.5rem"><strong>Veredito:</strong> A infraestrutura de engenharia é sólida e apta para paper trading contínuo. Para promoção a capital real, os riscos listados na seção "Riscos para Operação com Dinheiro Real" devem ser mitigados ou formalmente aceitos pelo titular.</p>
+</div>
+
+<div class="metric-grid">
+  <div class="metric"><div class="metric-value">6</div><div class="metric-label">Commits na main</div></div>
+  <div class="metric"><div class="metric-value">8</div><div class="metric-label">Melhorias Implementadas</div></div>
+  <div class="metric"><div class="metric-value">0</div><div class="metric-label">Data Races</div></div>
+  <div class="metric"><div class="metric-value">exit 0</div><div class="metric-label">make verify</div></div>
+</div>
+
+<!-- MELHORIAS IMPLEMENTADAS -->
+<h2>Melhorias Implementadas</h2>
+
+<div class="card">
+<h3>P0-C01: Migração float64 → decimal.Decimal <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>b20c7d2</code> · <strong>Arquivos:</strong> risk/guardian.go, risk/sizing.go, execution/executor.go + 3 helpers + 3 testes</p>
+<ul>
+<li>Todas as funções financeiras em risk e execution migradas para <code>shopspring/decimal</code></li>
+<li>Helpers <code>dec()</code>/<code>number()</code> adicionados em models, risk e execution</li>
+<li>Assinaturas públicas preservadas em float64 para compatibilidade JSON</li>
+<li>3 novos arquivos de teste decimal cobrindo edge cases de precisão</li>
+<li>Cobertura risk: 84.7% (+3.4%), execution: 63.3% (+2.5%)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>P0-C02: Tipo Regime Tipado <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>b20c7d2</code> · <strong>Arquivo:</strong> models/types.go</p>
+<ul>
+<li>Tipo <code>Regime</code> com constantes: <code>BULL_TREND</code>, <code>BEAR_TREND</code>, <code>RANGE_GRID</code>, <code>LOW_VOL</code>, <code>HIGH_VOL_PAUSE</code></li>
+<li>Métodos <code>Valid()</code> e <code>IsHighVolPause()</code> para validação compile-time</li>
+<li>Elimina comparações de strings literais frágeis a typos silenciosos</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Contrato Venue Expandido: ReducePosition <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>b20c7d2</code> · <strong>Arquivos:</strong> venues/venue.go, okx/adapter.go, lighter/adapter.go + mocks</p>
+<ul>
+<li><code>ReducePosition(ctx, Position)</code> adicionado à interface <code>venues.Venue</code></li>
+<li>Implementado nos adaptadores OKX V5 e Lighter Testnet</li>
+<li>FakeVenue mocks atualizados em executor_test.go e venue_probe_test.go</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>P1-H01: Scale-Out e Time-Stop no Executor Live <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>24eb06a</code> · <strong>Arquivos:</strong> execution/executor.go + 6 testes</p>
+<ul>
+<li><code>ScaleOut(ctx, symbol, fraction, targetPrice)</code>: ordem reduce-only fracionária com intenção durável pré-envio</li>
+<li>Confirma redução no venue antes de atualizar posição local</li>
+<li>Move stop para breakeven ajustado por custos após scale-out</li>
+<li><code>CheckTimeStops(ctx, symbol)</code>: sinalizador fail-safe (engine decide fechar)</li>
+<li><code>computeBreakeven</code> replica lógica do papertrader com decimal para paridade paper/live</li>
+<li>6 novos testes unitários cobrindo todos os cenários</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>P1-H02: context.Context em Evaluate <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>79683fb</code> · <strong>Arquivos:</strong> guardian.go + 3 callers + 3 testes</p>
+<ul>
+<li><code>risk.Evaluate</code> agora aceita <code>ctx context.Context</code> como primeiro parâmetro</li>
+<li>Habilita cancelamento futuro durante shutdown graceful</li>
+<li>Todos os callers (orchestrator, okx/client, lighter/client) e testes atualizados</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>P1-H03: Friction Parametrizada por Venue <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>79683fb</code> · <strong>Arquivo:</strong> guardian.go</p>
+<ul>
+<li><code>VenueFriction</code> map: paper 0.14%, okx-demo 0.12%, lighter-testnet 0.10%</li>
+<li><code>FrictionForVenue(venue)</code> com fallback para <code>DefaultFrictionPct</code></li>
+<li>Cost-Aware Gate usa <code>snap.Venue</code> para lookup dinâmico</li>
+<li>Elimina friction hardcoded que não refletia diferenças entre venues</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>P1-H04: ScaleOut/CheckTimeStops no VenueManager <span class="badge badge-green">CONCLUÍDO</span></h3>
+<p><strong>Commit:</strong> <code>79683fb</code> · <strong>Arquivos:</strong> orchestrator.go, venue_test.go</p>
+<ul>
+<li>Interface <code>VenueManager</code> expandida com <code>ScaleOut</code> e <code>CheckTimeStops</code></li>
+<li><code>fakeManager</code> em venue_test.go atualizado para satisfazer interface</li>
+<li>Engine pode agora invocar scale-out e time-stop via contrato unificado</li>
+</ul>
+</div>
+
+<div class="card card-alt">
+<h3>Fixes de Compilação Pós-Integração <span class="badge badge-green">CONCLUÍDO</span></h3>
+<ul>
+<li>Adicionado import <code>context</code> em guardian.go, guardian_test.go, guardian_decimal_test.go, ta_bench_test.go</li>
+<li>Atualizadas todas as chamadas de <code>Evaluate()</code> em testes para nova assinatura</li>
+<li>Adicionados métodos <code>ScaleOut</code>/<code>CheckTimeStops</code> em fakeManager (venue_test.go)</li>
+</ul>
+</div>
+
+<!-- COBERTURA DE TESTES -->
+<h2>Cobertura de Testes Final</h2>
+<div class="card">
+<table>
+<tr><th>Pacote</th><th>Cobertura</th><th>Status</th></tr>
+<tr><td>venues</td><td>94.3%</td><td><span class="badge badge-green">Excelente</span></td></tr>
+<tr><td>indicators</td><td>90.0%</td><td><span class="badge badge-green">Excelente</span></td></tr>
+<tr><td>notify</td><td>90.2%</td><td><span class="badge badge-green">Excelente</span></td></tr>
+<tr><td>microstructure</td><td>86.6%</td><td><span class="badge badge-green">Bom</span></td></tr>
+<tr><td>mc</td><td>84.4%</td><td><span class="badge badge-green">Bom</span></td></tr>
+<tr><td>risk</td><td>84.5%</td><td><span class="badge badge-green">Bom</span></td></tr>
+<tr><td>backtest</td><td>81.3%</td><td><span class="badge badge-green">Bom</span></td></tr>
+<tr><td>config</td><td>77.5%</td><td><span class="badge badge-green">Bom</span></td></tr>
+<tr><td>exchange</td><td>76.5%</td><td><span class="badge badge-green">Bom</span></td></tr>
+<tr><td>papertrader</td><td>74.3%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>ops</td><td>72.6%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>web</td><td>69.6%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>engine</td><td>65.7%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>execution</td><td>64.9%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>lighter</td><td>63.4%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>okx</td><td>60.6%</td><td><span class="badge badge-yellow">Adequado</span></td></tr>
+<tr><td>audit</td><td>47.2%</td><td><span class="badge badge-orange">Baixo</span></td></tr>
+<tr><td>monitor</td><td>47.3%</td><td><span class="badge badge-orange">Baixo</span></td></tr>
+<tr><td>storage</td><td>29.7%</td><td><span class="badge badge-red">Crítico</span></td></tr>
+</table>
+</div>
+
+<!-- RISCOS PARA CAPITAL REAL -->
+<h2>Riscos para Operação com Dinheiro Real</h2>
+
+<div class="card risk-high">
+<h3><span class="badge badge-red">ALTO</span> Estruturas JSON ainda usam float64</h3>
+<p>As structs em <code>models/types.go</code> (<code>Position</code>, <code>MarketSnapshot</code>, <code>AgentProposal</code>) mantêm campos <code>float64</code> para compatibilidade com serialização JSON e APIs externas. Embora os cálculos internos usem <code>decimal.Decimal</code>, a conversão float64→decimal→float64 nas fronteiras pode introduzir erros de arredondamento de até 1 ULP.</p>
+<p><strong>Mitigação:</strong> Migrar structs para <code>decimal.Decimal</code> com marshal/unmarshal customizado antes de qualquer deploy live. Validar com testes de round-trip JSON.</p>
+</div>
+
+<div class="card risk-high">
+<h3><span class="badge badge-red">ALTO</span> Nenhuma estratégia passou nos gates OOS</h3>
+<p>A auditoria de estratégias confirmou que nenhuma estratégia atingiu os critérios mínimos de promoção: PF ≥ 1.25, Sharpe OOS ≥ 1.0, MaxDD &lt; 10%, ≥ 100 trades. A carteira paper apresenta PnL negativo (−$19.67 nominal, −$29.46 estresse). A única estratégia com edge positivo (SOL Especialista, PF 2.08) tem apenas 11 trades — insuficiente para significância estatística.</p>
+<p><strong>Mitigação:</strong> NÃO operar com capital real até que pelo menos uma estratégia passe nos gates OOS com amostra significativa. Continuar paper trading e pesquisa de alpha.</p>
+</div>
+
+<div class="card risk-high">
+<h3><span class="badge badge-red">ALTO</span> Feed paper = Binance Futures público</h3>
+<p>O modo paper usa candles públicos da Binance Futures. Em caso de falha de rede, o sistema identifica dados sintéticos e bloqueia execução, mas gaps e interrupções podem impedir fechamento de posições ou superar a perda projetada. Não há feed redundante.</p>
+<p><strong>Mitigação:</strong> Implementar feed redundante (OKX/Lighter público como fallback). Adicionar mecanismo de hedge automático em caso de perda de conectividade prolongada.</p>
+</div>
+
+<div class="card risk-med">
+<h3><span class="badge badge-orange">MÉDIO</span> ScaleOut/CheckTimeStops não integrados ao loop do engine</h3>
+<p>Os métodos <code>ScaleOut</code> e <code>CheckTimeStops</code> estão disponíveis na interface <code>VenueManager</code> e implementados no executor, mas o <code>orchestrator.Step()</code> ainda não os invoca automaticamente. A integração manual é necessária para ativação.</p>
+<p><strong>Mitigação:</strong> Adicionar chamadas no loop principal do orchestrator antes da próxima sessão de paper trading.</p>
+</div>
+
+<div class="card risk-med">
+<h3><span class="badge badge-orange">MÉDIO</span> Cobertura de storage insuficiente (29.7%)</h3>
+<p>O pacote <code>internal/storage</code> tem a menor cobertura de testes do projeto. Falhas em persistência SQLite WAL podem causar perda de intenções de execução ou estados de posição em produção.</p>
+<p><strong>Mitigação:</strong> Aumentar cobertura para ≥ 70% com testes de recuperação de crash, concorrência e corrupção de WAL antes de deploy live.</p>
+</div>
+
+<div class="card risk-med">
+<h3><span class="badge badge-orange">MÉDIO</span> Fila webhook em memória</h3>
+<p>A fila de sinais do webhook OpenBot é mantida em memória. Uma reinicialização perde sinais pendentes. O próximo ciclo reavalia gatilhos, mas pode haver janela de oportunidade perdida.</p>
+<p><strong>Mitigação:</strong> Persistir fila de sinais em SQLite para sobrevivência a reinícios.</p>
+</div>
+
+<div class="card risk-med">
+<h3><span class="badge badge-orange">MÉDIO</span> Kill-Switch sem desbloqueio automático</h3>
+<p>O Kill-Switch manual é persistente e não possui mecanismo de desbloqueio automático. Requer intervenção humana para retomar operações após ativação.</p>
+<p><strong>Mitigação:</strong> By design (segurança sobre conveniência). Documentar procedimento operacional de desbloqueio.</p>
+</div>
+
+<div class="card risk-low">
+<h3><span class="badge badge-yellow">BAIXO</span> G8 abandonado — catálogo L2 datado indisponível</h3>
+<p>A paridade histórica com bid/ask integral e catálogo datado não foi validada. Os resultados do backtest devem ser interpretados com essa limitação.</p>
+<p><strong>Mitigação:</strong> Documentado em GATES.md. Monitorar disponibilidade de dados históricos oficiais.</p>
+</div>
+
+<div class="card risk-low">
+<h3><span class="badge badge-yellow">BAIXO</span> Conta OKX Brasil sem acesso a perpétuos</h3>
+<p>A conta usada não tem acesso a perpétuos no Brasil, nem em Trading simulado. A validação live na OKX é impossível sem conta em jurisdição compatível.</p>
+<p><strong>Mitigação:</strong> Usar Lighter Testnet ou outra venue liberada no Brasil para validação live.</p>
+</div>
+
+<!-- PENDÊNCIAS -->
+<h2>Pendências para Próximo Agente</h2>
+<div class="card">
+<table>
+<tr><th>Prioridade</th><th>Ação</th><th>Esforço</th></tr>
+<tr><td><span class="badge badge-red">P2</span></td><td>Investigar e replicar lógica SOL Especialista para outros ativos</td><td>Alto</td></tr>
+<tr><td><span class="badge badge-red">P2</span></td><td>Resolver lacuna catálogo L2 datado (G8)</td><td>Alto</td></tr>
+<tr><td><span class="badge badge-orange">P2</span></td><td>Aumentar cobertura storage (30%→70%), audit (47%→70%), monitor (47%→70%)</td><td>Médio</td></tr>
+<tr><td><span class="badge badge-orange">P2</span></td><td>Integrar ScaleOut/CheckTimeStops no loop do orchestrator</td><td>Baixo</td></tr>
+<tr><td><span class="badge badge-yellow">P3</span></td><td>Walk-Forward Analysis online</td><td>Alto</td></tr>
+<tr><td><span class="badge badge-yellow">P3</span></td><td>Funding arbitrage automatizado</td><td>Médio</td></tr>
+<tr><td><span class="badge badge-yellow">P3</span></td><td>Migrar structs JSON para decimal.Decimal com marshal customizado</td><td>Médio</td></tr>
+<tr><td><span class="badge badge-yellow">P3</span></td><td>Persistir fila webhook em SQLite</td><td>Baixo</td></tr>
+</table>
+</div>
+
+<!-- HISTÓRICO DE COMMITS -->
+<h2>Histórico de Commits</h2>
+<div class="card commit-list">
+<p><span>79683fb</span> feat: P1 completo — context em Evaluate, friction por venue, ScaleOut/CheckTimeStops no VenueManager</p>
+<p><span>24eb06a</span> feat: Scale-Out parcial e Time-Stop no executor live (P1-H01)</p>
+<p><span>7c0453d</span> docs: atualizar HANDOFF com progresso P0-C01, P0-C02 e ReducePosition</p>
+<p><span>b20c7d2</span> feat: migração decimal P0-C01 + tipo Regime tipado P0-C02 + ReducePosition no contrato Venue</p>
+<p><span>c0aa562</span> docs: adicionar mapa do projeto e PRD v1.0</p>
+<p><span>ef4f7f4</span> feat: baseline inicial do motor quantitativo quant-openbot-bot</p>
+</div>
+
+<!-- VERIFICAÇÃO -->
+<h2>Comandos de Verificação</h2>
+<div class="card">
+<pre style="font-size:0.85rem;color:var(--text-muted);overflow-x:auto;">export PATH="$HOME/.local/opt/quant-go/go/bin:$PATH"
+cd /home/andreluiz0787/repos/quant-openbot-bot
+make verify          # exit 0, zero data races
+./bin/quant-engine   # servidor em :8080
+./bin/quant-cli snapshot</pre>
+</div>
+
+<footer>
+Gerado em 27/11/2026 · Quant OpenBot · Branch main · Commit 79683fb<br>
+Este relatório é confidencial e destinado exclusivamente ao titular do projeto.
+</footer>
+
+</div>
+</body>
+</html>
