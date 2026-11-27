@@ -1,6 +1,7 @@
 package exchange
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -13,7 +14,7 @@ func TestPaperExecution(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if pos.EntryPrice != 100.02 || pos.RealizedPnL != -0.5 {
+	if !pos.EntryPrice.Equal(decimal.RequireFromString("100.02")) || !pos.RealizedPnL.Equal(decimal.RequireFromString("-0.5")) {
 		t.Fatal(pos)
 	}
 	if p.CalcUnrealizedPnL(pos, 110) <= 0 {

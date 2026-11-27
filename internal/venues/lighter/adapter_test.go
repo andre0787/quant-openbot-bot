@@ -1,6 +1,7 @@
 package lighter
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"fmt"
 	"io"

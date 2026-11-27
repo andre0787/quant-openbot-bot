@@ -36,6 +36,8 @@ func Open(path string, initialEquity float64) (*Store, error) {
 		`CREATE TABLE IF NOT EXISTS daily_metrics (date TEXT PRIMARY KEY, starting_equity REAL NOT NULL, max_drawdown_pct REAL NOT NULL DEFAULT 0)`,
 		`CREATE TABLE IF NOT EXISTS execution_intents (id TEXT PRIMARY KEY, venue TEXT NOT NULL, symbol TEXT NOT NULL, kind TEXT NOT NULL, client_id TEXT NOT NULL UNIQUE, status TEXT NOT NULL, ack_id TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', proposal BLOB NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
 		`CREATE INDEX IF NOT EXISTS execution_intents_open ON execution_intents(symbol,status)`,
+		`CREATE TABLE IF NOT EXISTS pending_signals (id TEXT PRIMARY KEY, symbol TEXT NOT NULL, reason TEXT NOT NULL, body BLOB NOT NULL, delivery_id TEXT NOT NULL, created_at TEXT NOT NULL, last_attempt TEXT NOT NULL DEFAULT '')`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS one_signal_per_symbol_reason ON pending_signals(symbol,reason)`,
 	} {
 		if _, err = db.Exec(q); err != nil {
 			db.Close()
@@ -366,6 +368,36 @@ func (s *Store) Grid() (*models.GridPlan, error) {
 		return nil, err
 	}
 	return &grid, nil
+}
+
+// SavePendingSignal persists a webhook signal for retry across restarts.
+func (s *Store) SavePendingSignal(id, symbol, reason string, body []byte, deliveryID, createdAt string) error {
+	if id == "" || symbol == "" || reason == "" || len(body) == 0 || deliveryID == "" {
+		return fmt.Errorf("invalid pending signal")
+	}
+	_, err := s.db.Exec(`INSERT INTO pending_signals(id,symbol,reason,body,delivery_id,created_at,last_attempt) VALUES(?,?,?,?,?,?,?) ON CONFLICT(symbol,reason) DO UPDATE SET body=excluded.body,delivery_id=excluded.delivery_id,created_at=excluded.created_at`, id, symbol, reason, body, deliveryID, createdAt, "")
+	return err
+}
+
+// GetPendingSignal retrieves the oldest unresolved signal for a symbol+reason pair.
+func (s *Store) GetPendingSignal(symbol, reason string) (id string, body []byte, deliveryID string, err error) {
+	err = s.db.QueryRow(`SELECT id,body,delivery_id FROM pending_signals WHERE symbol=? AND reason=?`, symbol, reason).Scan(&id, &body, &deliveryID)
+	if err == sql.ErrNoRows {
+		return "", nil, "", nil
+	}
+	return id, body, deliveryID, err
+}
+
+// DeletePendingSignal removes a successfully delivered signal.
+func (s *Store) DeletePendingSignal(id string) error {
+	_, err := s.db.Exec(`DELETE FROM pending_signals WHERE id=?`, id)
+	return err
+}
+
+// UpdateSignalAttempt records the last attempt timestamp for a pending signal.
+func (s *Store) UpdateSignalAttempt(id, attemptedAt string) error {
+	_, err := s.db.Exec(`UPDATE pending_signals SET last_attempt=? WHERE id=?`, attemptedAt, id)
+	return err
 }
 
 // SetDailyLock expires at the next UTC day; the manual Kill-Switch never expires.

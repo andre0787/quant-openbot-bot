@@ -1,13 +1,14 @@
 package venues
 
 import (
+	"github.com/shopspring/decimal"
 	"testing"
 
 	"quant-openbot-bot/internal/models"
 )
 
 func TestReconcile(t *testing.T) {
-	local := &models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: 2, EntryPrice: 100, StopLoss: 95, TakeProfit: 110}
+	local := &models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: 2, EntryPrice: 100, StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110)}
 	tests := []struct {
 		name   string
 		local  *models.Position

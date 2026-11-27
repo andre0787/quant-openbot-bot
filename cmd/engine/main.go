@@ -72,7 +72,7 @@ func main() {
 			log.Printf("market step: %v", e)
 			return
 		}
-		log.Printf("source=%s price=%.4f trigger=%t reason=%s", snap.DataSource, snap.Price, wake, reason)
+		log.Printf("source=%s price=%s trigger=%t reason=%s", snap.DataSource, snap.Price.String(), wake, reason)
 		if notifier != nil {
 			if e := notifier.Send(ctx, snap.Symbol, reason); e != nil {
 				log.Printf("strategist signal: %v", e)

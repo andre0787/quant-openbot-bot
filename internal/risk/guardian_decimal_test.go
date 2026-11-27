@@ -1,6 +1,7 @@
 package risk
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"math"
 	"testing"

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"github.com/shopspring/decimal"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -27,7 +28,7 @@ func TestProposalJSONContract(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"symbol":"BTCUSDC","proposed_action":"OPEN_LONG","risk_pct":1.5,"sl_atr_mult":2}`), &p); err != nil {
 		t.Fatal(err)
 	}
-	if p.Symbol != "BTCUSDC" || p.ProposedAction != "OPEN_LONG" || p.RiskPct != 1.5 || p.SLATRMult != 2 {
+	if p.Symbol != "BTCUSDC" || p.ProposedAction != "OPEN_LONG" || !p.RiskPct.Equal(decimal.RequireFromString("1.5")) || !p.SLATRMult.Equal(decimal.NewFromInt(2)) {
 		t.Fatalf("unexpected proposal: %+v", p)
 	}
 }

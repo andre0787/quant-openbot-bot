@@ -1,6 +1,7 @@
 package okx
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"encoding/json"
 	"net/http"

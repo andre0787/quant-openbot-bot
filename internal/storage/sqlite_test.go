@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"github.com/shopspring/decimal"
 	"quant-openbot-bot/internal/models"
 	"testing"
 )
