@@ -172,7 +172,7 @@ func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state mo
 	if p.Leverage < 1 {
 		return Acknowledgement{}, errors.New("Lighter leverage must be at least 1")
 	}
-	r := risk.Evaluate(cfg, state, metrics, snap, p)
+	r := risk.Evaluate(ctx, cfg, state, metrics, snap, p)
 	if !r.Approved {
 		return Acknowledgement{}, fmt.Errorf("guardian: %s", r.RejectionReason)
 	}

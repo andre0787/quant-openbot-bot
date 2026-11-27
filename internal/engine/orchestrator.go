@@ -30,6 +30,12 @@ type VenueManager interface {
 	Open(ctx context.Context, snap models.MarketSnapshot, p models.AgentProposal, result models.ProposalResult) (models.Position, error)
 	CloseAll(ctx context.Context, symbol string) (float64, error)
 	CancelAll(ctx context.Context, symbol string) error
+	// ScaleOut sends a reduce-only order for a fraction of the local position.
+	// Used for partial profit-taking at predefined targets.
+	ScaleOut(ctx context.Context, symbol string, fraction float64, targetPrice float64) error
+	// CheckTimeStops returns positions whose holding period exceeds the configured
+	// maximum. The caller decides whether to close; this method only signals.
+	CheckTimeStops(ctx context.Context, symbol string) ([]models.Position, error)
 }
 
 // MarketFeed is the read-only market surface shared by paper and venues.
@@ -338,7 +344,7 @@ func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal
 	if err := o.refreshSnapshot(); err != nil {
 		return models.ProposalResult{}, err
 	}
-	result := risk.Evaluate(o.Config, state, metrics, o.last, p)
+	result := risk.Evaluate(ctx, o.Config, state, metrics, o.last, p)
 	if o.last.DataSource != "live" || time.Since(o.lastMarketAt) > time.Minute {
 		result = models.ProposalResult{RejectionReason: "live market data unavailable or stale"}
 	}

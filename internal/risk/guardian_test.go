@@ -1,6 +1,7 @@
 package risk
 
 import (
+	"context"
 	"math"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
@@ -13,33 +14,33 @@ func TestGuardian(t *testing.T) {
 	m := models.DailyMetrics{}
 	snap := models.MarketSnapshot{Symbol: "BTC-USDC", Price: 100, EquityUSDC: 1000, Indicators: models.TechnicalIndicators{ATR14: 2}}
 	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: 3, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2}
-	r := Evaluate(cfg, s, m, snap, p)
+	r := Evaluate(context.Background(), cfg, s, m, snap, p)
 	if !r.Approved || r.PositionSizeUSD != 375 || r.StopLossPrice != 98 || r.TakeProfitPrice != 104 {
 		t.Fatal(r)
 	}
 	p.Leverage = 10
-	if !Evaluate(cfg, s, m, snap, p).Approved || ClampLeverage(cfg, p.Leverage) != 3 {
+	if !Evaluate(context.Background(), cfg, s, m, snap, p).Approved || ClampLeverage(cfg, p.Leverage) != 3 {
 		t.Fatal("leverage not clamped")
 	}
 	p.Leverage = 3
 	m.MaxDrawdownPct = 3
-	if Evaluate(cfg, s, m, snap, p).Approved {
+	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("drawdown accepted")
 	}
 	m.MaxDrawdownPct = 0
 	s.KillSwitchActive = true
-	if Evaluate(cfg, s, m, snap, p).Approved {
+	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("kill switch accepted")
 	}
 	s.KillSwitchActive = false
 	p.RiskPct = math.NaN()
-	if Evaluate(cfg, s, m, snap, p).Approved {
+	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("NaN accepted")
 	}
 }
 
 func TestCloseRemainsAvailableDuringRiskLock(t *testing.T) {
-	r := Evaluate(config.Config{}, models.SystemState{KillSwitchActive: true}, models.DailyMetrics{MaxDrawdownPct: 4}, models.MarketSnapshot{Symbol: "BTC-USDC"}, models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "CLOSE_ALL"})
+	r := Evaluate(context.Background(), config.Config{}, models.SystemState{KillSwitchActive: true}, models.DailyMetrics{MaxDrawdownPct: 4}, models.MarketSnapshot{Symbol: "BTC-USDC"}, models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "CLOSE_ALL"})
 	if !r.Approved {
 		t.Fatal(r)
 	}

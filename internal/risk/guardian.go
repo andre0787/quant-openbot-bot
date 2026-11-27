@@ -1,6 +1,7 @@
 package risk
 
 import (
+	"context"
 	"math"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
@@ -23,7 +24,32 @@ func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 func reject(reason string) models.ProposalResult {
 	return models.ProposalResult{RejectionReason: reason}
 }
-func Evaluate(cfg config.Config, state models.SystemState, metrics models.DailyMetrics, snap models.MarketSnapshot, prop models.AgentProposal) models.ProposalResult {
+// DefaultFrictionPct is the baseline total friction (fees + spread + slippage + funding)
+// used when no venue-specific override is provided. 0.14% = 0.0014.
+const DefaultFrictionPct = 0.0014
+
+// VenueFriction maps venue names to their estimated total friction percentage.
+// Values should be calibrated per venue based on maker/taker fees, typical spread,
+// modeled slippage and expected funding for the holding period.
+var VenueFriction = map[string]float64{
+	"paper":           0.0014, // Binance Futures paper: 0.05% taker + ~0.02% spread + slippage
+	"okx-demo":        0.0012, // OKX V5: 0.02% maker + ~0.01% spread + slippage
+	"lighter-testnet": 0.0010, // Lighter: 0% maker + minimal spread (DEX)
+}
+
+// FrictionForVenue returns the total friction percentage for a given venue,
+// falling back to DefaultFrictionPct if the venue is unknown.
+func FrictionForVenue(venue string) float64 {
+	if f, ok := VenueFriction[venue]; ok && f > 0 {
+		return f
+	}
+	return DefaultFrictionPct
+}
+
+// Evaluate validates a proposal against the Hard Risk Guardian rules.
+// The ctx parameter enables future cancellation during shutdown; it is
+// currently reserved and not actively checked.
+func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, metrics models.DailyMetrics, snap models.MarketSnapshot, prop models.AgentProposal) models.ProposalResult {
 	if prop.ProposedAction == "CLOSE_ALL" {
 		if prop.Symbol == "" || prop.Symbol != snap.Symbol {
 			return reject("invalid close symbol")
@@ -88,9 +114,12 @@ func Evaluate(cfg config.Config, state models.SystemState, metrics models.DailyM
 		target = dPrice.Sub(tp)
 	}
 
-	// Cost-Aware Gate: expected return must be at least 2.5x total estimated friction (0.14%)
+	// Cost-Aware Gate: expected return must be at least 2.5x total estimated friction.
+	// Friction is venue-specific; falls back to DefaultFrictionPct if venue is unknown.
+	friction := FrictionForVenue(snap.Venue)
+	dVenueFriction := dec(friction)
 	expectedReturn := tp.Div(dPrice)
-	if !CostAwareGate(number(expectedReturn), number(dFriction)) {
+	if !CostAwareGate(number(expectedReturn), number(dVenueFriction)) {
 		return reject("cost aware: expected return < 2.5x friction")
 	}
 

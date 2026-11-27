@@ -1,6 +1,7 @@
 package indicators
 
 import (
+	"context"
 	"math"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
@@ -23,7 +24,7 @@ func benchmarkCycle(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		ta := ComputeAll(candles, 100)
 		snap := models.MarketSnapshot{Symbol: p.Symbol, Price: 100, EquityUSDC: 1000, Indicators: ta}
-		benchmarkResult = risk.Evaluate(cfg, state, models.DailyMetrics{}, snap, p)
+		benchmarkResult = risk.Evaluate(context.Background(), cfg, state, models.DailyMetrics{}, snap, p)
 	}
 }
 func BenchmarkIndicatorsAndGuardian(b *testing.B) { benchmarkCycle(b) }

@@ -1,6 +1,7 @@
 package risk
 
 import (
+	"context"
 	"math"
 	"testing"
 
@@ -86,7 +87,7 @@ func TestEvaluateDecimalPrecision(t *testing.T) {
 		TPATRMult:      3.0,
 	}
 
-	result := Evaluate(cfg, state, metrics, snap, prop)
+	result := Evaluate(context.Background(), cfg, state, metrics, snap, prop)
 	if !result.Approved {
 		t.Fatalf("expected approval, got rejection: %s", result.RejectionReason)
 	}

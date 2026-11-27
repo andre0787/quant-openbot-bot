@@ -55,6 +55,10 @@ func (f *fakeManager) CloseAll(context.Context, string) (float64, error) {
 	return 100, f.store.CommitPosition(*pos, 0)
 }
 func (f *fakeManager) CancelAll(context.Context, string) error { return nil }
+func (f *fakeManager) ScaleOut(context.Context, string, float64, float64) error { return nil }
+func (f *fakeManager) CheckTimeStops(context.Context, string) ([]models.Position, error) {
+	return nil, nil
+}
 
 func TestVenueModeRoutesExecutionAndRejectsGrid(t *testing.T) {
 	s, err := storage.Open(":memory:", 1000)

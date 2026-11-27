@@ -181,7 +181,7 @@ func positive(raw string) (float64, error) {
 // This client is intentionally not selectable by the paper daemon.
 func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state models.SystemState, metrics models.DailyMetrics, snap models.MarketSnapshot, p models.AgentProposal, clientID string) (Acknowledgement, error) {
 	p.Leverage = risk.ClampLeverage(cfg, p.Leverage)
-	r := risk.Evaluate(cfg, state, metrics, snap, p)
+	r := risk.Evaluate(ctx, cfg, state, metrics, snap, p)
 	if !r.Approved {
 		return Acknowledgement{}, fmt.Errorf("guardian: %s", r.RejectionReason)
 	}
