@@ -1,6 +1,6 @@
 # Retomada com o usuário
 
-Estado em 27/11/2026: **P0-C01 (migração decimal) e P0-C02 (tipo Regime) concluídos e verificados.** Servidor local rodando em http://127.0.0.1:8080. Subagente Opus trabalhando em Scale-Out/Time-Stop para executor live (P1-H01).
+Estado em 27/11/2026: **P0-C01 (migração decimal), P0-C02 (tipo Regime) e P1-H01 (Scale-Out/Time-Stop no executor live) concluídos e verificados.** Servidor local rodando em http://127.0.0.1:8080. Todos os commits na branch `main`.
 
 ## O que foi feito nesta sessão
 
@@ -22,7 +22,7 @@ Estado em 27/11/2026: **P0-C01 (migração decimal) e P0-C02 (tipo Regime) concl
 
 ### ✅ Etapa 5: Auditoria Completa
 - `make verify` exit 0, zero data races
-- Cobertura: indicators 90%, venues 94%, backtest 81%, risk 85%, execution 63%
+- Cobertura: indicators 90%, venues 94%, backtest 81%, risk 85%, execution 65%
 - Diagnóstico de estratégias: nenhuma passou nos gates OOS; SOL Especialista é a única com edge positivo (PF 2.08, mas apenas 11 trades)
 - Relatórios dos subagentes em `/tmp/audit-report.md` e `/tmp/strategy-analysis.md`
 
@@ -42,16 +42,17 @@ Estado em 27/11/2026: **P0-C01 (migração decimal) e P0-C02 (tipo Regime) concl
 
 ### ✅ Contrato Venue Expandido
 - `ReducePosition(context.Context, models.Position) error` adicionado à interface `venues.Venue`
-- Implementado nos adaptadores OKX (`internal/venues/okx/adapter.go`) e Lighter (`internal/venues/lighter/adapter.go`)
+- Implementado nos adaptadores OKX e Lighter
 - Mocks `fakeVenue` atualizados em `executor_test.go` e `venue_probe_test.go`
 - Commit: `b20c7d2`
 
-## ⏳ Em Andamento
-
-### P1-H01: Scale-Out e Time-Stop no Executor Live
-- Subagente Opus (`a12618d278cf80861`) trabalhando
-- Escopo: método `ScaleOut()` no Manager, `CheckTimeStops()`, integração com `ReducePosition` do contrato Venue
-- NÃO modificar `internal/risk/` ou `internal/models/types.go` (já finalizados)
+### ✅ P1-H01: Scale-Out e Time-Stop no Executor Live
+- `ScaleOut(ctx, symbol, fraction, targetPrice)`: ordem reduce-only fracionária com intenção durável, confirma redução no venue, move stop para breakeven ajustado por custos
+- `CheckTimeStops(ctx, symbol)`: sinalizador fail-safe que retorna posições expiradas (engine decide fechar)
+- Campos estendidos via `positionExtended` + JSON (evita conflito com types.go)
+- `computeBreakeven` replica lógica do papertrader com shopspring/decimal para paridade paper/live
+- 6 novos testes unitários cobrindo scale-out proporcional, fração inválida, ausência de posição, time-stop identificado/fresco/vazio
+- Commit: `24eb06a`
 
 ## Pendências Restantes (Roadmap PRD)
 
@@ -59,6 +60,7 @@ Estado em 27/11/2026: **P0-C01 (migração decimal) e P0-C02 (tipo Regime) concl
 |------------|------|--------|
 | P1 | Adicionar `context.Context` a `Evaluate()` | Pendente |
 | P1 | Parametrizar friction por venue/ativo | Pendente |
+| P1 | Integrar ScaleOut/CheckTimeStops no engine/orchestrator | Pendente |
 | P2 | Investigar e replicar lógica SOL Especialista | Pendente |
 | P2 | Resolver lacuna catálogo L2 datado (G8) | Pendente |
 | P2 | Aumentar cobertura storage/audit/monitor | Pendente |
@@ -75,7 +77,7 @@ Estado em 27/11/2026: **P0-C01 (migração decimal) e P0-C02 (tipo Regime) concl
 ```sh
 export PATH="$HOME/.local/opt/quant-go/go/bin:$PATH"
 cd /home/andreluiz0787/repos/quant-openbot-bot
-make verify   # deve retornar exit 0
+make verify # deve retornar exit 0
 ```
 
 ## Credenciais e Segredos
@@ -85,6 +87,8 @@ make verify   # deve retornar exit 0
 
 ## Histórico de Commits
 ```
+24eb06a feat: Scale-Out parcial e Time-Stop no executor live (P1-H01)
+7c0453d docs: atualizar HANDOFF com progresso P0-C01, P0-C02 e ReducePosition
 b20c7d2 feat: migração decimal P0-C01 + tipo Regime tipado P0-C02 + ReducePosition no contrato Venue
 c0aa562 docs: adicionar mapa do projeto e PRD v1.0
 ef4f7f4 feat: baseline inicial do motor quantitativo quant-openbot-bot
