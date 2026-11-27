@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shopspring/decimal"
+
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 	"quant-openbot-bot/internal/storage"
@@ -38,7 +40,7 @@ func (f *fakeManager) Open(_ context.Context, snap models.MarketSnapshot, p mode
 	if f.open != nil {
 		return f.open(snap, p)
 	}
-	pos := models.Position{ID: "v1", Symbol: p.Symbol, Side: "LONG", EntryPrice: snap.Price, Size: 1, NotionalUSD: snap.Price, Leverage: p.Leverage, StopLoss: 90, TakeProfit: 120, Status: "OPEN", OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
+	pos := models.Position{ID: "v1", Symbol: p.Symbol, Side: "LONG", EntryPrice: snap.Price, Size: decimal.NewFromInt(1), NotionalUSD: snap.Price, Leverage: p.Leverage, StopLoss: decimal.NewFromInt(90), TakeProfit: decimal.NewFromInt(120), Status: "OPEN", OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
 	if err := f.store.CommitPosition(pos, 0); err != nil {
 		return models.Position{}, err
 	}
@@ -75,18 +77,18 @@ func TestVenueModeRoutesExecutionAndRejectsGrid(t *testing.T) {
 	if snap.ExecutionMode != "okx-demo" || snap.Venue != "okx-demo" || snap.Reconciliation != "EMPTY" {
 		t.Fatalf("snapshot = %+v", snap)
 	}
-	r, err := o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "SET_GRID", Leverage: 2, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2, GridSpreadBps: 50})
+	r, err := o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "SET_GRID", Leverage: decimal.NewFromInt(2), RiskPct: decimal.NewFromFloat(0.75), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2), GridSpreadBps: 50})
 	if err != nil || r.Approved || r.RejectionReason == "" {
 		t.Fatalf("grid must be rejected in venue mode: %+v %v", r, err)
 	}
-	r, err = o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "OPEN_LONG", Leverage: 2, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2})
+	r, err = o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(2), RiskPct: decimal.NewFromFloat(0.75), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)})
 	if err != nil || !r.Approved || r.ExecutedAction != "OPEN_LONG" {
 		t.Fatalf("open = %+v %v", r, err)
 	}
 	if p, _ := s.GetOpenPosition("BTC-USDC"); p == nil {
 		t.Fatal("venue position not recorded")
 	}
-	r, err = o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "CLOSE_ALL", Leverage: 2, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2})
+	r, err = o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "CLOSE_ALL", Leverage: decimal.NewFromInt(2), RiskPct: decimal.NewFromFloat(0.75), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)})
 	if err != nil || !r.Approved || !fm.closed {
 		t.Fatalf("close = %+v %v closed=%t", r, err, fm.closed)
 	}
@@ -106,7 +108,7 @@ func TestVenueDriftBlocksOpen(t *testing.T) {
 	if _, _, _, err := o.Step(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	r, err := o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "OPEN_LONG", Leverage: 2, RiskPct: 1, SLATRMult: 1, TPATRMult: 2})
+	r, err := o.ApplyProposal(models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(2), RiskPct: decimal.NewFromInt(1), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)})
 	if err != nil {
 		t.Fatal(err)
 	}

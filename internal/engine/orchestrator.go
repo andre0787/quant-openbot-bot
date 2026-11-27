@@ -4,9 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"sync"
 	"time"
+
+	"github.com/shopspring/decimal"
 
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/exchange"
@@ -102,12 +105,13 @@ func (o *Orchestrator) closePosition(p *models.Position, price float64) error {
 		fill = price * 1.0002
 	}
 	gross := o.Adapter.CalcUnrealizedPnL(*p, fill)
-	fee := p.Size * fill * 0.0005
-	p.RealizedPnL += gross - fee
-	p.UnrealizedPnL = 0
+	dFill := decimal.NewFromFloat(fill)
+	dFee := p.Size.Mul(dFill).Mul(decimal.RequireFromString("0.0005"))
+	p.RealizedPnL = p.RealizedPnL.Add(decimal.NewFromFloat(gross)).Sub(dFee)
+	p.UnrealizedPnL = decimal.Zero
 	p.Status = "CLOSED"
 	p.ClosedAt = time.Now().UTC().Format(time.RFC3339Nano)
-	return o.Store.CommitPosition(*p, gross-fee)
+	return o.Store.CommitPosition(*p, gross-dFee.InexactFloat64())
 }
 func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, string, error) {
 	o.mu.Lock()
@@ -150,8 +154,8 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 	if o.Venue != nil && source == "live" {
 		acct, aerr := o.Venue.Account(ctx)
 		if aerr == nil {
-			equity = acct.Equity
-			if err = o.Store.SyncEquity(equity); err != nil {
+			equity = decimal.NewFromFloat(acct.Equity)
+			if err = o.Store.SyncEquity(equity.InexactFloat64()); err != nil {
 				return models.MarketSnapshot{}, false, "", err
 			}
 			metrics, err = o.Store.GetTodayMetrics()
@@ -179,13 +183,13 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 					}
 					equity = metrics.Equity
 				} else {
-					pos.UnrealizedPnL = vp.UnrealizedPnL
+					pos.UnrealizedPnL = decimal.NewFromFloat(vp.UnrealizedPnL)
 					if vp.EntryPrice > 0 {
-						pos.EntryPrice = vp.EntryPrice
+						pos.EntryPrice = decimal.NewFromFloat(vp.EntryPrice)
 					}
 					if vp.Size > 0 {
-						pos.Size = vp.Size
-						pos.NotionalUSD = vp.Size * pos.EntryPrice
+						pos.Size = decimal.NewFromFloat(vp.Size)
+						pos.NotionalUSD = pos.Size.Mul(pos.EntryPrice)
 					}
 					if err = o.Store.UpsertPosition(*pos); err != nil {
 						return models.MarketSnapshot{}, false, "", err
@@ -205,9 +209,10 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 			recon = "DRIFT"
 		}
 	} else if pos != nil && source == "live" {
-		pos.UnrealizedPnL = o.Adapter.CalcUnrealizedPnL(*pos, price)
-		equity += pos.UnrealizedPnL
-		hit := (pos.Side == "LONG" && (price <= pos.StopLoss || price >= pos.TakeProfit)) || (pos.Side == "SHORT" && (price >= pos.StopLoss || price <= pos.TakeProfit))
+		pos.UnrealizedPnL = decimal.NewFromFloat(o.Adapter.CalcUnrealizedPnL(*pos, price))
+		equity = equity.Add(pos.UnrealizedPnL)
+		dPrice := decimal.NewFromFloat(price)
+		hit := (pos.Side == "LONG" && (dPrice.LessThanOrEqual(pos.StopLoss) || dPrice.GreaterThanOrEqual(pos.TakeProfit))) || (pos.Side == "SHORT" && (dPrice.GreaterThanOrEqual(pos.StopLoss) || dPrice.LessThanOrEqual(pos.TakeProfit)))
 		if hit {
 			if err = o.closePosition(pos, price); err != nil {
 				return models.MarketSnapshot{}, false, "", err
@@ -222,15 +227,77 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 			return models.MarketSnapshot{}, false, "", err
 		}
 	}
+	// Time-Stop: fechar posições estagnadas que excederam MaxHoldingHours.
+	// O executor apenas sinaliza; o orchestrator decide fechar via CloseAll.
+	if o.Venue != nil && source == "live" {
+		expired, tsErr := o.Venue.CheckTimeStops(ctx, o.Config.Symbol)
+		if tsErr != nil {
+			log.Printf("time-stop check failed: %v", tsErr)
+		}
+		for _, ep := range expired {
+			log.Printf("time-stop triggered for %s %s (opened: %s)", ep.Symbol, ep.Side, ep.OpenedAt)
+			closedPrice, closeErr := o.Venue.CloseAll(ctx, o.Config.Symbol)
+			if closeErr != nil {
+				log.Printf("time-stop close failed: %v", closeErr)
+				continue
+			}
+			pos = nil
+			o.last.OpenPosition = nil
+			o.last.Price = decimal.NewFromFloat(closedPrice)
+			metrics, err = o.Store.GetTodayMetrics()
+			if err != nil {
+				return models.MarketSnapshot{}, false, "", err
+			}
+			equity = metrics.Equity
+			log.Printf("time-stop closed at %.2f, equity updated to %s", closedPrice, equity.String())
+		}
+	}
+
+	// Scale-Out: realizar lucro parcial (50%) quando preço atinge 1.5R.
+	// O executor atualiza a posição local e move o stop para breakeven.
+	if o.Venue != nil && source == "live" && pos != nil {
+		dEntry := pos.EntryPrice
+		dSL := pos.StopLoss
+		dTP := pos.TakeProfit
+		if dSL.IsPositive() && dTP.IsPositive() {
+			riskPerUnit := dEntry.Sub(dSL).Abs()
+			if riskPerUnit.IsPositive() {
+				targetReturn := riskPerUnit.Mul(decimal.NewFromFloat(1.5))
+				dPrice := decimal.NewFromFloat(price)
+				var currentReturn decimal.Decimal
+				if pos.Side == "LONG" {
+					currentReturn = dPrice.Sub(dEntry)
+				} else {
+					currentReturn = dEntry.Sub(dPrice)
+				}
+				if currentReturn.GreaterThanOrEqual(targetReturn) {
+					log.Printf("scale-out triggered: %s >= %s (1.5R) for %s %s",
+						currentReturn.String(), targetReturn.String(), pos.Symbol, pos.Side)
+					if soErr := o.Venue.ScaleOut(ctx, o.Config.Symbol, 0.5, price); soErr != nil {
+						log.Printf("scale-out failed: %v", soErr)
+					} else {
+						// Recarregar posição atualizada pelo executor (size reduzido, stop em breakeven)
+						pos, err = o.Store.GetOpenPosition(o.Config.Symbol)
+						if err != nil {
+							return models.MarketSnapshot{}, false, "", err
+						}
+						log.Printf("scale-out completed, position updated")
+					}
+				}
+			}
+		}
+	}
+
 	if source == "live" {
-		if err = o.Store.ObserveEquity(equity); err != nil {
+		if err = o.Store.ObserveEquity(equity.InexactFloat64()); err != nil {
 			return models.MarketSnapshot{}, false, "", err
 		}
 		metrics, err = o.Store.GetTodayMetrics()
 		if err != nil {
 			return models.MarketSnapshot{}, false, "", err
 		}
-		if metrics.MaxDrawdownPct >= math.Min(o.Config.MaxDailyDDPct, config.MaxDailyDrawdownPct) {
+		maxDailyDDThreshold := decimal.NewFromFloat(math.Min(o.Config.MaxDailyDDPct, config.MaxDailyDrawdownPct))
+		if metrics.MaxDrawdownPct.GreaterThanOrEqual(maxDailyDDThreshold) {
 			if err = o.Store.SetDailyLock(); err != nil {
 				return models.MarketSnapshot{}, false, "", err
 			}
@@ -266,7 +333,7 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 	if o.Venue != nil {
 		mode = o.Venue.Name()
 	}
-	snap := models.MarketSnapshot{ExecutionMode: mode, MaxLeverage: math.Min(o.Config.MaxLeverage, config.MaxLeverage), MaxRiskPct: math.Min(o.Config.MaxRiskPct, config.MaxRiskPct), MaxDailyDDPct: math.Min(o.Config.MaxDailyDDPct, config.MaxDailyDrawdownPct), Symbol: o.Config.Symbol, Timestamp: now.Format(time.RFC3339Nano), Price: price, Indicators: ind, EquityUSDC: equity, DailyDrawdownPct: metrics.MaxDrawdownPct, CurrentRegime: state.Regime, KillSwitchActive: state.KillSwitchActive, OpenPosition: pos, DataSource: source, Reconciliation: recon, ReconciliationIssues: reconIssues}
+	snap := models.MarketSnapshot{ExecutionMode: mode, MaxLeverage: decimal.NewFromFloat(math.Min(o.Config.MaxLeverage, config.MaxLeverage)), MaxRiskPct: decimal.NewFromFloat(math.Min(o.Config.MaxRiskPct, config.MaxRiskPct)), MaxDailyDDPct: decimal.NewFromFloat(math.Min(o.Config.MaxDailyDDPct, config.MaxDailyDrawdownPct)), Symbol: o.Config.Symbol, Timestamp: now.Format(time.RFC3339Nano), Price: decimal.NewFromFloat(price), Indicators: ind, EquityUSDC: equity, DailyDrawdownPct: metrics.MaxDrawdownPct, CurrentRegime: state.Regime, KillSwitchActive: state.KillSwitchActive, OpenPosition: pos, DataSource: source, Reconciliation: recon, ReconciliationIssues: reconIssues}
 	if o.Venue != nil {
 		snap.Venue = o.Venue.Name()
 	}
@@ -297,7 +364,7 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 		}
 	}
 	if source == "live" {
-		snap.FundingRate8hPct = o.feed().FetchFundingRate(ctx, o.Config.Symbol)
+		snap.FundingRate8hPct = decimal.NewFromFloat(o.feed().FetchFundingRate(ctx, o.Config.Symbol))
 		o.lastMarketAt = now
 	}
 	o.last = snap
@@ -332,7 +399,7 @@ func (o *Orchestrator) ApplyProposalWithContext(ctx context.Context, p models.Ag
 	return o.applyProposal(ctx, p, false)
 }
 func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal, gridEntry bool) (models.ProposalResult, error) {
-	p.Leverage = risk.ClampLeverage(o.Config, p.Leverage)
+	p.Leverage = risk.ClampLeverageDecimal(o.Config, p.Leverage)
 	state, err := o.Store.GetState()
 	if err != nil {
 		return models.ProposalResult{}, err
@@ -357,10 +424,11 @@ func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal
 		} else if existing != nil {
 			result = models.ProposalResult{RejectionReason: "position already open"}
 		} else {
-			buys, sells := indicators.CalculateGridLevels(o.last.Price, p.GridSpreadBps, 5)
+			priceF, _ := o.last.Price.Float64()
+			buys, sells := indicators.CalculateGridLevels(priceF, p.GridSpreadBps, 5)
 			grid := &models.GridPlan{Proposal: p}
 			for i := range buys {
-				grid.Levels = append(grid.Levels, models.GridLevel{Price: buys[i], Side: "LONG"}, models.GridLevel{Price: sells[i], Side: "SHORT"})
+				grid.Levels = append(grid.Levels, models.GridLevel{Price: decimal.NewFromFloat(buys[i]), Side: "LONG"}, models.GridLevel{Price: decimal.NewFromFloat(sells[i]), Side: "SHORT"})
 			}
 			if err := o.Store.SaveGrid(grid); err != nil {
 				return models.ProposalResult{}, err
@@ -385,18 +453,21 @@ func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal
 				side = "SHORT"
 			}
 			// Reserve the risk budget for entry/exit fees and adverse simulated slippage.
-			entry := o.last.Price * 1.0002
-			exit := result.StopLossPrice * 0.9998
+			dEntry := o.last.Price.Mul(decimal.RequireFromString("1.0002"))
+			dExit := result.StopLossPrice.Mul(decimal.RequireFromString("0.9998"))
 			if side == "SHORT" {
-				entry = o.last.Price * 0.9998
-				exit = result.StopLossPrice * 1.0002
+				dEntry = o.last.Price.Mul(decimal.RequireFromString("0.9998"))
+				dExit = result.StopLossPrice.Mul(decimal.RequireFromString("1.0002"))
 			}
-			lossPerUnit := math.Abs(entry-exit) + 0.0005*(entry+exit)
-			if lossPerUnit <= 0 || math.IsInf(lossPerUnit, 0) || math.IsNaN(lossPerUnit) {
+			dLossPerUnit := dEntry.Sub(dExit).Abs().Add(dEntry.Add(dExit).Mul(decimal.RequireFromString("0.0005")))
+			lossF, _ := dLossPerUnit.Float64()
+			if lossF <= 0 || math.IsInf(lossF, 0) || math.IsNaN(lossF) {
 				result = models.ProposalResult{RejectionReason: "invalid stop risk"}
 			} else {
-				maxNotional := o.last.EquityUSDC * p.RiskPct / 100 / lossPerUnit * entry
-				result.PositionSizeUSD = math.Min(result.PositionSizeUSD, maxNotional)
+				dMaxNotional := o.last.EquityUSDC.Mul(p.RiskPct).Div(decimal.NewFromInt(100)).Div(dLossPerUnit).Mul(dEntry)
+				if result.PositionSizeUSD.GreaterThan(dMaxNotional) {
+					result.PositionSizeUSD = dMaxNotional
+				}
 			}
 			if !result.Approved {
 				return result, nil
@@ -415,10 +486,15 @@ func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal
 					o.last.OpenPosition = &pos
 				}
 			} else {
-				pos, e := o.Adapter.ExecuteOrder(p.Symbol, side, o.last.Price, result.PositionSizeUSD, p.Leverage, result.StopLossPrice, result.TakeProfitPrice)
+				priceF, _ := o.last.Price.Float64()
+				sizeF, _ := result.PositionSizeUSD.Float64()
+				levF, _ := p.Leverage.Float64()
+				slF, _ := result.StopLossPrice.Float64()
+				tpF, _ := result.TakeProfitPrice.Float64()
+				pos, e := o.Adapter.ExecuteOrder(p.Symbol, side, priceF, sizeF, levF, slF, tpF)
 				if e != nil {
 					result = models.ProposalResult{RejectionReason: e.Error()}
-				} else if e = o.Store.CommitPosition(pos, pos.RealizedPnL); e != nil {
+				} else if e = o.Store.CommitPosition(pos, pos.RealizedPnL.InexactFloat64()); e != nil {
 					return models.ProposalResult{}, e
 				}
 			}
@@ -430,7 +506,7 @@ func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal
 			if e != nil {
 				result = models.ProposalResult{RejectionReason: "venue close: " + e.Error()}
 			} else {
-				o.last.Price = mark
+				o.last.Price = decimal.NewFromFloat(mark)
 				o.last.OpenPosition = nil
 				result.ExecutedAction = "CLOSE_ALL"
 			}
@@ -439,14 +515,17 @@ func (o *Orchestrator) applyProposal(ctx context.Context, p models.AgentProposal
 			if e != nil {
 				return models.ProposalResult{}, e
 			}
-			if e = o.closePosition(pos, o.last.Price); e != nil {
+			closePriceF, _ := o.last.Price.Float64()
+				if e = o.closePosition(pos, closePriceF); e != nil {
 				return models.ProposalResult{}, e
 			}
 		}
 	}
 	if result.Approved {
 		if p.ProposedAction != "CLOSE_ALL" {
-			if err = o.Store.UpdateState(p.Regime, p.Leverage, p.RiskPct, p.GridSpreadBps); err != nil {
+			levF, _ := p.Leverage.Float64()
+			riskF, _ := p.RiskPct.Float64()
+			if err = o.Store.UpdateState(p.Regime, levF, riskF, p.GridSpreadBps); err != nil {
 				return models.ProposalResult{}, err
 			}
 		}
@@ -496,7 +575,8 @@ func (o *Orchestrator) KillWithContext(ctx context.Context) error {
 	if o.last.DataSource != "live" || o.utcNow().Sub(o.lastMarketAt) > time.Minute {
 		return errors.New("kill switch active; cannot close position without a fresh live price")
 	}
-	if err := o.closePosition(pos, o.last.Price); err != nil {
+	closePriceF, _ := o.last.Price.Float64()
+	if err := o.closePosition(pos, closePriceF); err != nil {
 		return err
 	}
 	o.last.OpenPosition = nil
@@ -528,8 +608,10 @@ func (o *Orchestrator) refreshSnapshot() error {
 	if pos != nil && o.last.DataSource == "live" {
 		if o.Venue == nil {
 			// Venue equity already includes unrealized PnL.
-			pos.UnrealizedPnL = o.Adapter.CalcUnrealizedPnL(*pos, o.last.Price)
-			equity += pos.UnrealizedPnL
+			priceF, _ := o.last.Price.Float64()
+			unrealizedF := o.Adapter.CalcUnrealizedPnL(*pos, priceF)
+			pos.UnrealizedPnL = decimal.NewFromFloat(unrealizedF)
+			equity = equity.Add(decimal.NewFromFloat(unrealizedF))
 		}
 	}
 	o.last.OpenPosition = pos

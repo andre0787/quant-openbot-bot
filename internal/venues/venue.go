@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shopspring/decimal"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 )
@@ -121,15 +122,16 @@ func Reconcile(local *models.Position, acct Account, orders []Order) Report {
 	if match.Side != local.Side {
 		rep.Issues = append(rep.Issues, "position side mismatch")
 	}
-	tolerance := math.Max(local.Size*0.01, 1e-9)
-	if math.Abs(match.Size-local.Size) > tolerance {
+	localSizeF, _ := local.Size.Float64()
+	tolerance := math.Max(localSizeF*0.01, 1e-9)
+	if math.Abs(match.Size-localSizeF) > tolerance {
 		rep.Issues = append(rep.Issues, "position size mismatch")
 	}
 	if !finite(match.EntryPrice) || match.EntryPrice <= 0 {
 		rep.Issues = append(rep.Issues, "venue entry price unavailable")
 	}
-	needStop := local.StopLoss > 0
-	needTake := local.TakeProfit > 0
+	needStop := local.StopLoss.GreaterThan(decimal.Zero)
+	needTake := local.TakeProfit.GreaterThan(decimal.Zero)
 	hasStop, hasTake := false, false
 	for _, o := range orders {
 		if o.ReduceOnly || o.StopPrice > 0 || o.TakeProfitPrice > 0 {

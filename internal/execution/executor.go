@@ -221,7 +221,7 @@ func (m *Manager) Open(ctx context.Context, snap models.MarketSnapshot, p models
 		m.setBlocked("entry not filled")
 		return models.Position{}, errors.New("entry not filled")
 	}
-	pos, err := m.adopt(intent, order, p.Leverage, result.StopLossPrice, result.TakeProfitPrice)
+	pos, err := m.adopt(intent, order, p.Leverage, result.StopLossPrice, result.TakeProfitPrice) // all already decimal.Decimal
 	if err != nil {
 		return models.Position{}, err
 	}
@@ -268,7 +268,7 @@ func (m *Manager) waitOrder(ctx context.Context, symbol, clientID string) (venue
 	}
 }
 
-func (m *Manager) adopt(intent models.ExecutionIntent, order venues.Order, leverage, sl, tp float64) (models.Position, error) {
+func (m *Manager) adopt(intent models.ExecutionIntent, order venues.Order, leverage, sl, tp decimal.Decimal) (models.Position, error) {
 	if order.FilledSize <= 0 || order.AveragePrice <= 0 || !finite(order.FilledSize) || !finite(order.AveragePrice) {
 		return models.Position{}, errors.New("venue fill incomplete")
 	}
@@ -281,22 +281,23 @@ func (m *Manager) adopt(intent models.ExecutionIntent, order venues.Order, lever
 		}
 	}
 	// Decimal arithmetic for notional and PnL
-	dSize := dec(order.FilledSize)
-	dPrice := dec(order.AveragePrice)
-	dFee := dec(order.Fee)
+	dSize := decimal.NewFromFloat(order.FilledSize)
+	dPrice := decimal.NewFromFloat(order.AveragePrice)
+	dFee := decimal.NewFromFloat(order.Fee)
 
-	notional := number(dSize.Mul(dPrice))
-	realizedPnL := number(dFee.Abs().Neg())
+	dNotional := dSize.Mul(dPrice)
+	dRealizedPnL := dFee.Abs().Neg()
 
 	now := m.now().UTC()
 	pos := models.Position{
 		ID: intent.ID, Symbol: intent.Symbol, Side: side,
-		EntryPrice: order.AveragePrice, Size: order.FilledSize,
-		NotionalUSD: notional, Leverage: leverage,
-		StopLoss: sl, TakeProfit: tp, RealizedPnL: realizedPnL,
+		EntryPrice: dPrice, Size: dSize,
+		NotionalUSD: dNotional, Leverage: leverage,
+		StopLoss: sl, TakeProfit: tp, RealizedPnL: dRealizedPnL,
 		Status: "OPEN", OpenedAt: now.Format(time.RFC3339Nano),
 	}
-	if err := m.Store.CommitPosition(pos, pos.RealizedPnL); err != nil {
+	pnlF, _ := dRealizedPnL.Float64()
+	if err := m.Store.CommitPosition(pos, pnlF); err != nil {
 		return models.Position{}, err
 	}
 	return pos, nil
@@ -352,14 +353,14 @@ func (m *Manager) CloseAll(ctx context.Context, symbol string) (float64, error) 
 	if local == nil {
 		return 0, nil
 	}
-	mark := local.EntryPrice
+	var markF float64
 	acct, err := m.Venue.Account(ctx)
 	if err != nil {
 		return 0, err
 	}
 	for _, p := range acct.Positions {
 		if p.Symbol == symbol && p.Side == local.Side && p.MarkPrice > 0 {
-			mark = p.MarkPrice
+			markF = p.MarkPrice
 		}
 	}
 	// Close first: cancelling protection before the reduce-only close would
@@ -383,18 +384,21 @@ func (m *Manager) CloseAll(ctx context.Context, symbol string) (float64, error) 
 			return 0, err
 		}
 	}
-	if mark <= 0 && local.EntryPrice > 0 {
-		mark = local.EntryPrice
+	if markF <= 0 {
+		entryF, _ := local.EntryPrice.Float64()
+		if entryF > 0 {
+			markF = entryF
+		}
 	}
-	pnl := unrealized(*local, mark)
-	local.RealizedPnL += pnl
-	local.UnrealizedPnL = 0
+	pnl := unrealized(*local, markF)
+	local.RealizedPnL = local.RealizedPnL.Add(decimal.NewFromFloat(pnl))
+	local.UnrealizedPnL = decimal.Zero
 	local.Status = "CLOSED"
 	local.ClosedAt = m.now().UTC().Format(time.RFC3339Nano)
 	if err := m.Store.CommitPosition(*local, pnl); err != nil {
 		return 0, err
 	}
-	return mark, nil
+	return markF, nil
 }
 
 // exposes reports whether the venue still shows size on this symbol and side.
@@ -490,18 +494,18 @@ func (m *Manager) recoverLocked(ctx context.Context, symbol string) error {
 
 // protective reads the venue's reduce-only orders so a recovered position
 // keeps its real stop and target instead of an empty protection record.
-func protective(ctx context.Context, v venues.Venue, symbol string) (float64, float64) {
-	var sl, tp float64
+func protective(ctx context.Context, v venues.Venue, symbol string) (decimal.Decimal, decimal.Decimal) {
+	var sl, tp decimal.Decimal
 	orders, err := v.OpenOrders(ctx, symbol)
 	if err != nil {
-		return 0, 0
+		return decimal.Zero, decimal.Zero
 	}
 	for _, o := range orders {
 		if o.StopPrice > 0 {
-			sl = o.StopPrice
+			sl = decimal.NewFromFloat(o.StopPrice)
 		}
 		if o.TakeProfitPrice > 0 {
-			tp = o.TakeProfitPrice
+			tp = decimal.NewFromFloat(o.TakeProfitPrice)
 		}
 	}
 	return sl, tp
@@ -553,10 +557,7 @@ func (m *Manager) CancelAll(ctx context.Context, symbol string) error {
 
 func unrealized(p models.Position, price float64) float64 {
 	dPrice := dec(price)
-	dEntry := dec(p.EntryPrice)
-	dSize := dec(p.Size)
-
-	pnl := dPrice.Sub(dEntry).Mul(dSize)
+	pnl := dPrice.Sub(p.EntryPrice).Mul(p.Size)
 	if p.Side == "SHORT" {
 		pnl = pnl.Neg()
 	}
@@ -607,7 +608,7 @@ func (m *Manager) ScaleOut(ctx context.Context, symbol string, fraction float64,
 		return fmt.Errorf("invalid scale-out fraction: %v", fraction)
 	}
 
-	dSize := dec(local.Size)
+	dSize := local.Size
 	partialSize := dSize.Mul(dFraction)
 
 	ext := decodeExtended(local)
@@ -643,7 +644,7 @@ func (m *Manager) ScaleOut(ctx context.Context, symbol string, fraction float64,
 	}
 
 	reducePos := *local
-	reducePos.Size = number(partialSize)
+	reducePos.Size = partialSize
 
 	sendErr := m.Venue.ReducePosition(ctx, reducePos)
 	if sendErr != nil {
@@ -693,12 +694,12 @@ func (m *Manager) ScaleOut(ctx context.Context, symbol string, fraction float64,
 	fracRemaining := dOne.Sub(fracReduced)
 
 	updated := *local
-	updated.Size = number(dSize.Sub(partialSize))
+	updated.Size = dSize.Sub(partialSize)
 
 	if !ext.BreakevenTriggered {
 		be := computeBreakeven(ext, ext.FeeRate, ext.Slippage)
 		if be > 0 {
-			updated.StopLoss = be
+			updated.StopLoss = decimal.NewFromFloat(be)
 		}
 	}
 	ext.ScaleOutDone = true
@@ -767,7 +768,7 @@ func decodeExtended(p *models.Position) positionExtended {
 // computeBreakeven calculates the breakeven price adjusted for fees, slippage
 // and accrued funding, matching the papertrader's breakEven function.
 func computeBreakeven(ext positionExtended, feeRate, slippage float64) float64 {
-	if ext.EntryPrice <= 0 || ext.Size <= 0 {
+	if ext.EntryPrice.LessThanOrEqual(decimal.Zero) || ext.Size.LessThanOrEqual(decimal.Zero) {
 		return 0
 	}
 	sign := dec(1)
@@ -778,10 +779,10 @@ func computeBreakeven(ext positionExtended, feeRate, slippage float64) float64 {
 	if tick.IsZero() {
 		tick = dec(1)
 	}
-	dEntry := dec(ext.EntryPrice)
+	dEntry := ext.EntryPrice
 	dFee := dec(feeRate)
 	dSlip := dec(slippage)
-	dFundingPerUnit := dec(ext.AccruedFunding).Div(dec(ext.Size))
+	dFundingPerUnit := dec(ext.AccruedFunding).Div(ext.Size)
 
 	neededFill := dEntry.Mul(dec(1).Add(dFee.Mul(sign))).
 		Sub(dFundingPerUnit.Mul(sign)).

@@ -14,6 +14,7 @@ import (
 
 	"github.com/elliottech/lighter-go/types"
 	"github.com/elliottech/lighter-go/types/txtypes"
+	"github.com/shopspring/decimal"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 	"quant-openbot-bot/internal/venues"
@@ -304,7 +305,8 @@ func (c *Client) CancelOrders(ctx context.Context, symbol string, clientIDs []st
 // ClosePosition sends one reduce-only IOC order for exactly the local size. It
 // never sends a cancel-all and never closes more than the ledger records.
 func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
-	if p.Size <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
+	pSizeF, _ := p.Size.Float64()
+	if pSizeF <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
 		return errors.New("invalid local position to close")
 	}
 	acct, err := c.Account(ctx)
@@ -330,8 +332,8 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 		return errors.New("venue position not found for local close")
 	}
 	sizeScale, priceScale := math.Pow10(m.SizeDecimals), math.Pow10(m.PriceDecimals)
-	tolerance := math.Max(p.Size*0.01, 1/sizeScale)
-	if venueSize+tolerance < p.Size {
+	tolerance := math.Max(pSizeF*0.01, 1/sizeScale)
+	if venueSize+tolerance < pSizeF {
 		return errors.New("venue exposure below local position size")
 	}
 	if mark <= 0 {
@@ -343,7 +345,7 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 		isAsk = 0
 		price = mark * 1.0201
 	}
-	scaledSize := math.Floor(math.Min(p.Size, venueSize) * sizeScale)
+	scaledSize := math.Floor(math.Min(pSizeF, venueSize) * sizeScale)
 	scaledPrice := math.Floor(price * priceScale)
 	if scaledPrice < 1 || scaledPrice > math.MaxUint32 || scaledSize < 1 || scaledSize >= math.MaxInt64 {
 		return errors.New("position cannot be represented")
@@ -368,7 +370,8 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 // be less than the full local position. It validates venue exposure and refuses
 // when the requested reduction exceeds what the venue holds.
 func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
-	if p.Size <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
+	pSizeF, _ := p.Size.Float64()
+	if pSizeF <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
 		return errors.New("invalid local position to reduce")
 	}
 	acct, err := c.Account(ctx)
@@ -394,8 +397,8 @@ func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
 		return errors.New("venue position not found for local reduce")
 	}
 	sizeScale, priceScale := math.Pow10(m.SizeDecimals), math.Pow10(m.PriceDecimals)
-	tolerance := math.Max(p.Size*0.01, 1/sizeScale)
-	if venueSize+tolerance < p.Size {
+	tolerance := math.Max(pSizeF*0.01, 1/sizeScale)
+	if venueSize+tolerance < pSizeF {
 		return errors.New("venue exposure below local reduce size")
 	}
 	if mark <= 0 {
@@ -407,7 +410,7 @@ func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
 		isAsk = 0
 		price = mark * 1.0201
 	}
-	scaledSize := math.Floor(math.Min(p.Size, venueSize) * sizeScale)
+	scaledSize := math.Floor(math.Min(pSizeF, venueSize) * sizeScale)
 	scaledPrice := math.Floor(price * priceScale)
 	if scaledPrice < 1 || scaledPrice > math.MaxUint32 || scaledSize < 1 || scaledSize >= math.MaxInt64 {
 		return errors.New("reduce size cannot be represented")
@@ -483,9 +486,11 @@ func (c *Client) FetchFundingRate(ctx context.Context, symbol string) float64 {
 
 // CalcUnrealizedPnL matches the linear USDC-margined paper contract.
 func (c *Client) CalcUnrealizedPnL(pos models.Position, price float64) float64 {
-	pnl := (price - pos.EntryPrice) * pos.Size
+	dPrice := decimal.NewFromFloat(price)
+	pnl := dPrice.Sub(pos.EntryPrice).Mul(pos.Size)
 	if pos.Side == "SHORT" {
-		pnl = -pnl
+		pnl = pnl.Neg()
 	}
-	return pnl
+	f, _ := pnl.Float64()
+	return f
 }

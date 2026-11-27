@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"quant-openbot-bot/internal/models"
+
+	"github.com/shopspring/decimal"
 )
 
 type Adapter interface {
@@ -149,12 +151,21 @@ func (p *PaperAdapter) ExecuteOrder(symbol, side string, price, notional, lev, s
 		return models.Position{}, errors.New("invalid stops")
 	}
 	now := time.Now().UTC()
-	return models.Position{ID: fmt.Sprintf("%d", now.UnixNano()), Symbol: symbol, Side: side, EntryPrice: fill, Size: notional / fill, NotionalUSD: notional, Leverage: lev, StopLoss: sl, TakeProfit: tp, RealizedPnL: -notional * 0.0005, Status: "OPEN", OpenedAt: now.Format(time.RFC3339Nano)}, nil
+	dFill := decimal.NewFromFloat(fill)
+	dNotional := decimal.NewFromFloat(notional)
+	dSize := dNotional.Div(dFill)
+	dLev := decimal.NewFromFloat(lev)
+	dSL := decimal.NewFromFloat(sl)
+	dTP := decimal.NewFromFloat(tp)
+	dFee := dNotional.Mul(decimal.RequireFromString("-0.0005"))
+	return models.Position{ID: fmt.Sprintf("%d", now.UnixNano()), Symbol: symbol, Side: side, EntryPrice: dFill, Size: dSize, NotionalUSD: dNotional, Leverage: dLev, StopLoss: dSL, TakeProfit: dTP, RealizedPnL: dFee, Status: "OPEN", OpenedAt: now.Format(time.RFC3339Nano)}, nil
 }
 func (p *PaperAdapter) CalcUnrealizedPnL(pos models.Position, price float64) float64 {
-	pnl := (price - pos.EntryPrice) * pos.Size
+	dPrice := decimal.NewFromFloat(price)
+	pnl := dPrice.Sub(pos.EntryPrice).Mul(pos.Size)
 	if pos.Side == "SHORT" {
-		pnl = -pnl
+		pnl = pnl.Neg()
 	}
-	return pnl
+	f, _ := pnl.Float64()
+	return f
 }

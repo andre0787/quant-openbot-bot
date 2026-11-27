@@ -288,7 +288,8 @@ func ours(want map[string]bool, clientID string) bool {
 // position. It refuses to act when the venue exposes less than the ledger says,
 // and it never closes another position in the same instrument.
 func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
-	if p.Size <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
+	pSizeF, _ := p.Size.Float64()
+	if pSizeF <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
 		return errors.New("invalid local position to close")
 	}
 	inst := swapID(p.Symbol)
@@ -342,11 +343,12 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 	if venueSize <= 0 {
 		return errors.New("venue position not found for local close")
 	}
-	tolerance := math.Max(p.Size*0.01, ctVal*lot/2)
-	if venueSize+tolerance < p.Size {
+	pSizeF, _ = p.Size.Float64()
+	tolerance := math.Max(pSizeF*0.01, ctVal*lot/2)
+	if venueSize+tolerance < pSizeF {
 		return errors.New("venue exposure below local position size")
 	}
-	contracts := math.Floor(math.Min(p.Size, venueSize)/ctVal/lot+1e-9) * lot
+	contracts := math.Floor(math.Min(pSizeF, venueSize)/ctVal/lot+1e-9) * lot
 	if contracts <= 0 {
 		return errors.New("close size below one contract")
 	}
@@ -377,7 +379,8 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 // must be less than the full local position. It validates venue exposure and
 // refuses when the requested reduction exceeds what the venue holds.
 func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
-	if p.Size <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
+	pSizeF, _ := p.Size.Float64()
+	if pSizeF <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
 		return errors.New("invalid local position to reduce")
 	}
 	inst := swapID(p.Symbol)
@@ -429,11 +432,12 @@ func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
 	if venueSize <= 0 {
 		return errors.New("venue position not found for local reduce")
 	}
-	tolerance := math.Max(p.Size*0.01, ctVal*lot/2)
-	if venueSize+tolerance < p.Size {
+	pSizeF, _ = p.Size.Float64()
+	tolerance := math.Max(pSizeF*0.01, ctVal*lot/2)
+	if venueSize+tolerance < pSizeF {
 		return errors.New("venue exposure below local reduce size")
 	}
-	contracts := math.Floor(p.Size/ctVal/lot+1e-9) * lot
+	contracts := math.Floor(pSizeF/ctVal/lot+1e-9) * lot
 	if contracts <= 0 {
 		return errors.New("reduce size below one contract")
 	}

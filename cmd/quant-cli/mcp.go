@@ -54,10 +54,11 @@ func mcpServer() *mcp.Server {
 
 func compactSnapshot(s models.MarketSnapshot) map[string]any {
 	round := func(v float64) float64 { return math.Round(v*10000) / 10000 }
+	toF := func(d interface{ Float64() (float64, bool) }) float64 { f, _ := d.Float64(); return f }
 	ta := s.Indicators
-	out := map[string]any{"symbol": s.Symbol, "timestamp": s.Timestamp, "execution_mode": s.ExecutionMode, "source": s.DataSource, "price": round(s.Price), "equity": round(s.EquityUSDC), "daily_dd": round(s.DailyDrawdownPct), "regime": s.CurrentRegime, "kill_switch_active": s.KillSwitchActive, "max_leverage": s.MaxLeverage, "max_risk_pct": s.MaxRiskPct, "max_daily_dd": s.MaxDailyDDPct, "funding8h": round(s.FundingRate8hPct), "ta": map[string]float64{"rsi14": round(ta.RSI14), "ema9": round(ta.EMA9), "ema21": round(ta.EMA21), "ema200": round(ta.EMA200), "atr14": round(ta.ATR14), "bb_width": round(ta.BBWidthPct), "volume_z": round(ta.VolumeZScore)}}
+	out := map[string]any{"symbol": s.Symbol, "timestamp": s.Timestamp, "execution_mode": s.ExecutionMode, "source": s.DataSource, "price": round(toF(s.Price)), "equity": round(toF(s.EquityUSDC)), "daily_dd": round(toF(s.DailyDrawdownPct)), "regime": s.CurrentRegime, "kill_switch_active": s.KillSwitchActive, "max_leverage": toF(s.MaxLeverage), "max_risk_pct": toF(s.MaxRiskPct), "max_daily_dd": toF(s.MaxDailyDDPct), "funding8h": round(toF(s.FundingRate8hPct)), "ta": map[string]float64{"rsi14": round(ta.RSI14), "ema9": round(ta.EMA9), "ema21": round(ta.EMA21), "ema200": round(ta.EMA200), "atr14": round(ta.ATR14), "bb_width": round(ta.BBWidthPct), "volume_z": round(ta.VolumeZScore)}}
 	if p := s.OpenPosition; p != nil {
-		out["position"] = map[string]any{"side": p.Side, "size": round(p.Size), "sl": round(p.StopLoss), "tp": round(p.TakeProfit), "pnl": round(p.UnrealizedPnL)}
+		out["position"] = map[string]any{"side": p.Side, "size": round(toF(p.Size)), "sl": round(toF(p.StopLoss)), "tp": round(toF(p.TakeProfit)), "pnl": round(toF(p.UnrealizedPnL))}
 	}
 	return out
 }

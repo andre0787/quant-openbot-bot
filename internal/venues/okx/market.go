@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shopspring/decimal"
 	"quant-openbot-bot/internal/models"
 )
 
@@ -122,11 +123,13 @@ func (c *Client) FetchFundingRate(ctx context.Context, symbol string) float64 {
 }
 
 func (c *Client) CalcUnrealizedPnL(pos models.Position, price float64) float64 {
-	pnl := (price - pos.EntryPrice) * pos.Size
+	dPrice := decimal.NewFromFloat(price)
+	pnl := dPrice.Sub(pos.EntryPrice).Mul(pos.Size)
 	if pos.Side == "SHORT" {
-		pnl = -pnl
+		pnl = pnl.Neg()
 	}
-	return pnl
+	f, _ := pnl.Float64()
+	return f
 }
 
 // LastFeedSynthetic keeps the orchestrator's feed-quality gate satisfied.

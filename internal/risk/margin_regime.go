@@ -124,11 +124,12 @@ func (c *DynamicMarginRegimeController) EvaluateRegime(input MarketRegimeInput) 
 
 // EvaluateFromSnapshot extracts indicators from MarketSnapshot and applies EvaluateRegime.
 func (c *DynamicMarginRegimeController) EvaluateFromSnapshot(snap models.MarketSnapshot, atrPercentile float64) DynamicMarginAllocation {
+	fundingRateF, _ := snap.FundingRate8hPct.Float64()
 	input := MarketRegimeInput{
 		ADX14:          snap.Indicators.ADX14,
 		ATR14:          snap.Indicators.ATR14,
 		ATRPercentile:  atrPercentile,
-		FundingRatePct: snap.FundingRate8hPct,
+		FundingRatePct: fundingRateF,
 		VolumeZScore:   snap.Indicators.VolumeZScore,
 		EMA9:           snap.Indicators.EMA9,
 		EMA21:          snap.Indicators.EMA21,

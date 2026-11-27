@@ -24,7 +24,7 @@ func (o *Orchestrator) stepGrid(ctx context.Context) error {
 		if level.Consumed {
 			continue
 		}
-		hit := level.Side == "LONG" && o.last.Price <= level.Price || level.Side == "SHORT" && o.last.Price >= level.Price
+		hit := level.Side == "LONG" && o.last.Price.LessThanOrEqual(level.Price) || level.Side == "SHORT" && o.last.Price.GreaterThanOrEqual(level.Price)
 		if !hit {
 			continue
 		}

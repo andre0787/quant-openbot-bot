@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shopspring/decimal"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 	"quant-openbot-bot/internal/risk"
@@ -180,7 +181,7 @@ func positive(raw string) (float64, error) {
 // The caller must journal the client ID and reconcile the acknowledgement.
 // This client is intentionally not selectable by the paper daemon.
 func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state models.SystemState, metrics models.DailyMetrics, snap models.MarketSnapshot, p models.AgentProposal, clientID string) (Acknowledgement, error) {
-	p.Leverage = risk.ClampLeverage(cfg, p.Leverage)
+	p.Leverage = risk.ClampLeverageDecimal(cfg, p.Leverage)
 	r := risk.Evaluate(ctx, cfg, state, metrics, snap, p)
 	if !r.Approved {
 		return Acknowledgement{}, fmt.Errorf("guardian: %s", r.RejectionReason)
@@ -223,31 +224,48 @@ func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state mo
 		return Acknowledgement{}, err
 	}
 	// Reserve 20bp entry/exit costs and 10bp adverse execution on both legs.
-	loss := math.Abs(snap.Price-r.StopLossPrice) + 0.002*(snap.Price+r.StopLossPrice)
-	base := math.Min(r.PositionSizeUSD/snap.Price, snap.EquityUSDC*p.RiskPct/100/loss)
-	contracts := math.Floor(base/ct/lot) * lot
+	dLoss := snap.Price.Sub(r.StopLossPrice).Abs().Add(snap.Price.Add(r.StopLossPrice).Mul(decimal.RequireFromString("0.002")))
+	dBase1 := r.PositionSizeUSD.Div(snap.Price)
+	dBase2 := snap.EquityUSDC.Mul(p.RiskPct).Div(decimal.NewFromInt(100)).Div(dLoss)
+	var dBase decimal.Decimal
+	if dBase1.LessThan(dBase2) {
+		dBase = dBase1
+	} else {
+		dBase = dBase2
+	}
+	baseF, _ := dBase.Float64()
+	contracts := math.Floor(baseF/ct/lot) * lot
 	if contracts < minimum || contracts <= 0 {
 		return Acknowledgement{}, errors.New("risk budget below minimum lot")
 	}
 	format := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
 	stop, target := r.StopLossPrice, r.TakeProfitPrice
+	dTick := decimal.NewFromFloat(tick)
 	// Round stop toward entry, so tick quantization cannot enlarge risk.
 	side := "buy"
 	if p.ProposedAction == "OPEN_LONG" {
-		stop = math.Ceil(stop/tick) * tick
-		target = math.Ceil(target/tick) * tick
+		stopQ, _ := stop.Div(dTick).Ceil().Mul(dTick).Float64()
+		targetQ, _ := target.Div(dTick).Ceil().Mul(dTick).Float64()
+		stop = decimal.NewFromFloat(stopQ)
+		target = decimal.NewFromFloat(targetQ)
 	} else {
 		side = "sell"
-		stop = math.Floor(stop/tick) * tick
-		target = math.Floor(target/tick) * tick
+		stopQ, _ := stop.Div(dTick).Floor().Mul(dTick).Float64()
+		targetQ, _ := target.Div(dTick).Floor().Mul(dTick).Float64()
+		stop = decimal.NewFromFloat(stopQ)
+		target = decimal.NewFromFloat(targetQ)
 	}
-	if stop <= 0 || target <= 0 || (side == "buy" && (stop >= snap.Price || target <= snap.Price)) || (side == "sell" && (stop <= snap.Price || target >= snap.Price)) {
+	stopF, _ := stop.Float64()
+	targetF, _ := target.Float64()
+	priceF, _ := snap.Price.Float64()
+	if stopF <= 0 || targetF <= 0 || (side == "buy" && (stopF >= priceF || targetF <= priceF)) || (side == "sell" && (stopF <= priceF || targetF >= priceF)) {
 		return Acknowledgement{}, errors.New("stops incompatible with tick")
 	}
-	if err := c.request(ctx, "POST", "/api/v5/account/set-leverage", map[string]string{"instId": instrument, "lever": format(p.Leverage), "mgnMode": "isolated"}, true, nil); err != nil {
+	levF, _ := p.Leverage.Float64()
+	if err := c.request(ctx, "POST", "/api/v5/account/set-leverage", map[string]string{"instId": instrument, "lever": format(levF), "mgnMode": "isolated"}, true, nil); err != nil {
 		return Acknowledgement{}, err
 	}
-	body := map[string]any{"instId": instrument, "tdMode": "isolated", "side": side, "posSide": "net", "ordType": "market", "sz": format(contracts), "clOrdId": clientID, "attachAlgoOrds": []map[string]string{{"slTriggerPx": format(stop), "slOrdPx": "-1", "slTriggerPxType": "mark", "tpTriggerPx": format(target), "tpOrdPx": "-1", "tpTriggerPxType": "mark"}}}
+	body := map[string]any{"instId": instrument, "tdMode": "isolated", "side": side, "posSide": "net", "ordType": "market", "sz": format(contracts), "clOrdId": clientID, "attachAlgoOrds": []map[string]string{{"slTriggerPx": format(stopF), "slOrdPx": "-1", "slTriggerPxType": "mark", "tpTriggerPx": format(targetF), "tpOrdPx": "-1", "tpTriggerPxType": "mark"}}}
 	var out []Acknowledgement
 	if err := c.request(ctx, "POST", "/api/v5/trade/order", body, true, &out); err != nil {
 		return Acknowledgement{}, err

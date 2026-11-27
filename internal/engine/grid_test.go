@@ -2,10 +2,13 @@ package engine
 
 import (
 	"context"
+	"testing"
+
+	"github.com/shopspring/decimal"
+
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 	"quant-openbot-bot/internal/storage"
-	"testing"
 )
 
 func TestGridPersistsExecutesAndCancels(t *testing.T) {
@@ -20,7 +23,7 @@ func TestGridPersistsExecutesAndCancels(t *testing.T) {
 	if _, _, _, err = o.Step(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	p := models.AgentProposal{Symbol: cfg.Symbol, ProposedAction: "SET_GRID", Regime: "RANGE_GRID", Leverage: 10, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2, GridSpreadBps: 100}
+	p := models.AgentProposal{Symbol: cfg.Symbol, ProposedAction: "SET_GRID", Regime: "RANGE_GRID", Leverage: decimal.NewFromInt(10), RiskPct: decimal.NewFromFloat(0.75), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2), GridSpreadBps: 100}
 	r, err := o.ApplyProposal(p)
 	if err != nil || !r.Approved {
 		t.Fatalf("%+v %v", r, err)
@@ -35,7 +38,7 @@ func TestGridPersistsExecutesAndCancels(t *testing.T) {
 	defer s.Close()
 	o = New(cfg, s, a)
 	g, err := o.Grid()
-	if err != nil || g == nil || len(g.Levels) != 10 || g.Proposal.Leverage != 3 {
+	if err != nil || g == nil || len(g.Levels) != 10 || !g.Proposal.Leverage.Equal(decimal.NewFromInt(3)) {
 		t.Fatalf("grid %+v %v", g, err)
 	}
 	a.price = 98.9
@@ -43,7 +46,7 @@ func TestGridPersistsExecutesAndCancels(t *testing.T) {
 	if err != nil || snap.OpenPosition == nil || snap.OpenPosition.Side != "LONG" {
 		t.Fatalf("entry %+v %v", snap, err)
 	}
-	if snap.OpenPosition.NotionalUSD > 1000*3 {
+	if snap.OpenPosition.NotionalUSD.GreaterThan(decimal.NewFromInt(3000)) {
 		t.Fatal("leverage exceeded")
 	}
 	g, err = o.Grid()
@@ -81,7 +84,7 @@ func TestGridRejectsInvalidOrUnavailableMarket(t *testing.T) {
 	if _, _, _, err = o.Step(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	p := models.AgentProposal{Symbol: "BTC-USDC", Regime: "RANGE_GRID", ProposedAction: "SET_GRID", Leverage: 2, RiskPct: 1, SLATRMult: 1, TPATRMult: 2, GridSpreadBps: 100}
+	p := models.AgentProposal{Symbol: "BTC-USDC", Regime: "RANGE_GRID", ProposedAction: "SET_GRID", Leverage: decimal.NewFromInt(2), RiskPct: decimal.NewFromInt(1), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2), GridSpreadBps: 100}
 	r, err := o.ApplyProposal(p)
 	if err != nil || r.Approved {
 		t.Fatal(r, err)

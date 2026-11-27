@@ -7,6 +7,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/shopspring/decimal"
 	_ "modernc.org/sqlite"
 	"quant-openbot-bot/internal/models"
 )
@@ -102,7 +103,7 @@ func (s *Store) ClosePosition(id string, pnl float64, closedAt string) error {
 		return err
 	}
 	p.Status = "CLOSED"
-	p.RealizedPnL = pnl
+	p.RealizedPnL = decimal.NewFromFloat(pnl)
 	p.ClosedAt = closedAt
 	b, err = json.Marshal(p)
 	if err != nil {

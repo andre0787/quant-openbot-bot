@@ -19,6 +19,7 @@ import (
 	sdk "github.com/elliottech/lighter-go/client"
 	"github.com/elliottech/lighter-go/types"
 	"github.com/elliottech/lighter-go/types/txtypes"
+	"github.com/shopspring/decimal"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/microstructure"
 	"quant-openbot-bot/internal/models"
@@ -168,8 +169,8 @@ func (c *Client) send(ctx context.Context, tx txtypes.TxInfo) (Acknowledgement, 
 func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state models.SystemState, metrics models.DailyMetrics, snap models.MarketSnapshot, p models.AgentProposal, clientIndex int64) (Acknowledgement, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	p.Leverage = risk.ClampLeverage(cfg, p.Leverage)
-	if p.Leverage < 1 {
+	p.Leverage = risk.ClampLeverageDecimal(cfg, p.Leverage)
+	if p.Leverage.LessThan(decimal.NewFromInt(1)) {
 		return Acknowledgement{}, errors.New("Lighter leverage must be at least 1")
 	}
 	r := risk.Evaluate(ctx, cfg, state, metrics, snap, p)
@@ -182,7 +183,8 @@ func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state mo
 		if p.ProposedAction == "OPEN_SHORT" {
 			side = "SHORT"
 		}
-		pass, reason := microstructure.EvaluateMicrostructureGates(snap.Microstructure, side, r.PositionSizeUSD)
+		posSizeF, _ := r.PositionSizeUSD.Float64()
+		pass, reason := microstructure.EvaluateMicrostructureGates(snap.Microstructure, side, posSizeF)
 		if !pass {
 			return Acknowledgement{}, fmt.Errorf("microstructure: %s", reason)
 		}
@@ -215,15 +217,21 @@ func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state mo
 		return Acknowledgement{}, errors.New("unsupported market precision or multiplier")
 	}
 	sizeScale, priceScale := math.Pow10(market.SizeDecimals), math.Pow10(market.PriceDecimals)
-	loss := math.Abs(snap.Price-r.StopLossPrice) + 0.002*(snap.Price+r.StopLossPrice)
-	size := math.Min(r.PositionSizeUSD/snap.Price, snap.EquityUSDC*p.RiskPct/100/loss)
+	snapPriceF, _ := snap.Price.Float64()
+	stopF, _ := r.StopLossPrice.Float64()
+	targetF, _ := r.TakeProfitPrice.Float64()
+	equityF, _ := snap.EquityUSDC.Float64()
+	riskPctF, _ := p.RiskPct.Float64()
+	posSizeF, _ := r.PositionSizeUSD.Float64()
+	loss := math.Abs(snapPriceF-stopF) + 0.002*(snapPriceF+stopF)
+	size := math.Min(posSizeF/snapPriceF, equityF*riskPctF/100/loss)
 	scaled := math.Floor(size * sizeScale)
 	minBase, e1 := strconv.ParseFloat(market.MinBase, 64)
 	minQuote, e2 := strconv.ParseFloat(market.MinQuote, 64)
-	if e1 != nil || e2 != nil || !finite(minBase) || !finite(minQuote) || minBase < 0 || minQuote < 0 || scaled <= 0 || scaled >= math.MaxInt64 || scaled/sizeScale < minBase || scaled/sizeScale*snap.Price < minQuote {
+	if e1 != nil || e2 != nil || !finite(minBase) || !finite(minQuote) || minBase < 0 || minQuote < 0 || scaled <= 0 || scaled >= math.MaxInt64 || scaled/sizeScale < minBase || scaled/sizeScale*snapPriceF < minQuote {
 		return Acknowledgement{}, errors.New("risk budget below market minimum")
 	}
-	price, stop, target := snap.Price*priceScale, r.StopLossPrice*priceScale, r.TakeProfitPrice*priceScale
+	price, stop, target := snapPriceF*priceScale, stopF*priceScale, targetF*priceScale
 	ask := uint8(0)
 	if p.ProposedAction == "OPEN_LONG" {
 		price = math.Floor(price * 1.001)
@@ -254,7 +262,8 @@ func (c *Client) SubmitProposal(ctx context.Context, cfg config.Config, state mo
 	opts := func(n int64) *types.TransactOpts {
 		return &types.TransactOpts{Nonce: &n, ExpiredAt: time.Now().Add(time.Minute).UnixMilli()}
 	}
-	leverage, err := c.signer.GetUpdateLeverageTransaction(&types.UpdateLeverageTxReq{MarketIndex: market.ID, InitialMarginFraction: uint16(math.Ceil(10000 / p.Leverage)), MarginMode: txtypes.IsolatedMargin}, opts(nonce))
+	levF, _ := p.Leverage.Float64()
+	leverage, err := c.signer.GetUpdateLeverageTransaction(&types.UpdateLeverageTxReq{MarketIndex: market.ID, InitialMarginFraction: uint16(math.Ceil(10000 / levF)), MarginMode: txtypes.IsolatedMargin}, opts(nonce))
 	if err != nil {
 		return Acknowledgement{}, errors.New("Lighter leverage signing failed")
 	}

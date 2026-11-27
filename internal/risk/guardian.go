@@ -59,29 +59,39 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 	if state.KillSwitchActive || !state.TradingEnabled {
 		return reject("trading disabled")
 	}
-	for _, v := range []float64{cfg.MaxLeverage, cfg.MaxRiskPct, cfg.MaxDailyDDPct, metrics.MaxDrawdownPct, snap.EquityUSDC, snap.Price, snap.Indicators.ATR14, prop.Leverage, prop.RiskPct, prop.SLATRMult, prop.TPATRMult} {
+	// Validate finite values from config (still float64) and decimal fields
+	for _, v := range []float64{cfg.MaxLeverage, cfg.MaxRiskPct, cfg.MaxDailyDDPct, snap.Indicators.ATR14} {
 		if !finite(v) {
 			return reject("non-finite value")
 		}
 	}
-	if cfg.MaxLeverage <= 0 || cfg.MaxRiskPct <= 0 || cfg.MaxDailyDDPct <= 0 || metrics.MaxDrawdownPct < 0 {
+	// Validate decimal fields are finite
+	for _, d := range []decimal.Decimal{metrics.MaxDrawdownPct, snap.EquityUSDC, snap.Price, prop.Leverage, prop.RiskPct, prop.SLATRMult, prop.TPATRMult} {
+		f, _ := d.Float64()
+		if !finite(f) {
+			return reject("non-finite value")
+		}
+	}
+	if cfg.MaxLeverage <= 0 || cfg.MaxRiskPct <= 0 || cfg.MaxDailyDDPct <= 0 || metrics.MaxDrawdownPct.LessThan(dZero) {
 		return reject("invalid limits or metrics")
 	}
-	if metrics.MaxDrawdownPct >= math.Min(cfg.MaxDailyDDPct, config.MaxDailyDrawdownPct) {
+	maxDailyDDThreshold := decimal.NewFromFloat(math.Min(cfg.MaxDailyDDPct, config.MaxDailyDrawdownPct))
+	if metrics.MaxDrawdownPct.GreaterThanOrEqual(maxDailyDDThreshold) {
 		return reject("daily drawdown limit reached")
 	}
-	prop.Leverage = ClampLeverage(cfg, prop.Leverage)
-	if prop.Leverage <= 0 {
+	prop.Leverage = ClampLeverageDecimal(cfg, prop.Leverage)
+	if prop.Leverage.LessThanOrEqual(dZero) {
 		return reject("leverage limit")
 	}
-	if prop.RiskPct <= 0 || prop.RiskPct > math.Min(cfg.MaxRiskPct, config.MaxRiskPct) {
+	maxRiskThreshold := decimal.NewFromFloat(math.Min(cfg.MaxRiskPct, config.MaxRiskPct))
+	if prop.RiskPct.LessThanOrEqual(dZero) || prop.RiskPct.GreaterThan(maxRiskThreshold) {
 		return reject("risk limit")
 	}
 	switch prop.ProposedAction {
 	case "HOLD", "CLOSE_ALL":
 		return models.ProposalResult{Approved: true, ExecutedAction: prop.ProposedAction}
 	case "SET_GRID":
-		if prop.Regime != "RANGE_GRID" || prop.GridSpreadBps < 10 || prop.GridSpreadBps > 1000 || prop.SLATRMult < 0.5 || prop.TPATRMult < prop.SLATRMult || prop.Symbol != snap.Symbol || snap.Price <= 0 || snap.Indicators.ATR14 <= 0 || snap.EquityUSDC <= 0 {
+		if prop.Regime != "RANGE_GRID" || prop.GridSpreadBps < 10 || prop.GridSpreadBps > 1000 || prop.SLATRMult.LessThan(dHalf) || prop.TPATRMult.LessThan(prop.SLATRMult) || prop.Symbol != snap.Symbol || snap.Price.LessThanOrEqual(dZero) || snap.Indicators.ATR14 <= 0 || snap.EquityUSDC.LessThanOrEqual(dZero) {
 			return reject("invalid grid parameters")
 		}
 		return models.ProposalResult{Approved: true, ExecutedAction: "SET_GRID"}
@@ -92,18 +102,18 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 	default:
 		return reject("unsupported action")
 	}
-	if prop.Symbol == "" || prop.Symbol != snap.Symbol || snap.EquityUSDC <= 0 || snap.Price <= 0 || snap.Indicators.ATR14 <= 0 {
+	if prop.Symbol == "" || prop.Symbol != snap.Symbol || snap.EquityUSDC.LessThanOrEqual(dZero) || snap.Price.LessThanOrEqual(dZero) || snap.Indicators.ATR14 <= 0 {
 		return reject("invalid market or equity")
 	}
-	if prop.SLATRMult < 0.5 || prop.TPATRMult < prop.SLATRMult {
+	if prop.SLATRMult.LessThan(dHalf) || prop.TPATRMult.LessThan(prop.SLATRMult) {
 		return reject("invalid stops")
 	}
 
-	// Decimal arithmetic for stop/target calculation
-	dPrice := dec(snap.Price)
+	// Decimal arithmetic for stop/target calculation — fields are already decimal.Decimal
+	dPrice := snap.Price
 	dATR := dec(snap.Indicators.ATR14)
-	dSLMult := dec(prop.SLATRMult)
-	dTPMult := dec(prop.TPATRMult)
+	dSLMult := prop.SLATRMult
+	dTPMult := prop.TPATRMult
 
 	d := dATR.Mul(dSLMult)
 	tp := dATR.Mul(dTPMult)
@@ -115,7 +125,6 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 	}
 
 	// Cost-Aware Gate: expected return must be at least 2.5x total estimated friction.
-	// Friction is venue-specific; falls back to DefaultFrictionPct if venue is unknown.
 	friction := FrictionForVenue(snap.Venue)
 	dVenueFriction := dec(friction)
 	expectedReturn := tp.Div(dPrice)
@@ -125,18 +134,17 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 
 	// Volatility targeting & Drawdown Throttling
 	maxDailyDD := math.Min(cfg.MaxDailyDDPct, config.MaxDailyDrawdownPct)
-	throttle := DrawdownThrottling(metrics.MaxDrawdownPct, maxDailyDD)
-	effectiveRiskPct := prop.RiskPct * throttle
-	if effectiveRiskPct <= 0 {
+	throttle := DrawdownThrottling(number(metrics.MaxDrawdownPct), maxDailyDD)
+	effectiveRiskPct := prop.RiskPct.Mul(decimal.NewFromFloat(throttle))
+	if effectiveRiskPct.LessThanOrEqual(dZero) {
 		return reject("drawdown throttling blocked risk")
 	}
 
 	// Decimal notional calculation: min(equity * effectiveRiskPct / 100 / (d/price), equity * leverage)
-	dEquity := dec(snap.EquityUSDC)
-	dEffRisk := dec(effectiveRiskPct)
-	dLeverage := dec(prop.Leverage)
+	dEquity := snap.EquityUSDC
+	dLeverage := prop.Leverage
 
-	riskNotional := dEquity.Mul(dEffRisk).Div(dHundred).Div(d.Div(dPrice))
+	riskNotional := dEquity.Mul(effectiveRiskPct).Div(dHundred).Div(d.Div(dPrice))
 	levNotional := dEquity.Mul(dLeverage)
 	notional := riskNotional
 	if levNotional.LessThan(riskNotional) {
@@ -150,7 +158,7 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 	if !finite(nStop) || !finite(nTarget) || !finite(nNotional) || nStop <= 0 || nTarget <= 0 || nNotional <= 0 {
 		return reject("invalid calculated order")
 	}
-	return models.ProposalResult{Approved: true, ExecutedAction: prop.ProposedAction, PositionSizeUSD: nNotional, StopLossPrice: nStop, TakeProfitPrice: nTarget}
+	return models.ProposalResult{Approved: true, ExecutedAction: prop.ProposedAction, PositionSizeUSD: notional, StopLossPrice: stop, TakeProfitPrice: target}
 }
 
 // ClampLeverage applies both the configured ceiling and the absolute ceiling.
@@ -159,6 +167,19 @@ func ClampLeverage(cfg config.Config, proposed float64) float64 {
 		return proposed
 	}
 	return math.Min(proposed, math.Min(cfg.MaxLeverage, config.MaxLeverage))
+}
+
+// ClampLeverageDecimal applies both the configured ceiling and the absolute ceiling using decimal arithmetic.
+func ClampLeverageDecimal(cfg config.Config, proposed decimal.Decimal) decimal.Decimal {
+	f, _ := proposed.Float64()
+	if !finite(f) {
+		return proposed
+	}
+	ceiling := decimal.NewFromFloat(math.Min(cfg.MaxLeverage, config.MaxLeverage))
+	if proposed.GreaterThan(ceiling) {
+		return ceiling
+	}
+	return proposed
 }
 
 // MaxMarginAllocationGate verifies that total allocated margin does not exceed maxMarginPct of equity.
