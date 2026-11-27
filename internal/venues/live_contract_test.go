@@ -1,6 +1,7 @@
 package venues_test
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"os"
 	"testing"
@@ -43,7 +44,7 @@ func TestOKXPublicContracts(t *testing.T) {
 	if f := c.FetchFundingRate(ctx, "BTC-USDT"); f == 0 {
 		t.Fatal("missing funding")
 	}
-	var pnl = c.CalcUnrealizedPnL(models.Position{Side: "LONG", Size: 1, EntryPrice: 100}, 101)
+	var pnl = c.CalcUnrealizedPnL(models.Position{Side: "LONG", Size: decimal.NewFromInt(1), EntryPrice: decimal.NewFromInt(100)}, 101)
 	if pnl != 1 {
 		t.Fatalf("pnl=%v", pnl)
 	}

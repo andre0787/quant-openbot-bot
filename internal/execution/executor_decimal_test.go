@@ -12,7 +12,7 @@ import (
 // TestUnrealizedDecimalPrecision validates PnL calculation precision with decimal arithmetic.
 func TestUnrealizedDecimalPrecision(t *testing.T) {
 	// LONG position: entry=100000.50, price=100150.75, size=2.5
-	pos := models.Position{Side: "LONG", EntryPrice: 100000.50, Size: 2.5}
+	pos := models.Position{Side: "LONG", EntryPrice: decimal.RequireFromString("100000.50"), Size: decimal.RequireFromString("2.5")}
 	pnl := unrealized(pos, 100150.75)
 	expected := (100150.75 - 100000.50) * 2.5 // 375.625
 	if math.Abs(pnl-expected) > 0.001 {
@@ -20,21 +20,21 @@ func TestUnrealizedDecimalPrecision(t *testing.T) {
 	}
 
 	// SHORT position: same values should negate
-	posShort := models.Position{Side: "SHORT", EntryPrice: 100000.50, Size: 2.5}
+	posShort := models.Position{Side: "SHORT", EntryPrice: decimal.RequireFromString("100000.50"), Size: decimal.RequireFromString("2.5")}
 	pnlShort := unrealized(posShort, 100150.75)
 	if math.Abs(pnlShort+expected) > 0.001 {
 		t.Fatalf("SHORT PnL precision: expected %f, got %f", -expected, pnlShort)
 	}
 
 	// Micro-precision test: very small price difference
-	posMicro := models.Position{Side: "LONG", EntryPrice: 50000.000001, Size: 1.0}
+	posMicro := models.Position{Side: "LONG", EntryPrice: decimal.RequireFromString("50000.000001"), Size: decimal.RequireFromString("1.0")}
 	pnlMicro := unrealized(posMicro, 50000.000002)
 	if pnlMicro <= 0 || pnlMicro > 0.00001 {
 		t.Fatalf("micro PnL should be positive and tiny, got %f", pnlMicro)
 	}
 
 	// Large notional precision
-	posLarge := models.Position{Side: "LONG", EntryPrice: 99999.99, Size: 100.0}
+	posLarge := models.Position{Side: "LONG", EntryPrice: decimal.RequireFromString("99999.99"), Size: decimal.NewFromInt(100)}
 	pnlLarge := unrealized(posLarge, 100000.01)
 	expectedLarge := (100000.01 - 99999.99) * 100.0 // 2.0
 	if math.Abs(pnlLarge-expectedLarge) > 0.01 {

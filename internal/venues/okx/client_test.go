@@ -1,6 +1,7 @@
 package okx
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
@@ -49,8 +50,8 @@ func TestDemoContractAndGuardian(t *testing.T) {
 	c.base = server.URL
 	cfg := config.Config{MaxLeverage: 3, MaxRiskPct: 0.75, MaxDailyDDPct: 3}
 	state := models.SystemState{TradingEnabled: true}
-	snap := models.MarketSnapshot{Symbol: "BTC-USDT", Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Price: 100, EquityUSDC: 1000, DataSource: "live", Indicators: models.TechnicalIndicators{ATR14: 2}}
-	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: 10, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2}
+	snap := models.MarketSnapshot{Symbol: "BTC-USDT", Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Price: decimal.NewFromInt(100), EquityUSDC: decimal.NewFromInt(1000), DataSource: "live", Indicators: models.TechnicalIndicators{ATR14: 2}}
+	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(10), RiskPct: decimal.RequireFromString("0.75"), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)}
 	ack, err := c.SubmitProposal(context.Background(), cfg, state, models.DailyMetrics{}, snap, p, "quant1")
 	if err != nil || ack.ID != "1" {
 		t.Fatal(ack, err)

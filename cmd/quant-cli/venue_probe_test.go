@@ -95,9 +95,9 @@ func TestVenueProbePropagatesFailures(t *testing.T) {
 }
 
 func TestVenueProbeMatchesTrackedPosition(t *testing.T) {
-	local := &models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: decimal.RequireFromString("0.01"), EntryPrice: 100, StopLoss: 95, Status: "OPEN"}
+	local := &models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: decimal.RequireFromString("0.01"), EntryPrice: decimal.NewFromInt(100), StopLoss: decimal.NewFromInt(95), Status: "OPEN"}
 	v := &fakeVenue{
-		account: venues.Account{Equity: 1000, Available: 900, Positions: []venues.Position{{Symbol: "BTC-USDT", Side: "LONG", Size: decimal.RequireFromString("0.01"), EntryPrice: 100}}},
+		account: venues.Account{Equity: 1000, Available: 900, Positions: []venues.Position{{Symbol: "BTC-USDT", Side: "LONG", Size: 0.01, EntryPrice: 100}}},
 		orders:  []venues.Order{{ID: "sl1", Symbol: "BTC-USDT", State: "OPEN", StopPrice: 95}},
 	}
 	probe, err := runVenueProbe(context.Background(), demoConfig(), local, builder(v, nil))

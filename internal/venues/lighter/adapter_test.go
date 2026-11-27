@@ -132,7 +132,7 @@ func TestAdapterClosePositionSignsReduceOnlyLocalSize(t *testing.T) {
 		io.WriteString(w, `{"code":200,"tx_hash":"hash"}`)
 	})
 	c, _ := adapterClient(t, mux)
-	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDC", Side: "LONG", Size: 0.3}); err != nil {
+	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDC", Side: "LONG", Size: decimal.RequireFromString("0.3")}); err != nil {
 		t.Fatal(err)
 	}
 	// One nonce and one send: no cancel-all follows the reduce-only close.
@@ -157,7 +157,7 @@ func TestAdapterClosePositionRefusesBeyondVenue(t *testing.T) {
 		io.WriteString(w, `{"code":200,"tx_hash":"hash"}`)
 	})
 	c, _ := adapterClient(t, mux)
-	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDC", Side: "LONG", Size: 0.6}); err == nil {
+	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDC", Side: "LONG", Size: decimal.RequireFromString("0.6")}); err == nil {
 		t.Fatal("close accepted more than the venue exposes")
 	}
 	if nonces != 0 || sends != 0 {

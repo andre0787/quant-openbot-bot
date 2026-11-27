@@ -152,7 +152,7 @@ func TestAdapterClosePositionScopesToLocalSizeAndSide(t *testing.T) {
 	var mu sync.Mutex
 	var closed []map[string]string
 	c := closeClient(t, &mu, &closed)
-	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: 0.02}); err != nil {
+	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: decimal.RequireFromString("0.02")}); err != nil {
 		t.Fatal(err)
 	}
 	if len(closed) != 1 {
@@ -168,7 +168,7 @@ func TestAdapterClosePositionRefusesBeyondVenue(t *testing.T) {
 	var mu sync.Mutex
 	var closed []map[string]string
 	c := closeClient(t, &mu, &closed)
-	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDT", Side: "SHORT", Size: 0.5}); err == nil {
+	if err := c.ClosePosition(context.Background(), models.Position{Symbol: "BTC-USDT", Side: "SHORT", Size: decimal.RequireFromString("0.5")}); err == nil {
 		t.Fatal("close accepted more than the venue exposes")
 	}
 	if len(closed) != 0 {

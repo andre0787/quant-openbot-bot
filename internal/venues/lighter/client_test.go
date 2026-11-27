@@ -1,6 +1,7 @@
 package lighter
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -65,8 +66,8 @@ func TestOfficialSignerAndTestnetContract(t *testing.T) {
 	c.base = server.URL
 	cfg := config.Config{MaxLeverage: 3, MaxRiskPct: 0.75, MaxDailyDDPct: 3}
 	state := models.SystemState{TradingEnabled: true}
-	snap := models.MarketSnapshot{Symbol: "BTC-USDC", Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Price: 100, EquityUSDC: 1000, DataSource: "live", Indicators: models.TechnicalIndicators{ATR14: 2}}
-	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: 3, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2}
+	snap := models.MarketSnapshot{Symbol: "BTC-USDC", Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Price: decimal.NewFromInt(100), EquityUSDC: decimal.NewFromInt(1000), DataSource: "live", Indicators: models.TechnicalIndicators{ATR14: 2}}
+	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(3), RiskPct: decimal.RequireFromString("0.75"), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)}
 	ack, err := c.SubmitProposal(context.Background(), cfg, state, models.DailyMetrics{}, snap, p, 1000)
 	if err != nil || ack.Hash != "hash2" || sends != 2 {
 		t.Fatal(ack, err, sends)
@@ -123,8 +124,8 @@ func TestMicrostructureGateRejection(t *testing.T) {
 	snap := models.MarketSnapshot{
 		Symbol:     "BTC-USDC",
 		Timestamp:  time.Now().UTC().Format(time.RFC3339Nano),
-		Price:      100,
-		EquityUSDC: 1000,
+		Price:      decimal.NewFromInt(100),
+		EquityUSDC: decimal.NewFromInt(1000),
 		DataSource: "live",
 		Indicators: models.TechnicalIndicators{ATR14: 2},
 		Microstructure: &models.MicrostructureMetrics{
@@ -133,7 +134,7 @@ func TestMicrostructureGateRejection(t *testing.T) {
 			SpreadBps: 8.5, // > 5.0 bps limit
 		},
 	}
-	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: 3, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2}
+	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(3), RiskPct: decimal.RequireFromString("0.75"), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)}
 	if _, err := c.SubmitProposal(context.Background(), cfg, state, models.DailyMetrics{}, snap, p, 1000); err == nil {
 		t.Fatal("expected order to be rejected when spread > 5 bps")
 	}

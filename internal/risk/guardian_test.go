@@ -1,6 +1,7 @@
 package risk
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"math"
 	"quant-openbot-bot/internal/config"
@@ -12,35 +13,35 @@ func TestGuardian(t *testing.T) {
 	cfg := config.Config{MaxLeverage: 3, MaxRiskPct: 0.75, MaxDailyDDPct: 3}
 	s := models.SystemState{TradingEnabled: true}
 	m := models.DailyMetrics{}
-	snap := models.MarketSnapshot{Symbol: "BTC-USDC", Price: 100, EquityUSDC: 1000, Indicators: models.TechnicalIndicators{ATR14: 2}}
-	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: 3, RiskPct: 0.75, SLATRMult: 1, TPATRMult: 2}
+	snap := models.MarketSnapshot{Symbol: "BTC-USDC", Price: decimal.NewFromInt(100), EquityUSDC: decimal.NewFromInt(1000), Indicators: models.TechnicalIndicators{ATR14: 2}}
+	p := models.AgentProposal{Symbol: snap.Symbol, ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(3), RiskPct: decimal.RequireFromString("0.75"), SLATRMult: decimal.NewFromInt(1), TPATRMult: decimal.NewFromInt(2)}
 	r := Evaluate(context.Background(), cfg, s, m, snap, p)
-	if !r.Approved || r.PositionSizeUSD != 375 || r.StopLossPrice != 98 || r.TakeProfitPrice != 104 {
+	if !r.Approved || !r.PositionSizeUSD.Equal(decimal.NewFromInt(375)) || !r.StopLossPrice.Equal(decimal.NewFromInt(98)) || !r.TakeProfitPrice.Equal(decimal.NewFromInt(104)) {
 		t.Fatal(r)
 	}
-	p.Leverage = 10
-	if !Evaluate(context.Background(), cfg, s, m, snap, p).Approved || ClampLeverage(cfg, p.Leverage) != 3 {
+	p.Leverage = decimal.NewFromInt(10)
+	if !Evaluate(context.Background(), cfg, s, m, snap, p).Approved || ClampLeverage(cfg, number(p.Leverage)) != 3 {
 		t.Fatal("leverage not clamped")
 	}
-	p.Leverage = 3
-	m.MaxDrawdownPct = 3
+	p.Leverage = decimal.NewFromInt(3)
+	m.MaxDrawdownPct = decimal.NewFromInt(3)
 	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("drawdown accepted")
 	}
-	m.MaxDrawdownPct = 0
+	m.MaxDrawdownPct = decimal.Zero
 	s.KillSwitchActive = true
 	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("kill switch accepted")
 	}
 	s.KillSwitchActive = false
-	p.RiskPct = math.NaN()
+	p.RiskPct = decimal.NewFromFloat(math.NaN())
 	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("NaN accepted")
 	}
 }
 
 func TestCloseRemainsAvailableDuringRiskLock(t *testing.T) {
-	r := Evaluate(context.Background(), config.Config{}, models.SystemState{KillSwitchActive: true}, models.DailyMetrics{MaxDrawdownPct: 4}, models.MarketSnapshot{Symbol: "BTC-USDC"}, models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "CLOSE_ALL"})
+	r := Evaluate(context.Background(), config.Config{}, models.SystemState{KillSwitchActive: true}, models.DailyMetrics{MaxDrawdownPct: decimal.NewFromInt(4)}, models.MarketSnapshot{Symbol: "BTC-USDC"}, models.AgentProposal{Symbol: "BTC-USDC", ProposedAction: "CLOSE_ALL"})
 	if !r.Approved {
 		t.Fatal(r)
 	}

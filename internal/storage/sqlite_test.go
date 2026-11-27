@@ -12,7 +12,7 @@ func TestLifecycle(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer s.Close()
-	p := models.Position{ID: "1", Symbol: "BTC-USDC", Status: "OPEN", Size: 1}
+	p := models.Position{ID: "1", Symbol: "BTC-USDC", Status: "OPEN", Size: decimal.NewFromInt(1)}
 	if e = s.UpsertPosition(p); e != nil {
 		t.Fatal(e)
 	}
@@ -24,7 +24,7 @@ func TestLifecycle(t *testing.T) {
 		t.Fatal(e)
 	}
 	m, e := s.GetTodayMetrics()
-	if e != nil || m.Equity != 970 || m.MaxDrawdownPct != 3 {
+	if e != nil || !m.Equity.Equal(decimal.NewFromInt(970)) || !m.MaxDrawdownPct.Equal(decimal.NewFromInt(3)) {
 		t.Fatalf("%+v %v", m, e)
 	}
 	if e = s.ClosePosition(p.ID, -30, "2026-01-01T00:00:00Z"); e != nil {
@@ -57,7 +57,7 @@ func TestWALAndConcurrentUpdates(t *testing.T) {
 		}
 	}
 	m, e := s.GetTodayMetrics()
-	if e != nil || m.Equity != 980 || m.MaxDrawdownPct != 2 {
+	if e != nil || !m.Equity.Equal(decimal.NewFromInt(980)) || !m.MaxDrawdownPct.Equal(decimal.NewFromInt(2)) {
 		t.Fatalf("%+v %v", m, e)
 	}
 }

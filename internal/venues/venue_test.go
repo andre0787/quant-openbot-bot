@@ -8,7 +8,7 @@ import (
 )
 
 func TestReconcile(t *testing.T) {
-	local := &models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: 2, EntryPrice: 100, StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110)}
+	local := &models.Position{Symbol: "BTC-USDT", Side: "LONG", Size: decimal.NewFromInt(2), EntryPrice: decimal.NewFromInt(100), StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110)}
 	tests := []struct {
 		name   string
 		local  *models.Position

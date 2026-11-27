@@ -75,17 +75,17 @@ func TestEvaluateDecimalPrecision(t *testing.T) {
 	metrics := models.DailyMetrics{}
 	snap := models.MarketSnapshot{
 		Symbol:     "BTC-USDC",
-		Price:      100000.0,
-		EquityUSDC: 10000.0,
+		Price:      decimal.RequireFromString("100000.0"),
+		EquityUSDC: decimal.RequireFromString("10000.0"),
 		Indicators: models.TechnicalIndicators{ATR14: 1500.0},
 	}
 	prop := models.AgentProposal{
 		Symbol:         snap.Symbol,
 		ProposedAction: "OPEN_LONG",
-		Leverage:       2,
-		RiskPct:        0.5,
-		SLATRMult:      1.5,
-		TPATRMult:      3.0,
+		Leverage:       decimal.NewFromInt(2),
+		RiskPct:        decimal.RequireFromString("0.5"),
+		SLATRMult:      decimal.RequireFromString("1.5"),
+		TPATRMult:      decimal.NewFromInt(3),
 	}
 
 	result := Evaluate(context.Background(), cfg, state, metrics, snap, prop)
@@ -94,20 +94,23 @@ func TestEvaluateDecimalPrecision(t *testing.T) {
 	}
 
 	// Stop should be price - (ATR * SL_mult) = 100000 - (1500 * 1.5) = 97750
-	expectedStop := 100000.0 - (1500.0 * 1.5)
-	if math.Abs(result.StopLossPrice-expectedStop) > 0.01 {
-		t.Fatalf("stop precision: expected %f, got %f", expectedStop, result.StopLossPrice)
+	expectedStop := decimal.RequireFromString("97750")
+	diff := result.StopLossPrice.Sub(expectedStop).Abs()
+	if diff.GreaterThan(decimal.RequireFromString("0.01")) {
+		t.Fatalf("stop precision: expected %s, got %s", expectedStop, result.StopLossPrice)
 	}
 
 	// Target should be price + (ATR * TP_mult) = 100000 + (1500 * 3.0) = 104500
-	expectedTarget := 100000.0 + (1500.0 * 3.0)
-	if math.Abs(result.TakeProfitPrice-expectedTarget) > 0.01 {
-		t.Fatalf("target precision: expected %f, got %f", expectedTarget, result.TakeProfitPrice)
+	expectedTarget := decimal.RequireFromString("104500")
+	diffT := result.TakeProfitPrice.Sub(expectedTarget).Abs()
+	if diffT.GreaterThan(decimal.RequireFromString("0.01")) {
+		t.Fatalf("target precision: expected %s, got %s", expectedTarget, result.TakeProfitPrice)
 	}
 
 	// Notional should be positive and finite
-	if result.PositionSizeUSD <= 0 || !finite(result.PositionSizeUSD) {
-		t.Fatalf("invalid notional: %f", result.PositionSizeUSD)
+	notionalF, _ := result.PositionSizeUSD.Float64()
+	if result.PositionSizeUSD.LessThanOrEqual(decimal.Zero) || !finite(notionalF) {
+		t.Fatalf("invalid notional: %s", result.PositionSizeUSD)
 	}
 }
 

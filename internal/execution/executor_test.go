@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"github.com/shopspring/decimal"
 	"context"
 	"errors"
 	"sync"
@@ -116,17 +117,18 @@ func (f *fakeVenue) CancelOrders(_ context.Context, _ string, clientIDs []string
 func (f *fakeVenue) ReducePosition(_ context.Context, p models.Position) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if p.Size <= 0 {
+	if p.Size.LessThanOrEqual(decimal.Zero) {
 		return errors.New("invalid reduce size")
 	}
 	for i, vp := range f.positions {
 		if vp.Symbol != p.Symbol || vp.Side != p.Side {
 			continue
 		}
-		if vp.Size+1e-9 < p.Size {
+		pSizeF, _ := p.Size.Float64()
+		if vp.Size+1e-9 < pSizeF {
 			return errors.New("venue exposure below requested reduction")
 		}
-		if remaining := vp.Size - p.Size; remaining > 1e-9 {
+		if remaining := vp.Size - pSizeF; remaining > 1e-9 {
 			f.positions[i].Size = remaining
 		} else {
 			f.positions = append(f.positions[:i], f.positions[i+1:]...)
@@ -141,22 +143,24 @@ func (f *fakeVenue) ReducePosition(_ context.Context, p models.Position) error {
 func (f *fakeVenue) ClosePosition(_ context.Context, p models.Position) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if p.Size <= 0 {
+	if p.Size.LessThanOrEqual(decimal.Zero) {
 		return errors.New("invalid local position")
 	}
 	for i, vp := range f.positions {
 		if vp.Symbol != p.Symbol || vp.Side != p.Side {
 			continue
 		}
-		if vp.Size+1e-9 < p.Size {
+		pSizeF, _ := p.Size.Float64()
+		if vp.Size+1e-9 < pSizeF {
 			return errors.New("venue exposure below local position size")
 		}
 		f.closeCall++
-		f.closedSizes = append(f.closedSizes, p.Size)
+		pSizeF2, _ := p.Size.Float64()
+		f.closedSizes = append(f.closedSizes, pSizeF2)
 		if f.closeNoop {
 			return nil
 		}
-		if remaining := vp.Size - p.Size; remaining > 1e-9 {
+		if remaining := vp.Size - pSizeF; remaining > 1e-9 {
 			f.positions[i].Size = remaining
 		} else {
 			f.positions = append(f.positions[:i], f.positions[i+1:]...)
@@ -181,13 +185,13 @@ func setup(t *testing.T) (*Manager, *fakeVenue, *storage.Store) {
 }
 
 func proposal() models.AgentProposal {
-	return models.AgentProposal{Symbol: "BTC-USDT", ProposedAction: "OPEN_LONG", Leverage: 2, RiskPct: 1}
+	return models.AgentProposal{Symbol: "BTC-USDT", ProposedAction: "OPEN_LONG", Leverage: decimal.NewFromInt(2), RiskPct: decimal.NewFromInt(1)}
 }
 func result() models.ProposalResult {
-	return models.ProposalResult{Approved: true, StopLossPrice: 95, TakeProfitPrice: 110}
+	return models.ProposalResult{Approved: true, StopLossPrice: decimal.NewFromInt(95), TakeProfitPrice: decimal.NewFromInt(110)}
 }
 func snapshot() models.MarketSnapshot {
-	return models.MarketSnapshot{Symbol: "BTC-USDT", DataSource: "live", Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Price: 100}
+	return models.MarketSnapshot{Symbol: "BTC-USDT", DataSource: "live", Timestamp: time.Now().UTC().Format(time.RFC3339Nano), Price: decimal.NewFromInt(100)}
 }
 
 func TestOpenUsesQueriedFill(t *testing.T) {
@@ -197,7 +201,7 @@ func TestOpenUsesQueriedFill(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pos.EntryPrice != 101 || pos.Size != 1 || pos.Status != "OPEN" {
+	if !pos.EntryPrice.Equal(decimal.NewFromInt(101)) || !pos.Size.Equal(decimal.NewFromInt(1)) || pos.Status != "OPEN" {
 		t.Fatalf("unexpected position %+v", pos)
 	}
 	stored, err := s.GetOpenPosition("BTC-USDT")
@@ -219,7 +223,7 @@ func TestUncertainSendRecoversByClientID(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pos.Size != 1 {
+	if !pos.Size.Equal(decimal.NewFromInt(1)) {
 		t.Fatalf("unexpected position %+v", pos)
 	}
 	if _, err := s.IntentByClientID(pos.ID); err != nil {
@@ -295,7 +299,7 @@ func TestCloseAllFlattensBeforeClosingLocal(t *testing.T) {
 	if err != nil || stored != nil {
 		t.Fatalf("local still open: %+v %v", stored, err)
 	}
-	if pos.RealizedPnL != 0 {
+	if !pos.RealizedPnL.Equal(decimal.Zero) {
 		t.Fatalf("original position mutated: %+v", pos)
 	}
 }
@@ -303,7 +307,7 @@ func TestCloseAllFlattensBeforeClosingLocal(t *testing.T) {
 func TestCloseAllRequiresVenueFlat(t *testing.T) {
 	m, f, s := setup(t)
 	// Seed a local and venue position, but a venue that never flattens.
-	pos := models.Position{ID: "p", Symbol: "BTC-USDT", Side: "LONG", Size: 2, EntryPrice: 100, StopLoss: 95, TakeProfit: 110, Leverage: 2, Status: "OPEN", OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
+	pos := models.Position{ID: "p", Symbol: "BTC-USDT", Side: "LONG", Size: decimal.NewFromInt(2), EntryPrice: decimal.NewFromInt(100), StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110), Leverage: decimal.NewFromInt(2), Status: "OPEN", OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
 	if err := s.CommitPosition(pos, 0); err != nil {
 		t.Fatal(err)
 	}
@@ -337,11 +341,11 @@ func TestCloseWithNoLocalPositionLeavesVenueAlone(t *testing.T) {
 
 func TestCloseRefusesWhenVenueBelowLocal(t *testing.T) {
 	m, f, s := setup(t)
-	pos := models.Position{ID: "p", Symbol: "BTC-USDT", Side: "LONG", Size: 2, EntryPrice: 100, StopLoss: 95, TakeProfit: 110, Leverage: 2, Status: "OPEN", OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
+	pos := models.Position{ID: "p", Symbol: "BTC-USDT", Side: "LONG", Size: decimal.NewFromInt(2), EntryPrice: decimal.NewFromInt(100), StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110), Leverage: decimal.NewFromInt(2), Status: "OPEN", OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
 	if err := s.CommitPosition(pos, 0); err != nil {
 		t.Fatal(err)
 	}
-	f.positions = []venues.Position{{Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100, MarkPrice: 100}}
+	f.positions = []venues.Position{{Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100, MarkPrice: decimal.NewFromInt(100)}}
 	if _, err := m.CloseAll(context.Background(), "BTC-USDT"); err == nil {
 		t.Fatal("close accepted venue exposure below the ledger")
 	}
