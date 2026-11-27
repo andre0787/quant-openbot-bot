@@ -345,7 +345,7 @@ func TestCloseRefusesWhenVenueBelowLocal(t *testing.T) {
 	if err := s.CommitPosition(pos, 0); err != nil {
 		t.Fatal(err)
 	}
-	f.positions = []venues.Position{{Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100, MarkPrice: decimal.NewFromInt(100)}}
+	f.positions = []venues.Position{{Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100, MarkPrice: 100}}
 	if _, err := m.CloseAll(context.Background(), "BTC-USDT"); err == nil {
 		t.Fatal("close accepted venue exposure below the ledger")
 	}
@@ -400,7 +400,7 @@ func TestScaleOutReducesPositionProportionally(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pos.Size != 2.0 {
+	if !pos.Size.Equal(decimal.RequireFromString("2.0")) {
 		t.Fatalf("expected size 2.0, got %v", pos.Size)
 	}
 
@@ -417,7 +417,7 @@ func TestScaleOutReducesPositionProportionally(t *testing.T) {
 	if err != nil || stored == nil {
 		t.Fatalf("position not found after scale-out: %+v %v", stored, err)
 	}
-	if stored.Size < 0.99 || stored.Size > 1.01 {
+	if stored.Size.LessThan(decimal.RequireFromString("0.99")) || stored.Size.GreaterThan(decimal.RequireFromString("1.01")) {
 		t.Fatalf("expected remaining size ~1.0, got %v", stored.Size)
 	}
 
@@ -461,8 +461,8 @@ func TestCheckTimeStopsIdentifiesExpiredPosition(t *testing.T) {
 	m, _, s := setup(t)
 	past := time.Now().UTC().Add(-25 * time.Hour).Format(time.RFC3339Nano)
 	pos := models.Position{
-		ID: "ts-1", Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100,
-		Status: "OPEN", OpenedAt: past, StopLoss: 95, TakeProfit: 110, Leverage: 2,
+		ID: "ts-1", Symbol: "BTC-USDT", Side: "LONG", Size: decimal.NewFromInt(1), EntryPrice: decimal.NewFromInt(100),
+		Status: "OPEN", OpenedAt: past, StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110), Leverage: decimal.NewFromInt(2),
 	}
 	if err := s.CommitPosition(pos, 0); err != nil {
 		t.Fatal(err)
@@ -482,8 +482,8 @@ func TestCheckTimeStopsReturnsNilForFreshPosition(t *testing.T) {
 	m, _, s := setup(t)
 	now := time.Now().UTC().Format(time.RFC3339Nano)
 	pos := models.Position{
-		ID: "ts-2", Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100,
-		Status: "OPEN", OpenedAt: now, StopLoss: 95, TakeProfit: 110, Leverage: 2,
+		ID: "ts-2", Symbol: "BTC-USDT", Side: "LONG", Size: decimal.NewFromInt(1), EntryPrice: decimal.NewFromInt(100),
+		Status: "OPEN", OpenedAt: now, StopLoss: decimal.NewFromInt(95), TakeProfit: decimal.NewFromInt(110), Leverage: decimal.NewFromInt(2),
 	}
 	if err := s.CommitPosition(pos, 0); err != nil {
 		t.Fatal(err)

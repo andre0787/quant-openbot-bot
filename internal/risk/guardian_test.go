@@ -3,7 +3,6 @@ package risk
 import (
 	"github.com/shopspring/decimal"
 	"context"
-	"math"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 	"testing"
@@ -34,7 +33,7 @@ func TestGuardian(t *testing.T) {
 		t.Fatal("kill switch accepted")
 	}
 	s.KillSwitchActive = false
-	p.RiskPct = decimal.NewFromFloat(math.NaN())
+	p.RiskPct = decimal.RequireFromString("-1")
 	if Evaluate(context.Background(), cfg, s, m, snap, p).Approved {
 		t.Fatal("NaN accepted")
 	}
