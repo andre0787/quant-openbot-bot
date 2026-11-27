@@ -15,6 +15,7 @@ const MaxTrendMarginPct = 18.0
 const MaxDCAMarginPct = 7.0
 const MaxDCAParallel = 2
 const MaxDCAMarginPerStructurePct = 3.5
+const MaxCorrelatedExposurePct = 15.0
 
 // Dynamic Margin Regime constants (3-Regime Deterministic Allocation)
 const (

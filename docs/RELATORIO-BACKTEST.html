@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Relatório de Backtest — Quant OpenBot</title>
+<title>Relatório de Backtest Estendido — Quant OpenBot</title>
 <style>
  :root {
  --bg: #0f1117;
@@ -65,7 +65,6 @@
  .val-pos { color: var(--green); }
  .val-neg { color: var(--red); }
  .val-neutral { color: var(--text-muted); }
- /* Timeline chart */
  .timeline-container { position: relative; margin: 1.5rem 0; overflow-x: auto; }
  .timeline-row { display: flex; align-items: center; margin-bottom: 0.5rem; min-width: 800px; }
  .timeline-label { width: 140px; flex-shrink: 0; font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -85,6 +84,10 @@
  .strategy-card.positive { border-left-color: var(--green); }
  .strategy-card.negative { border-left-color: var(--red); }
  .strategy-card.neutral { border-left-color: var(--yellow); }
+ .comparison-arrow { display: inline-block; margin: 0 0.3rem; font-weight: 700; }
+ .arrow-down { color: var(--red); }
+ .arrow-up { color: var(--green); }
+ .arrow-flat { color: var(--yellow); }
  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem; text-align: center; }
  @media (max-width: 640px) {
  .metric-grid { grid-template-columns: repeat(2, 1fr); }
@@ -95,259 +98,227 @@
 <body>
 <div class="container">
 
-<h1>Relatório de Backtest — Quant OpenBot</h1>
-<p class="subtitle">Estudo PAPER com parâmetros congelados · 15 ativos · 10 estratégias · Período: Set–Nov 2026</p>
+<h1>Relatório de Backtest Estendido — Quant OpenBot</h1>
+<p class="subtitle">Backtest com histórico completo por ativo · 15 ativos · 7 estratégias · Período: Fev 2025 – Nov 2026 (varia por ativo)</p>
 
 <!-- RESUMO EXECUTIVO -->
 <h2>Resumo Executivo</h2>
 <div class="card">
-<p><strong>Veredito: REPROVADO nos gates de promoção.</strong> A carteira atingiu 288 trades (nominal) e 290 trades (estresse), com drawdown abaixo de 10%. Porém, o Fator de Lucro ficou abaixo de 1,25 (0,64 nominal / 0,58 estresse) e o Sharpe abaixo de 1,0 (−2,06 / −3,16). O Sortino também ficou abaixo de 1,5 (−3,11 / −4,44).</p>
-<p style="margin-top:0.5rem">A configuração congelada foi <strong>origem</strong>. Nenhuma variante elegível passou nos dois cenários de desenvolvimento. O motor preservou a regra de reversão da estratégia de origem.</p>
+<p><strong>Veredito: REPROVADO em todos os gates de promoção.</strong> O backtest estendido cobre o histórico completo disponível para cada ativo (até 4 anos para ETH, ~1 ano para a maioria dos criptos, ~8 meses para ações). Nenhuma estratégia atinge os critérios mínimos de Profit Factor (&ge; 1,25), Sharpe (&ge; 1,0) ou Drawdown (&lt; 10%) sobre o período completo.</p>
+<p style="margin-top:0.5rem">A única estratégia com retorno nominal positivo foi <strong>SOL Especialista Breakout</strong> (+9,15%), mas falha sob estresse (-12,62%). Todas as demais apresentam retornos negativos tanto no cenário nominal quanto no estresse. Os resultados da janela curta (Set–Nov 2026) eram otimistas devido a condições favoráveis de regime; o histórico completo expõe vulnerabilidade estrutural.</p>
 </div>
 
 <div class="metric-grid">
- <div class="metric"><div class="metric-value val-neg">-$19,67</div><div class="metric-label">PnL Nominal</div></div>
- <div class="metric"><div class="metric-value val-neg">-$29,46</div><div class="metric-label">PnL Estresse</div></div>
- <div class="metric"><div class="metric-value val-neg">0,64</div><div class="metric-label">Profit Factor Nom.</div></div>
- <div class="metric"><div class="metric-value val-neg">0,58</div><div class="metric-label">Profit Factor Estr.</div></div>
- <div class="metric"><div class="metric-value val-neutral">288</div><div class="metric-label">Trades Nominal</div></div>
- <div class="metric"><div class="metric-value val-neutral">5,90%</div><div class="metric-label">Max Drawdown</div></div>
+ <div class="metric"><div class="metric-value val-neg">-3,40%</div><div class="metric-label">Melhor Retorno Nominal (Momento 6.5)</div></div>
+ <div class="metric"><div class="metric-value val-neg">-10,17%</div><div class="metric-label">Melhor Retorno Estresse (Momento 6.5)</div></div>
+ <div class="metric"><div class="metric-value val-neg">0,44</div><div class="metric-label">Melhor PF Nominal (Donchian 20/10)</div></div>
+ <div class="metric"><div class="metric-value val-neg">0,46</div><div class="metric-label">Melhor Sharpe (SOL Breakout)</div></div>
+ <div class="metric"><div class="metric-value val-neg">23,12%</div><div class="metric-label">Menor MaxDD (Momento 6.5)</div></div>
+ <div class="metric"><div class="metric-value val-neutral">15</div><div class="metric-label">Ativos Testados</div></div>
+</div>
+
+<!-- COBERTURA DE DADOS -->
+<h2>Cobertura de Dados por Ativo</h2>
+<div class="card">
+<table>
+<tr><th>Ativo</th><th>Barras (1h)</th><th>Início</th><th>Fim</th><th>Fonte</th></tr>
+<tr><td>BTC-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>ETH-USDT</td><td>35.999</td><td>2022-10-12</td><td>2026-11-20</td><td>OKX</td></tr>
+<tr><td>SOL-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>NEAR-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>LINK-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>ARB-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>SUI-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>HYPE-USDT</td><td>15.470</td><td>2025-02-21</td><td>2026-11-27</td><td>OKX</td></tr>
+<tr><td>INJ-USDT</td><td>8.759</td><td>2025-11-16</td><td>2026-11-16</td><td>OKX</td></tr>
+<tr><td>PYTH-USDT</td><td>8.759</td><td>2025-11-19</td><td>2026-11-19</td><td>OKX</td></tr>
+<tr><td>UNI-USDT</td><td>8.759</td><td>2025-11-19</td><td>2026-11-19</td><td>OKX</td></tr>
+<tr><td>AAPL-USDT</td><td>6.000</td><td>2026-03-14</td><td>2026-11-19</td><td>OKX</td></tr>
+<tr><td>NVDA-USDT</td><td>6.000</td><td>2026-03-14</td><td>2026-11-19</td><td>OKX</td></tr>
+<tr><td>TSLA-USDT</td><td>6.000</td><td>2026-03-14</td><td>2026-11-19</td><td>OKX</td></tr>
+<tr><td>XAU-USDT</td><td>14.339</td><td>2025-04-09</td><td>2026-11-27</td><td>OKX</td></tr>
+</table>
 </div>
 
 <!-- GATES DE VALIDAÇÃO -->
-<h2>Gates de Validação</h2>
+<h2>Gates de Validação (Histórico Completo)</h2>
 <div class="card">
 <table>
-<tr><th>Gate</th><th>Mínimo</th><th>Nominal</th><th>Estresse</th><th>Status</th></tr>
-<tr><td>Trades</td><td>≥ 100</td><td>288</td><td>290</td><td><span class="badge badge-green">PASSOU</span></td></tr>
-<tr><td>Max Drawdown</td><td>&lt; 10%</td><td>5,90%</td><td>6,53%</td><td><span class="badge badge-green">PASSOU</span></td></tr>
-<tr><td>Profit Factor</td><td>≥ 1,25</td><td>0,64</td><td>0,58</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
-<tr><td>Sharpe Ratio</td><td>≥ 1,0</td><td>-2,06</td><td>-3,16</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
-<tr><td>Sortino Ratio</td><td>≥ 1,5</td><td>-3,11</td><td>-4,44</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
+<tr><th>Gate</th><th>Mínimo</th><th>Melhor Estratégia</th><th>Valor</th><th>Status</th></tr>
+<tr><td>Trades</td><td>&ge; 100</td><td>Donchian 20/10</td><td>5.494</td><td><span class="badge badge-green">PASSOU</span></td></tr>
+<tr><td>Max Drawdown</td><td>&lt; 10%</td><td>Momento Composto 6.5</td><td>23,12%</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
+<tr><td>Profit Factor</td><td>&ge; 1,25</td><td>SOL Breakout</td><td>1,11</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
+<tr><td>Sharpe Ratio</td><td>&ge; 1,0</td><td>SOL Breakout</td><td>0,46</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
+<tr><td>Stress PF</td><td>&ge; 1,25</td><td>ETH Alavancado</td><td>0,94</td><td><span class="badge badge-red">REPROVOU</span></td></tr>
 </table>
 </div>
 
-<!-- LINHA DO TEMPO POR ATIVO -->
-<h2>Linha do Tempo por Ativo</h2>
+<!-- COMPARAÇÃO JANELA CURTA VS COMPLETA -->
+<h2>Comparação: Janela Curta (Set–Nov 2026) vs Histórico Completo</h2>
 <div class="card">
-<p style="margin-bottom:0.75rem;color:var(--text-muted);font-size:0.85rem;">Visualização comparativa do PnL líquido (USD) por ativo nos cenários nominal e estresse. Barras verdes = lucro, vermelhas = prejuízo. Escala relativa ao maior valor absoluto ($12,09).</p>
-
-<div class="legend">
- <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Lucro Nominal</div>
- <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Prejuízo Nominal</div>
- <div class="legend-item"><div class="legend-dot" style="background:rgba(34,197,94,0.4)"></div> Lucro Estresse</div>
- <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.4)"></div> Prejuízo Estresse</div>
-</div>
-
-<div class="timeline-container" id="assetTimeline"></div>
-</div>
-
-<!-- TABELA DETALHADA POR ATIVO -->
-<h2>Desempenho Detalhado por Ativo</h2>
-<div class="card">
-<div class="tabs">
- <div class="tab active" onclick="switchTab('nominal')">Nominal</div>
- <div class="tab" onclick="switchTab('stress')">Estresse (2x taxas)</div>
-</div>
-
-<div id="tab-nominal" class="tab-content active">
 <table>
-<tr><th>Ativo</th><th>PnL (USD)</th><th>Sharpe</th><th>Sortino</th><th>Calmar</th><th>PF</th><th>MaxDD</th><th>Trades</th><th>Status</th></tr>
-<tr><td>SOL-USDT-SWAP</td><td class="val-pos">+$5,83</td><td>3,50</td><td>6,32</td><td>14,44</td><td>1,89</td><td>0,43%</td><td>17</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>NVDA-USDT-SWAP</td><td class="val-pos">+$3,88</td><td>3,31</td><td>6,11</td><td>12,05</td><td>1,72</td><td>0,34%</td><td>18</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>NEAR-USDT-SWAP</td><td class="val-pos">+$3,25</td><td>3,17</td><td>5,33</td><td>8,44</td><td>1,70</td><td>0,41%</td><td>15</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>XAU-USDT-SWAP</td><td class="val-pos">+$1,49</td><td>3,54</td><td>7,17</td><td>16,23</td><td>1,73</td><td>0,10%</td><td>17</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>BTC-USDT-SWAP</td><td class="val-pos">+$1,26</td><td>1,66</td><td>3,15</td><td>5,09</td><td>1,02</td><td>0,26%</td><td>18</td><td><span class="badge badge-yellow">Marginal</span></td></tr>
-<tr><td>TSLA-USDT-SWAP</td><td class="val-neg">-$0,89</td><td>-0,84</td><td>-1,27</td><td>-2,38</td><td>0,71</td><td>0,39%</td><td>22</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>AAPL-USDT-SWAP</td><td class="val-neg">-$2,07</td><td>-3,47</td><td>-3,96</td><td>-6,30</td><td>0,43</td><td>0,34%</td><td>21</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>UNI-USDT-SWAP</td><td class="val-neg">-$3,73</td><td>-3,36</td><td>-4,21</td><td>-4,09</td><td>0,42</td><td>0,94%</td><td>18</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>LINK-USDT-SWAP</td><td class="val-neg">-$3,76</td><td>-3,00</td><td>-3,91</td><td>-4,79</td><td>0,39</td><td>0,80%</td><td>19</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>ARB-USDT-SWAP</td><td class="val-neg">-$3,79</td><td>-2,77</td><td>-3,54</td><td>-6,03</td><td>0,58</td><td>0,64%</td><td>16</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>HYPE-USDT-SWAP</td><td class="val-neg">-$3,24</td><td>-3,68</td><td>-4,39</td><td>-7,29</td><td>0,51</td><td>0,46%</td><td>21</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>SUI-USDT-SWAP</td><td class="val-neg">-$5,05</td><td>-4,53</td><td>-5,63</td><td>-5,85</td><td>0,29</td><td>0,88%</td><td>20</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>INJ-USDT-SWAP</td><td class="val-neg">-$8,01</td><td>-6,07</td><td>-6,37</td><td>-7,53</td><td>0,34</td><td>1,07%</td><td>23</td><td><span class="badge badge-red">Destrutivo</span></td></tr>
-<tr><td>PYTH-USDT-SWAP</td><td class="val-neg">-$11,54</td><td>-8,03</td><td>-8,31</td><td>-8,65</td><td>0,32</td><td>1,32%</td><td>28</td><td><span class="badge badge-red">Destrutivo</span></td></tr>
+<tr><th>Estratégia</th><th>Ret% Curto</th><th></th><th>Ret% Completo</th><th>PF Nom</th><th>Sharpe</th><th>MaxDD</th><th>Trades</th><th>Veredito</th></tr>
+<tr>
+<td>Donchian 20/10</td>
+<td class="val-neg">-7,26%</td>
+<td class="comparison-arrow arrow-down">&#9660;</td>
+<td class="val-neg">-29,75%</td>
+<td class="val-neg">0,44</td>
+<td class="val-neg">-1,14</td>
+<td class="val-neg">79,91%</td>
+<td>5.494</td>
+<td><span class="badge badge-red">DEGRADOU</span></td>
+</tr>
+<tr>
+<td>Donchian 40/20</td>
+<td class="val-neg">-9,13%</td>
+<td class="comparison-arrow arrow-down">&#9660;</td>
+<td class="val-neg">-13,46%</td>
+<td class="val-neg">0,34</td>
+<td class="val-neg">-0,68</td>
+<td class="val-neg">64,44%</td>
+<td>3.641</td>
+<td><span class="badge badge-red">DEGRADOU</span></td>
+</tr>
+<tr>
+<td>Donchian 55/20 ATR 3.0</td>
+<td class="val-neg">-3,27%</td>
+<td class="comparison-arrow arrow-flat">&#9644;</td>
+<td class="val-neg">-3,92%</td>
+<td class="val-neg">0,37</td>
+<td class="val-neg">-0,38</td>
+<td class="val-neg">41,86%</td>
+<td>2.330</td>
+<td><span class="badge badge-yellow">SIMILAR</span></td>
+</tr>
+<tr>
+<td>EMA Trend 9/100</td>
+<td class="val-neg">-10,40%</td>
+<td class="comparison-arrow arrow-down">&#9660;</td>
+<td class="val-neg">-27,52%</td>
+<td class="val-neg">0,30</td>
+<td class="val-neg">-1,23</td>
+<td class="val-neg">62,05%</td>
+<td>4.602</td>
+<td><span class="badge badge-red">DEGRADOU</span></td>
+</tr>
+<tr>
+<td>Momento Composto 6.5</td>
+<td class="val-neg">-1,04%</td>
+<td class="comparison-arrow arrow-down">&#9660;</td>
+<td class="val-neg">-3,40%</td>
+<td class="val-neg">0,35</td>
+<td class="val-neg">-0,58</td>
+<td class="val-neg">23,12%</td>
+<td>1.345</td>
+<td><span class="badge badge-red">DEGRADOU</span></td>
+</tr>
+<tr>
+<td>SOL Especialista Breakout</td>
+<td class="val-neg">-5,21%</td>
+<td class="comparison-arrow arrow-up">&#9650;</td>
+<td class="val-pos">+9,15%</td>
+<td class="val-pos">1,11</td>
+<td class="val-pos">0,46</td>
+<td class="val-neg">22,55%</td>
+<td>269</td>
+<td><span class="badge badge-green">MELHOROU</span></td>
+</tr>
+<tr>
+<td>ETH Alavancado</td>
+<td class="val-neg">-20,08%</td>
+<td class="comparison-arrow arrow-down">&#9660;</td>
+<td class="val-neg">-52,02%</td>
+<td class="val-neg">0,94</td>
+<td class="val-neg">-0,49</td>
+<td class="val-neg">66,54%</td>
+<td>1.256</td>
+<td><span class="badge badge-red">DEGRADOU</span></td>
+</tr>
 </table>
 </div>
 
-<div id="tab-stress" class="tab-content">
-<table>
-<tr><th>Ativo</th><th>PnL (USD)</th><th>Sharpe</th><th>Sortino</th><th>Calmar</th><th>PF</th><th>MaxDD</th><th>Trades</th><th>Status</th></tr>
-<tr><td>ETH-USDT-SWAP</td><td class="val-pos">+$5,93</td><td>2,77</td><td>5,23</td><td>8,27</td><td>0,51</td><td>0,77%</td><td>15</td><td><span class="badge badge-yellow">Marginal</span></td></tr>
-<tr><td>SOL-USDT-SWAP</td><td class="val-pos">+$5,12</td><td>3,06</td><td>5,36</td><td>12,47</td><td>1,75</td><td>0,44%</td><td>17</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>NVDA-USDT-SWAP</td><td class="val-pos">+$3,17</td><td>2,70</td><td>4,86</td><td>9,81</td><td>1,47</td><td>0,34%</td><td>18</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>NEAR-USDT-SWAP</td><td class="val-pos">+$3,01</td><td>2,94</td><td>4,86</td><td>7,67</td><td>1,62</td><td>0,41%</td><td>15</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>XAU-USDT-SWAP</td><td class="val-pos">+$1,07</td><td>2,42</td><td>4,38</td><td>9,32</td><td>1,46</td><td>0,12%</td><td>17</td><td><span class="badge badge-green">Edge</span></td></tr>
-<tr><td>BTC-USDT-SWAP</td><td class="val-pos">+$0,73</td><td>1,00</td><td>1,72</td><td>2,49</td><td>0,85</td><td>0,31%</td><td>18</td><td><span class="badge badge-yellow">Marginal</span></td></tr>
-<tr><td>TSLA-USDT-SWAP</td><td class="val-neg">-$1,34</td><td>-1,27</td><td>-1,90</td><td>-3,25</td><td>0,66</td><td>0,43%</td><td>22</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>AAPL-USDT-SWAP</td><td class="val-neg">-$2,92</td><td>-4,69</td><td>-5,19</td><td>-7,31</td><td>0,31</td><td>0,41%</td><td>22</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>ARB-USDT-SWAP</td><td class="val-neg">-$4,19</td><td>-3,05</td><td>-3,86</td><td>-6,54</td><td>0,55</td><td>0,66%</td><td>16</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>UNI-USDT-SWAP</td><td class="val-neg">-$4,06</td><td>-3,64</td><td>-4,52</td><td>-4,32</td><td>0,40</td><td>0,96%</td><td>18</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>HYPE-USDT-SWAP</td><td class="val-neg">-$3,73</td><td>-4,19</td><td>-4,88</td><td>-7,82</td><td>0,47</td><td>0,49%</td><td>21</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>LINK-USDT-SWAP</td><td class="val-neg">-$5,57</td><td>-4,60</td><td>-5,61</td><td>-6,56</td><td>0,28</td><td>0,86%</td><td>20</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>SUI-USDT-SWAP</td><td class="val-neg">-$5,59</td><td>-5,01</td><td>-6,09</td><td>-6,17</td><td>0,26</td><td>0,92%</td><td>20</td><td><span class="badge badge-red">Negativo</span></td></tr>
-<tr><td>INJ-USDT-SWAP</td><td class="val-neg">-$8,99</td><td>-6,84</td><td>-7,02</td><td>-8,07</td><td>0,29</td><td>1,11%</td><td>23</td><td><span class="badge badge-red">Destrutivo</span></td></tr>
-<tr><td>PYTH-USDT-SWAP</td><td class="val-neg">-$12,09</td><td>-8,34</td><td>-8,52</td><td>-8,69</td><td>0,31</td><td>1,37%</td><td>28</td><td><span class="badge badge-red">Destrutivo</span></td></tr>
-</table>
-</div>
+<!-- DETALHES POR ESTRATÉGIA -->
+<h2>Análise por Estratégia</h2>
+
+<div class="strategy-card negative">
+<h3>Donchian 20/10</h3>
+<p><strong>Histórico completo:</strong> Retorno nominal -29,75%, estresse -47,66%. Max drawdown de 79,91% é inaceitável. O lookback curto gera whipsaws excessivos em mercados laterais prolongados. A janela curta (-7,26%) era enganosa; o histórico completo revela fragilidade estrutural.</p>
+<p><strong>Robustez:</strong> Profit factor nominal 0,44. Sob estresse cai para níveis ainda piores. Nenhum ativo individual mostra edge consistente.</p>
 </div>
 
-<!-- DESEMPENHO POR ESTRATÉGIA -->
-<h2>Desempenho por Estratégia</h2>
-<div class="card">
-<div class="strategy-card positive">
-<h3>SOL Especialista Breakout <span class="badge badge-green">MELHOR ESTRATÉGIA</span></h3>
-<p><strong>Nominal:</strong> PnL +$5,86 | PF 2,08 | Sharpe 3,56 | Sortino 6,52 | MaxDD 0,43% | 11 trades</p>
-<p><strong>Estresse:</strong> PnL +$5,36 | PF 1,94 | Sharpe 3,25 | Sortino 5,79 | MaxDD 0,44% | 11 trades</p>
-<p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.25rem;">⚠️ Apenas 11 trades — insuficiente para significância estatística (gate: ≥100). Edge promissor mas requer validação com amostra maior.</p>
-</div>
-
-<div class="strategy-card positive">
-<h3>ETH Alavancado <span class="badge badge-yellow">POSITIVO MAS FRÁGIL</span></h3>
-<p><strong>Nominal:</strong> PnL +$7,59 | PF 0,55 | Sharpe 3,75 | Sortino 7,76 | MaxDD 0,55% | 7 trades</p>
-<p><strong>Estresse:</strong> PnL +$7,05 | PF 0,48 | Sharpe 3,43 | Sortino 6,89 | MaxDD 0,59% | 7 trades</p>
-<p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.25rem;">⚠️ PF abaixo de 1,0 apesar do PnL positivo. Apenas 7 trades. Sharpe alto é artefato de baixa variância com poucos samples.</p>
+<div class="strategy-card negative">
+<h3>Donchian 40/20</h3>
+<p><strong>Histórico completo:</strong> Retorno nominal -13,46%, estresse -31,58%. Melhor que o 20/10 mas ainda negativo. Drawdown de 64,44% excede qualquer limite operacional. O lookback intermediário filtra parte do ruído mas não o suficiente.</p>
+<p><strong>Robustez:</strong> Profit factor 0,34. Sensibilidade extrema a custos duplicados.</p>
 </div>
 
 <div class="strategy-card neutral">
-<h3>Momento Composto 6,5 <span class="badge badge-yellow">MARGINAL</span></h3>
-<p><strong>Nominal:</strong> PnL +$2,25 | PF 0,88 | Sharpe 1,83 | Sortino 3,55 | MaxDD 0,43% | 17 trades</p>
-<p><strong>Estresse:</strong> PnL +$0,58 | PF 0,82 | Sharpe 0,58 | Sortino 0,89 | MaxDD 0,47% | 17 trades</p>
-<p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.25rem;">PF próximo de 1,0 no nominal mas degrada significativamente sob estresse. Não robusto.</p>
+<h3>Donchian 55/20 ATR 3.0</h3>
+<p><strong>Histórico completo:</strong> Retorno nominal -3,92%, estresse -14,35%. A mais resiliente da família Donchian. O lookback amplo e stop distante filtram ruído eficazmente. Drawdown de 41,86% ainda é alto mas gerenciável comparado às variantes mais rápidas.</p>
+<p><strong>Robustez:</strong> Profit factor 0,37. A degradação entre nominal e estresse é menor que nas outras variantes, sugerindo sinal marginalmente mais robusto.</p>
 </div>
 
 <div class="strategy-card negative">
-<h3>True Squeeze Fire (Ignição Precoce) <span class="badge badge-red">DESTRUTIVA — DESATIVADA</span></h3>
-<p><strong>Nominal:</strong> PnL -$16,14 | PF 0,48 | Sharpe -3,58 | MaxDD 3,50% | 69 trades</p>
-<p><strong>Estresse:</strong> PnL -$16,05 | PF 0,45 | Sharpe -3,41 | MaxDD 3,60% | 69 trades</p>
-<p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.25rem;">Maior contribuidor negativo da carteira. Já desativada por default no tracker.</p>
+<h3>EMA Trend 9/100</h3>
+<p><strong>Histórico completo:</strong> Retorno nominal -27,52%, estresse -44,90%. Cruzamento rápido de EMAs gera sinais falsos abundantes em regimes laterais. Drawdown de 62,05%. A janela curta (-10,40%) subestimou severamente o risco.</p>
+<p><strong>Robustez:</strong> Profit factor 0,30, o pior entre todas as estratégias. Sinal inexistente sobre períodos longos.</p>
+</div>
+
+<div class="strategy-card neutral">
+<h3>Momento Composto 6.5</h3>
+<p><strong>Histórico completo:</strong> Retorno nominal -3,40%, estresse -10,17%. Menor perda absoluta e menor drawdown (23,12%). O score composto multi-indicador filtra melhor que tendências puras, mas o threshold de 6,5 é permissivo demais sobre períodos longos.</p>
+<p><strong>Robustez:</strong> Profit factor 0,35. A degradação sob estresse é contida (-10,17% vs -3,40%), indicando que o custo não é o único problema.</p>
+</div>
+
+<div class="strategy-card positive">
+<h3>SOL Especialista Breakout</h3>
+<p><strong>Histórico completo:</strong> Única estratégia com retorno nominal positivo (+9,15%). Profit factor 1,11 e Sharpe 0,46 são os melhores absolutos. Drawdown de 22,55% é o segundo menor. A janela curta (-5,21%) era pessimista; o edge emerge de períodos anteriores no histórico de SOL.</p>
+<p><strong>Robustez:</strong> <span class="badge badge-red">FALHA SOB ESTRESSE</span>. Retorno cai para -12,62% com custos duplicados. O edge é real mas frágil; não sobrevive a incerteza de custos. Requer validação adicional antes de qualquer alocação.</p>
 </div>
 
 <div class="strategy-card negative">
-<h3>Liquidity Sweep (OpenMarket) <span class="badge badge-red">DESTRUTIVA — DESATIVADA</span></h3>
-<p><strong>Nominal:</strong> PnL -$6,82 | PF 0,76 | Sharpe -2,86 | MaxDD 1,00% | 125 trades</p>
-<p><strong>Estresse:</strong> PnL -$11,51 | PF 0,62 | Sharpe -4,59 | MaxDD 1,20% | 126 trades</p>
-<p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.25rem;">Segundo maior contribuidor negativo. Degrada significativamente sob estresse. Já desativada.</p>
-</div>
-
-<div class="strategy-card negative">
-<h3>Donchian 20/10 <span class="badge badge-red">NEGATIVA</span></h3>
-<p><strong>Nominal:</strong> PnL -$7,31 | PF 0,01 | Sharpe -6,82 | MaxDD 1,04% | 10 trades</p>
-<p><strong>Estresse:</strong> PnL -$8,25 | PF 0,00 | Sharpe -8,95 | MaxDD 1,06% | 10 trades</p>
-</div>
-
-<div class="strategy-card negative">
-<h3>EMA Trend 9/100 <span class="badge badge-red">NEGATIVA</span></h3>
-<p><strong>Nominal:</strong> PnL -$0,29 | PF 0,97 | Sharpe -0,23 | MaxDD 0,43% | 28 trades</p>
-<p><strong>Estresse:</strong> PnL -$1,32 | PF 0,86 | Sharpe -1,04 | MaxDD 0,52% | 29 trades</p>
-</div>
-</div>
-
-<!-- ANÁLISE POR LIVRO -->
-<h2>Análise por Livro (3-Book Architecture)</h2>
-<div class="card">
-<table>
-<tr><th>Livro</th><th>Cenário</th><th>PnL (USD)</th><th>Sharpe</th><th>PF</th><th>MaxDD</th><th>Trades</th><th>Avaliação</th></tr>
-<tr><td>Directional</td><td>Nominal</td><td class="val-neg">-$27,26</td><td>-3,29</td><td>0,64</td><td>5,71%</td><td>281</td><td><span class="badge badge-red">Destrutivo</span></td></tr>
-<tr><td>Directional</td><td>Estresse</td><td class="val-neg">-$36,52</td><td>-4,51</td><td>0,58</td><td>6,29%</td><td>283</td><td><span class="badge badge-red">Destrutivo</span></td></tr>
-<tr><td>ETH (Alavancado)</td><td>Nominal</td><td class="val-pos">+$7,59</td><td>3,75</td><td>0,55</td><td>0,55%</td><td>7</td><td><span class="badge badge-yellow">Positivo frágil</span></td></tr>
-<tr><td>ETH (Alavancado)</td><td>Estresse</td><td class="val-pos">+$7,05</td><td>3,43</td><td>0,48</td><td>0,59%</td><td>7</td><td><span class="badge badge-yellow">Positivo frágil</span></td></tr>
-</table>
-<p style="margin-top:0.75rem;color:var(--text-muted);font-size:0.85rem;">O livro Directional concentra 97% dos trades e é responsável por toda a perda da carteira. O livro ETH é o único com contribuição positiva, mas com amostra insuficiente (7 trades) e PF abaixo de 1,0.</p>
+<h3>ETH Alavancado</h3>
+<p><strong>Histórico completo:</strong> Catástrofe. Retorno nominal -52,02%, estresse -85,67%. O histórico de 4 anos da ETH inclui múltiplos bear markets que destroem esta configuração trend-following. Drawdown de 66,54%.</p>
+<p><strong>Robustez:</strong> Profit factor 0,94 nominal. A janela curta (-20,08%) já era ruim; o histórico completo é devastador. Viés de recência evidente na avaliação original.</p>
 </div>
 
 <!-- METODOLOGIA -->
-<h2>Metodologia e Parâmetros</h2>
-<div class="card card-alt">
+<h2>Metodologia e Limitações</h2>
+<div class="card">
 <ul>
-<li><strong>Aquecimento:</strong> 1–19 Set 2026 | <strong>Desenvolvimento:</strong> 19 Set – 17 Out 2026 | <strong>Validação OOS:</strong> 17 Out – 21 Nov 2026</li>
-<li><strong>Capital inicial:</strong> US$ 1.000 | <strong>Modo:</strong> Paper Trading (feed Binance Futures público)</li>
-<li><strong>Taxas nominais:</strong> 0,05% taker + 0,02% slippage por perna | <strong>Estresse:</strong> 0,10% + 0,04% (2x)</li>
-<li><strong>Spread simulado:</strong> Percentil 75 de amostras L2 (10, 12, 17 Set), piso 1 bps. Dobro fora da sessão regular.</li>
-<li><strong>Execução:</strong> Candles fechados 1min amostrados a cada 5min. Proteção observada a cada 5min.</li>
-<li><strong>Regimes:</strong> Tendência só concorre em regime de tendência. Squeeze/Sweep em compressão/lateralidade. Picos ATR bloqueiam entradas.</li>
-<li><strong>Universo:</strong> 15 ativos homologados com contrato negociável na data. Viés de seleção decorrente da homologação atual.</li>
+<li><strong>Dados:</strong> Candles horários da OKX para 15 ativos. ETH cobre ~4 anos; maioria dos criptos ~1 ano; ações/commodities ~8-19 meses desde listagem na OKX. Viés de sobrevivência presente (ativos selecionados por disponibilidade atual).</li>
+<li><strong>Execução:</strong> Decisão no fechamento do candle, entrada/saída na abertura seguinte. Taxa taker e slippage em cada lado. Stop intrabar preenchido no stop ou na abertura quando há gap. Nenhuma entrada no mesmo candle em que o stop dispara.</li>
+<li><strong>Sizing:</strong> Risco fixo de 0,75% do equity pela distância do stop, teto de 3x de alavancagem. Sem compounding intra-trade e sem posições simultâneas por moeda.</li>
+<li><strong>Custos nominais:</strong> 0,05% taxa + 0,02% slippage por perna. <strong>Estresse:</strong> 0,10% + 0,04% por perna.</li>
+<li><strong>Não modelado:</strong> Funding de perpétuos, impacto de mercado, fila/parcial de execução, empréstimo, impostos e falhas de exchange. Os números são um limite superior otimista.</li>
+<li><strong>Limitação temporal:</strong> A maioria dos ativos cobre apenas ~1 ano. ETH domina agregações devido ao histórico 4x maior. Resultados podem mudar significativamente com dados adicionais.</li>
 </ul>
 </div>
 
-<!-- CONCLUSÕES E RECOMENDAÇÕES -->
-<h2>Conclusões e Recomendações</h2>
-<div class="card">
-<h3>Diagnóstico Principal</h3>
-<p>A infraestrutura de engenharia é sólida (decimal arithmetic, fail-closed, guardian robusto, arquitetura ortogonal 3-book). O problema fundamental é <strong>ausência de alpha estatisticamente significativo em dados OOS</strong>. A arquitetura está pronta; o alpha ainda não foi encontrado de forma robusta.</p>
-
-<h3 style="margin-top:1rem;">Recomendações Priorizadas</h3>
-<table>
-<tr><th>#</th><th>Ação</th><th>Prioridade</th><th>Impacto Esperado</th></tr>
-<tr><td>1</td><td>Investigar e replicar lógica SOL Especialista para outros ativos com perfil similar (alta volatilidade intraday, liquidez concentrada)</td><td><span class="badge badge-red">CRÍTICO</span></td><td>Alto</td></tr>
-<tr><td>2</td><td>Expandir amostra temporal para ≥500 trades por estratégia antes de reavaliar gates</td><td><span class="badge badge-red">CRÍTICO</span></td><td>Alto</td></tr>
-<tr><td>3</td><td>Resolver lacuna de catálogo L2 datado (tick/lote/mínimo oficiais) para eliminar viés de cadastro derivado</td><td><span class="badge badge-orange">ALTO</span></td><td>Médio</td></tr>
-<tr><td>4</td><td>Adicionar filtro de correlação ao Guardian para reduzir colinearidade entre posições simultâneas</td><td><span class="badge badge-orange">ALTO</span></td><td>Médio</td></tr>
-<tr><td>5</td><td>Implementar Walk-Forward Analysis online com janela deslizante para detecção contínua de overfitting</td><td><span class="badge badge-yellow">MÉDIO</span></td><td>Médio</td></tr>
-<tr><td>6</td><td>Explorar sinais de microestrutura (order flow imbalance, VWAP deviation) como filtros adicionais</td><td><span class="badge badge-yellow">MÉDIO</span></td><td>Médio</td></tr>
-<tr><td>7</td><td>Implementar ensemble de estratégias com alocação dinâmica por regime</td><td><span class="badge badge-cyan">BAIXO</span></td><td>Longo prazo</td></tr>
-</table>
+<!-- CONCLUSÃO -->
+<h2>Conclusão Honesta</h2>
+<div class="card card-alt">
+<p>O backtest estendido confirma e reforça a conclusão do audit original: <strong>nenhuma estratégia demonstra edge estatisticamente confiável sobre o histórico completo disponível</strong>.</p>
+<p style="margin-top:0.5rem">Os resultados da janela curta (Set–Nov 2026) eram otimistas devido a condições favoráveis de regime de mercado. Quando expostas ao histórico completo, 6 das 7 estratégias degradam significativamente. A única exceção (SOL Breakout) mostra edge marginal em condições nominais mas falha sob estresse, indicando fragilidade.</p>
+<p style="margin-top:0.5rem"><strong>Recomendação:</strong> Continuar paper trading com tamanho mínimo. Coletar mais evidência out-of-sample antes de qualquer deploy de capital real. Investigar se o edge do SOL Breakout persiste em janelas temporais independentes e sob diferentes modelos de custo.</p>
 </div>
 
 <footer>
-Gerado em 27/11/2026 · Quant OpenBot · Branch main · Commit f8a016d<br>
-Dados: audit/RESULTADOS.md · Período: Set–Nov 2026 · 15 ativos · 10 estratégias · 288 trades nominais<br>
-Este relatório é confidencial e destinado exclusivamente ao titular do projeto.
+Gerado em 2026-11-27 UTC · Engine: quant-openbot-bot/internal/backtest · Dados: OKX API pública<br>
+Parâmetros: Equity $1.000 | Risco 0,75%/trade | Alavancagem máx 3x | Nominal: 0,05%+0,02% | Estresse: 0,10%+0,04%
 </footer>
 
 </div>
 
 <script>
-// Asset timeline data
-const assets = [
- {name: "SOL-USDT", nom: 5.83, str: 5.12},
- {name: "NVDA-USDT", nom: 3.88, str: 3.17},
- {name: "NEAR-USDT", nom: 3.25, str: 3.01},
- {name: "XAU-USDT", nom: 1.49, str: 1.07},
- {name: "BTC-USDT", nom: 1.26, str: 0.73},
- {name: "TSLA-USDT", nom: -0.89, str: -1.34},
- {name: "AAPL-USDT", nom: -2.07, str: -2.92},
- {name: "UNI-USDT", nom: -3.73, str: -4.06},
- {name: "LINK-USDT", nom: -3.76, str: -5.57},
- {name: "ARB-USDT", nom: -3.79, str: -4.19},
- {name: "HYPE-USDT", nom: -3.24, str: -3.73},
- {name: "SUI-USDT", nom: -5.05, str: -5.59},
- {name: "INJ-USDT", nom: -8.01, str: -8.99},
- {name: "PYTH-USDT", nom: -11.54, str: -12.09}
-];
-
-const maxAbs = Math.max(...assets.map(a => Math.max(Math.abs(a.nom), Math.abs(a.str))));
-
-function renderTimeline() {
- const container = document.getElementById('assetTimeline');
- let html = '';
- for (const a of assets) {
- const nomPct = (Math.abs(a.nom) / maxAbs * 100).toFixed(1);
- const strPct = (Math.abs(a.str) / maxAbs * 100).toFixed(1);
- const nomColor = a.nom >= 0 ? 'var(--green)' : 'var(--red)';
- const strColor = a.str >= 0 ? 'rgba(34,197,94,0.4)' : 'rgba(239,68,68,0.4)';
- const nomSign = a.nom >= 0 ? '+' : '';
- const strSign = a.str >= 0 ? '+' : '';
- html += `<div class="timeline-row">
- <div class="timeline-label">${a.name}</div>
- <div class="timeline-bar-container">
- <div class="timeline-bar" style="width:${nomPct}%;background:${nomColor};position:absolute;top:0;left:0;height:50%;opacity:0.9;" title="Nominal: ${nomSign}$${a.nom.toFixed(2)}"></div>
- <div class="timeline-bar" style="width:${strPct}%;background:${strColor};position:absolute;top:50%;left:0;height:50%;opacity:0.9;" title="Estresse: ${strSign}$${a.str.toFixed(2)}"></div>
- <div class="timeline-value" style="color:${nomColor}">${nomSign}$${a.nom.toFixed(2)}</div>
- </div>
- </div>`;
- }
- container.innerHTML = html;
-}
-
-function switchTab(tab) {
+function switchTab(name) {
  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
  event.target.classList.add('active');
- document.getElementById('tab-' + tab).classList.add('active');
+ var el = document.getElementById('tab-' + name);
+ if (el) el.classList.add('active');
 }
-
-renderTimeline();
 </script>
 </body>
 </html>

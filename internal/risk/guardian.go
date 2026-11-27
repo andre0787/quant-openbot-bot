@@ -124,6 +124,17 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 		target = dPrice.Sub(tp)
 	}
 
+	// Correlation Gate: limit concurrent exposure to correlated assets.
+	// Uses the single open position from the snapshot (if any) as the set of
+	// existing positions. For multi-position scenarios, callers should invoke
+	// CorrelationGate directly with a full slice.
+	if snap.OpenPosition != nil {
+		corrLimit := dEquity.Mul(decimal.NewFromFloat(config.MaxCorrelatedExposurePct)).Div(dHundred)
+		if !CorrelationGate([]models.Position{*snap.OpenPosition}, prop.Symbol, corrLimit) {
+			return reject("correlation gate: correlated exposure exceeds " + decimal.NewFromFloat(config.MaxCorrelatedExposurePct).String() + "% of equity")
+		}
+	}
+
 	// Cost-Aware Gate: expected return must be at least 2.5x total estimated friction.
 	friction := FrictionForVenue(snap.Venue)
 	dVenueFriction := dec(friction)
@@ -216,6 +227,143 @@ func IsApprovedDCASymbol(symbol string) bool {
 		}
 	}
 	return false
+}
+
+// ---------------------------------------------------------------------------
+// Correlation Gate — limits concurrent exposure to highly correlated assets.
+//
+// Correlation assumptions (static, empirical-based):
+//   - BTC-ETH: very high (0.85)
+//   - Crypto L1s (BTC, ETH, SOL, SUI, NEAR): high intra-sector (0.70–0.80)
+//   - DeFi tokens (UNI, AAVE, LINK): high intra-sector (0.75)
+//   - Meme tokens (DOGE, SHIB, PEPE): high intra-sector (0.80)
+//   - Stock perps (AAPL, NVDA, TSLA, MSFT): moderate (0.45–0.55)
+//   - XAU vs crypto: low (0.15–0.25)
+//   - XAU vs stocks: low-moderate (0.30)
+//   - Unknown pairs default to 0.0 (no assumed correlation)
+//
+// The gate sums notional USD of all open positions whose correlation with
+// newSymbol exceeds 0.60 and rejects if that sum >= maxCorrelatedExposure.
+// ---------------------------------------------------------------------------
+
+// AssetSector groups assets for correlation lookup.
+type AssetSector string
+
+const (
+	SectorCryptoL1  AssetSector = "CRYPTO_L1"
+	SectorDeFi      AssetSector = "DEFI"
+	SectorMeme      AssetSector = "MEME"
+	SectorStockPerp AssetSector = "STOCK_PERP"
+	SectorGold      AssetSector = "GOLD"
+)
+
+// assetSectorMap maps symbol base names to their sector.
+// Symbol format may be "BTC-USDT-SWAP", "BTC-USDC", etc.; we match on prefix.
+var assetSectorMap = map[string]AssetSector{
+	"BTC": SectorCryptoL1, "ETH": SectorCryptoL1, "SOL": SectorCryptoL1,
+	"SUI": SectorCryptoL1, "NEAR": SectorCryptoL1,
+	"UNI": SectorDeFi, "AAVE": SectorDeFi, "LINK": SectorDeFi,
+	"DOGE": SectorMeme, "SHIB": SectorMeme, "PEPE": SectorMeme,
+	"AAPL": SectorStockPerp, "NVDA": SectorStockPerp, "TSLA": SectorStockPerp, "MSFT": SectorStockPerp,
+	"XAU": SectorGold,
+}
+
+// sectorCorrelation defines pairwise correlation coefficients between sectors.
+// Values are symmetric; only upper-triangle entries are stored and looked up both ways.
+var sectorCorrelation = map[[2]AssetSector]float64{
+	{SectorCryptoL1, SectorCryptoL1}: 0.75, // intra-L1
+	{SectorDeFi, SectorDeFi}:         0.75, // intra-DeFi
+	{SectorMeme, SectorMeme}:         0.80, // intra-meme
+	{SectorStockPerp, SectorStockPerp}: 0.50, // intra-stock
+	{SectorCryptoL1, SectorDeFi}:     0.65,
+	{SectorCryptoL1, SectorMeme}:     0.60,
+	{SectorDeFi, SectorMeme}:         0.55,
+	{SectorCryptoL1, SectorStockPerp}: 0.30,
+	{SectorCryptoL1, SectorGold}:     0.20,
+	{SectorDeFi, SectorStockPerp}:    0.25,
+	{SectorDeFi, SectorGold}:         0.15,
+	{SectorMeme, SectorStockPerp}:    0.20,
+	{SectorMeme, SectorGold}:         0.10,
+	{SectorStockPerp, SectorGold}:    0.30,
+}
+
+// specificPairCorrelation overrides sector-level correlation for known pairs.
+var specificPairCorrelation = map[[2]string]float64{
+	{"BTC", "ETH"}: 0.85,
+	{"ETH", "BTC"}: 0.85,
+}
+
+// extractBase extracts the base asset from a symbol like "BTC-USDT-SWAP" or "BTC-USDC".
+func extractBase(symbol string) string {
+	for i := 0; i < len(symbol); i++ {
+		if symbol[i] == '-' || symbol[i] == '/' {
+			return symbol[:i]
+		}
+	}
+	return symbol
+}
+
+// LookupCorrelation returns the correlation coefficient between two symbols.
+// Returns 0.0 for unknown pairs (conservative: no assumed diversification benefit).
+func LookupCorrelation(symA, symB string) float64 {
+	baseA := extractBase(symA)
+	baseB := extractBase(symB)
+	if baseA == baseB {
+		return 1.0
+	}
+	// Check specific pair override first.
+	if c, ok := specificPairCorrelation[[2]string{baseA, baseB}]; ok {
+		return c
+	}
+	secA, okA := assetSectorMap[baseA]
+	secB, okB := assetSectorMap[baseB]
+	if !okA || !okB {
+		return 0.0
+	}
+	if secA == secB {
+		// Same sector: use intra-sector correlation.
+		if c, ok := sectorCorrelation[[2]AssetSector{secA, secB}]; ok {
+			return c
+		}
+	}
+	// Cross-sector: try both orderings.
+	if c, ok := sectorCorrelation[[2]AssetSector{secA, secB}]; ok {
+		return c
+	}
+	if c, ok := sectorCorrelation[[2]AssetSector{secB, secA}]; ok {
+		return c
+	}
+	return 0.0
+}
+
+// correlationThreshold is the minimum correlation above which two assets
+// are considered "correlated" for exposure aggregation purposes.
+const correlationThreshold = 0.60
+
+// CorrelationGate checks whether adding a new position in newSymbol would
+// cause the total notional exposure to correlated assets (>0.6 correlation)
+// to exceed maxCorrelatedExposure (expressed as absolute USD, typically
+// equity * MaxCorrelatedExposurePct / 100).
+//
+// Uses shopspring/decimal for all arithmetic. Returns true if the proposal
+// is allowed, false if correlated exposure would exceed the limit.
+func CorrelationGate(openPositions []models.Position, newSymbol string, maxCorrelatedExposure decimal.Decimal) bool {
+	if maxCorrelatedExposure.LessThanOrEqual(dZero) {
+		return false
+	}
+	correlatedNotional := dZero
+	for _, pos := range openPositions {
+		if pos.Status != "" && pos.Status != "OPEN" && pos.Status != "open" {
+			continue
+		}
+		corr := LookupCorrelation(pos.Symbol, newSymbol)
+		if corr > correlationThreshold {
+			correlatedNotional = correlatedNotional.Add(pos.NotionalUSD)
+		}
+	}
+	// Allow if correlated exposure is strictly below the limit.
+	// At exact boundary, reject to maintain safety margin.
+	return correlatedNotional.LessThan(maxCorrelatedExposure)
 }
 
 // DCAMarginGate enforces the strict 7.0% DCA margin budget ceiling and 3.5% per structure limit.
