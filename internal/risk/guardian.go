@@ -124,17 +124,6 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 		target = dPrice.Sub(tp)
 	}
 
-	// Correlation Gate: limit concurrent exposure to correlated assets.
-	// Uses the single open position from the snapshot (if any) as the set of
-	// existing positions. For multi-position scenarios, callers should invoke
-	// CorrelationGate directly with a full slice.
-	if snap.OpenPosition != nil {
-		corrLimit := dEquity.Mul(decimal.NewFromFloat(config.MaxCorrelatedExposurePct)).Div(dHundred)
-		if !CorrelationGate([]models.Position{*snap.OpenPosition}, prop.Symbol, corrLimit) {
-			return reject("correlation gate: correlated exposure exceeds " + decimal.NewFromFloat(config.MaxCorrelatedExposurePct).String() + "% of equity")
-		}
-	}
-
 	// Cost-Aware Gate: expected return must be at least 2.5x total estimated friction.
 	friction := FrictionForVenue(snap.Venue)
 	dVenueFriction := dec(friction)
@@ -154,6 +143,17 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 	// Decimal notional calculation: min(equity * effectiveRiskPct / 100 / (d/price), equity * leverage)
 	dEquity := snap.EquityUSDC
 	dLeverage := prop.Leverage
+
+	// Correlation Gate: limit concurrent exposure to correlated assets.
+	// Uses the single open position from the snapshot (if any) as the set of
+	// existing positions. For multi-position scenarios, callers should invoke
+	// CorrelationGate directly with a full slice.
+	if snap.OpenPosition != nil {
+		corrLimit := dEquity.Mul(decimal.NewFromFloat(config.MaxCorrelatedExposurePct)).Div(dHundred)
+		if !CorrelationGate([]models.Position{*snap.OpenPosition}, prop.Symbol, corrLimit) {
+			return reject("correlation gate: correlated exposure exceeds " + decimal.NewFromFloat(config.MaxCorrelatedExposurePct).String() + "% of equity")
+		}
+	}
 
 	riskNotional := dEquity.Mul(effectiveRiskPct).Div(dHundred).Div(d.Div(dPrice))
 	levNotional := dEquity.Mul(dLeverage)
@@ -308,17 +308,18 @@ func extractBase(symbol string) string {
 func LookupCorrelation(symA, symB string) float64 {
 	baseA := extractBase(symA)
 	baseB := extractBase(symB)
+	// Both assets must be in the known sector map; otherwise no correlation is assumed.
+	secA, okA := assetSectorMap[baseA]
+	secB, okB := assetSectorMap[baseB]
+	if !okA || !okB {
+		return 0.0
+	}
 	if baseA == baseB {
 		return 1.0
 	}
 	// Check specific pair override first.
 	if c, ok := specificPairCorrelation[[2]string{baseA, baseB}]; ok {
 		return c
-	}
-	secA, okA := assetSectorMap[baseA]
-	secB, okB := assetSectorMap[baseB]
-	if !okA || !okB {
-		return 0.0
 	}
 	if secA == secB {
 		// Same sector: use intra-sector correlation.
