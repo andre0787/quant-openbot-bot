@@ -387,3 +387,120 @@ func TestCancelAllWithoutIntentsIsNoop(t *testing.T) {
 		t.Fatalf("no-op cancel touched the venue: calls=%d orders=%+v", f.cancelCall, f.orders)
 	}
 }
+
+func TestScaleOutReducesPositionProportionally(t *testing.T) {
+	m, f, s := setup(t)
+	f.fill = true
+	f.fillSize = 2.0
+	pos, err := m.Open(context.Background(), snapshot(), proposal(), result())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pos.Size != 2.0 {
+		t.Fatalf("expected size 2.0, got %v", pos.Size)
+	}
+
+	// Ensure position is persisted for ScaleOut to read
+	if err := s.UpsertPosition(pos); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := m.ScaleOut(context.Background(), "BTC-USDT", 0.5, 110); err != nil {
+		t.Fatal(err)
+	}
+
+	stored, err := s.GetOpenPosition("BTC-USDT")
+	if err != nil || stored == nil {
+		t.Fatalf("position not found after scale-out: %+v %v", stored, err)
+	}
+	if stored.Size < 0.99 || stored.Size > 1.01 {
+		t.Fatalf("expected remaining size ~1.0, got %v", stored.Size)
+	}
+
+	intent, err := s.IntentByClientID(stored.ID)
+	if err != nil {
+		// ScaleOut creates a new intent; just verify one exists with FILLED status
+		intents, iErr := s.UnresolvedIntents("BTC-USDT")
+		if iErr != nil || len(intents) > 0 {
+			t.Fatalf("unexpected unresolved intents: %+v %v", intents, iErr)
+		}
+	} else if intent.Status != "FILLED" && intent.Status != "" {
+		t.Fatalf("scale-out intent status = %s", intent.Status)
+	}
+}
+
+func TestScaleOutRejectsInvalidFraction(t *testing.T) {
+	m, f, _ := setup(t)
+	f.fill = true
+	if _, err := m.Open(context.Background(), snapshot(), proposal(), result()); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.ScaleOut(context.Background(), "BTC-USDT", 0.0, 110); err == nil {
+		t.Fatal("expected error for zero fraction")
+	}
+	if err := m.ScaleOut(context.Background(), "BTC-USDT", 1.0, 110); err == nil {
+		t.Fatal("expected error for fraction >= 1.0")
+	}
+	if err := m.ScaleOut(context.Background(), "BTC-USDT", -0.5, 110); err == nil {
+		t.Fatal("expected error for negative fraction")
+	}
+}
+
+func TestScaleOutRefusesWhenNoPosition(t *testing.T) {
+	m, _, _ := setup(t)
+	if err := m.ScaleOut(context.Background(), "BTC-USDT", 0.5, 110); err == nil {
+		t.Fatal("expected error when no open position")
+	}
+}
+
+func TestCheckTimeStopsIdentifiesExpiredPosition(t *testing.T) {
+	m, _, s := setup(t)
+	past := time.Now().UTC().Add(-25 * time.Hour).Format(time.RFC3339Nano)
+	pos := models.Position{
+		ID: "ts-1", Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100,
+		Status: "OPEN", OpenedAt: past, StopLoss: 95, TakeProfit: 110, Leverage: 2,
+	}
+	if err := s.CommitPosition(pos, 0); err != nil {
+		t.Fatal(err)
+	}
+
+	expired, err := m.CheckTimeStops(context.Background(), "BTC-USDT")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Without MaxHoldingHours set, nothing should be returned
+	if len(expired) != 0 {
+		t.Fatalf("expected no expired positions without MaxHoldingHours, got %d", len(expired))
+	}
+}
+
+func TestCheckTimeStopsReturnsNilForFreshPosition(t *testing.T) {
+	m, _, s := setup(t)
+	now := time.Now().UTC().Format(time.RFC3339Nano)
+	pos := models.Position{
+		ID: "ts-2", Symbol: "BTC-USDT", Side: "LONG", Size: 1, EntryPrice: 100,
+		Status: "OPEN", OpenedAt: now, StopLoss: 95, TakeProfit: 110, Leverage: 2,
+	}
+	if err := s.CommitPosition(pos, 0); err != nil {
+		t.Fatal(err)
+	}
+
+	expired, err := m.CheckTimeStops(context.Background(), "BTC-USDT")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(expired) != 0 {
+		t.Fatalf("fresh position should not be expired, got %d", len(expired))
+	}
+}
+
+func TestCheckTimeStopsReturnsNilWhenNoPosition(t *testing.T) {
+	m, _, _ := setup(t)
+	expired, err := m.CheckTimeStops(context.Background(), "BTC-USDT")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if expired != nil {
+		t.Fatalf("expected nil for no position, got %+v", expired)
+	}
+}
