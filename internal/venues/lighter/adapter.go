@@ -364,6 +364,70 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 	return err
 }
 
+// ReducePosition sends a reduce-only IOC order for exactly p.Size, which must
+// be less than the full local position. It validates venue exposure and refuses
+// when the requested reduction exceeds what the venue holds.
+func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
+	if p.Size <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
+		return errors.New("invalid local position to reduce")
+	}
+	acct, err := c.Account(ctx)
+	if err != nil {
+		return err
+	}
+	m, err := c.market(ctx, p.Symbol)
+	if err != nil {
+		return err
+	}
+	if m.PriceDecimals < 0 || m.PriceDecimals > 9 || m.SizeDecimals < 0 || m.SizeDecimals > 12 {
+		return errors.New("unsupported market precision")
+	}
+	venueSize := 0.0
+	mark := 0.0
+	for _, vp := range acct.Positions {
+		if vp.Symbol == localSymbol(m.Symbol) && vp.Side == p.Side && vp.Size > 0 {
+			venueSize += vp.Size
+			mark = vp.MarkPrice
+		}
+	}
+	if venueSize <= 0 {
+		return errors.New("venue position not found for local reduce")
+	}
+	sizeScale, priceScale := math.Pow10(m.SizeDecimals), math.Pow10(m.PriceDecimals)
+	tolerance := math.Max(p.Size*0.01, 1/sizeScale)
+	if venueSize+tolerance < p.Size {
+		return errors.New("venue exposure below local reduce size")
+	}
+	if mark <= 0 {
+		return errors.New("missing mark price")
+	}
+	isAsk := uint8(1)
+	price := mark * 0.99
+	if p.Side == "SHORT" {
+		isAsk = 0
+		price = mark * 1.0201
+	}
+	scaledSize := math.Floor(math.Min(p.Size, venueSize) * sizeScale)
+	scaledPrice := math.Floor(price * priceScale)
+	if scaledPrice < 1 || scaledPrice > math.MaxUint32 || scaledSize < 1 || scaledSize >= math.MaxInt64 {
+		return errors.New("reduce size cannot be represented")
+	}
+	nonce, err := c.nextNonce(ctx)
+	if err != nil {
+		return err
+	}
+	tx, err := c.signer.GetCreateOrderTransaction(&types.CreateOrderTxReq{
+		MarketIndex: m.ID, ClientOrderIndex: nonce, BaseAmount: int64(scaledSize),
+		Price: uint32(scaledPrice), IsAsk: isAsk, Type: txtypes.LimitOrder,
+		TimeInForce: txtypes.ImmediateOrCancel, ReduceOnly: 1,
+	}, &types.TransactOpts{Nonce: &nonce, ExpiredAt: time.Now().Add(time.Minute).UnixMilli()})
+	if err != nil {
+		return errors.New("Lighter reduce signing failed")
+	}
+	_, err = c.send(ctx, tx)
+	return err
+}
+
 // FetchCandles implements the market-data contract using Lighter candles.
 func (c *Client) FetchCandles(ctx context.Context, symbol string, limit int) ([]models.Candle, error) {
 	if limit < 1 || limit > 500 {

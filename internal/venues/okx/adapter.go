@@ -373,5 +373,92 @@ func (c *Client) ClosePosition(ctx context.Context, p models.Position) error {
 	return nil
 }
 
+// ReducePosition sends a reduce-only market order for exactly p.Size, which
+// must be less than the full local position. It validates venue exposure and
+// refuses when the requested reduction exceeds what the venue holds.
+func (c *Client) ReducePosition(ctx context.Context, p models.Position) error {
+	if p.Size <= 0 || (p.Side != "LONG" && p.Side != "SHORT") || p.Symbol == "" {
+		return errors.New("invalid local position to reduce")
+	}
+	inst := swapID(p.Symbol)
+	var rows []struct {
+		InstID  string `json:"instId"`
+		PosSide string `json:"posSide"`
+		Pos     string `json:"pos"`
+		MgnMode string `json:"mgnMode"`
+	}
+	if err := c.request(ctx, "GET", "/api/v5/account/positions?instType=SWAP&instId="+url.QueryEscape(inst), nil, true, &rows); err != nil {
+		return err
+	}
+	spec, err := c.Instrument(ctx, inst)
+	if err != nil {
+		return err
+	}
+	ctVal, lot := num(spec.Value), num(spec.Lot)
+	if ctVal <= 0 || lot <= 0 {
+		return errors.New("OKX contract metadata unavailable")
+	}
+	wantSide := "long"
+	if p.Side == "SHORT" {
+		wantSide = "short"
+	}
+	var venueSize float64
+	var mode, posSide string
+	for _, r := range rows {
+		size := math.Abs(num(r.Pos))
+		if size == 0 {
+			continue
+		}
+		side := strings.ToLower(r.PosSide)
+		if side == "" || side == "net" {
+			if num(r.Pos) > 0 {
+				side = "long"
+			} else {
+				side = "short"
+			}
+		}
+		if side != wantSide {
+			continue
+		}
+		venueSize += size * ctVal
+		mode = r.MgnMode
+		if r.PosSide != "" && r.PosSide != "net" {
+			posSide = r.PosSide
+		}
+	}
+	if venueSize <= 0 {
+		return errors.New("venue position not found for local reduce")
+	}
+	tolerance := math.Max(p.Size*0.01, ctVal*lot/2)
+	if venueSize+tolerance < p.Size {
+		return errors.New("venue exposure below local reduce size")
+	}
+	contracts := math.Floor(p.Size/ctVal/lot+1e-9) * lot
+	if contracts <= 0 {
+		return errors.New("reduce size below one contract")
+	}
+	if min := num(spec.Minimum); min > 0 && contracts < min {
+		return errors.New("reduce size below exchange minimum")
+	}
+	if mode == "" {
+		mode = "isolated"
+	}
+	side := "sell"
+	if p.Side == "SHORT" {
+		side = "buy"
+	}
+	body := map[string]string{
+		"instId": inst, "tdMode": mode, "side": side,
+		"ordType": "market", "sz": strconv.FormatFloat(contracts, 'f', -1, 64), "reduceOnly": "true",
+	}
+	if posSide != "" {
+		body["posSide"] = posSide
+	}
+	if err := c.request(ctx, "POST", "/api/v5/trade/order", body, true, nil); err != nil {
+		return fmt.Errorf("OKX reduce position: %w", err)
+	}
+	return nil
+}
+
 // now is exposed for deterministic tests.
 func (c *Client) SetClock(f func() time.Time) { c.now = f }

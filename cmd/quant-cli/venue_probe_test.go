@@ -45,6 +45,10 @@ func (f *fakeVenue) CancelOrders(context.Context, string, []string) error {
 	f.mutations++
 	return nil
 }
+func (f *fakeVenue) ReducePosition(context.Context, models.Position) error {
+	f.mutations++
+	return nil
+}
 func (f *fakeVenue) ClosePosition(context.Context, models.Position) error {
 	f.mutations++
 	return nil

@@ -1,5 +1,29 @@
 package models
 
+// Regime defines the market regime type with compile-time safety.
+// All strategy and guardian regime checks must use these constants.
+type Regime string
+
+const (
+	RegimeBullTrend    Regime = "BULL_TREND"
+	RegimeBearTrend    Regime = "BEAR_TREND"
+	RegimeRangeGrid    Regime = "RANGE_GRID"
+	RegimeLowVol       Regime = "LOW_VOL"
+	RegimeHighVolPause Regime = "HIGH_VOL_PAUSE"
+)
+
+// Valid reports whether r is a known regime constant.
+func (r Regime) Valid() bool {
+	switch r {
+	case RegimeBullTrend, RegimeBearTrend, RegimeRangeGrid, RegimeLowVol, RegimeHighVolPause:
+		return true
+	}
+	return false
+}
+
+// IsHighVolPause is a convenience check for the volatility pause regime.
+func (r Regime) IsHighVolPause() bool { return r == RegimeHighVolPause }
+
 type Candle struct {
 	Timestamp int64   `json:"timestamp"`
 	Open      float64 `json:"open"`

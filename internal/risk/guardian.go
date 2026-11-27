@@ -4,6 +4,19 @@ import (
 	"math"
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
+
+	"github.com/shopspring/decimal"
+)
+
+var (
+	dZero      = decimal.Zero
+	dOne       = decimal.NewFromInt(1)
+	dHundred   = decimal.NewFromInt(100)
+	dEpsilon   = decimal.RequireFromString("0.000001")
+	dHalf      = decimal.RequireFromString("0.5")
+	dFriction  = decimal.RequireFromString("0.0014")
+	dMinSpread = decimal.NewFromInt(10)
+	dMaxSpread = decimal.NewFromInt(1000)
 )
 
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
@@ -59,16 +72,25 @@ func Evaluate(cfg config.Config, state models.SystemState, metrics models.DailyM
 	if prop.SLATRMult < 0.5 || prop.TPATRMult < prop.SLATRMult {
 		return reject("invalid stops")
 	}
-	d := snap.Indicators.ATR14 * prop.SLATRMult
-	tp := snap.Indicators.ATR14 * prop.TPATRMult
-	stop, target := snap.Price-d, snap.Price+tp
+
+	// Decimal arithmetic for stop/target calculation
+	dPrice := dec(snap.Price)
+	dATR := dec(snap.Indicators.ATR14)
+	dSLMult := dec(prop.SLATRMult)
+	dTPMult := dec(prop.TPATRMult)
+
+	d := dATR.Mul(dSLMult)
+	tp := dATR.Mul(dTPMult)
+	stop := dPrice.Sub(d)
+	target := dPrice.Add(tp)
 	if prop.ProposedAction == "OPEN_SHORT" {
-		stop, target = snap.Price+d, snap.Price-tp
+		stop = dPrice.Add(d)
+		target = dPrice.Sub(tp)
 	}
 
 	// Cost-Aware Gate: expected return must be at least 2.5x total estimated friction (0.14%)
-	expectedReturn := tp / snap.Price
-	if !CostAwareGate(expectedReturn, 0.0014) {
+	expectedReturn := tp.Div(dPrice)
+	if !CostAwareGate(number(expectedReturn), number(dFriction)) {
 		return reject("cost aware: expected return < 2.5x friction")
 	}
 
@@ -80,11 +102,26 @@ func Evaluate(cfg config.Config, state models.SystemState, metrics models.DailyM
 		return reject("drawdown throttling blocked risk")
 	}
 
-	notional := math.Min(snap.EquityUSDC*effectiveRiskPct/100/(d/snap.Price), snap.EquityUSDC*prop.Leverage)
-	if !finite(stop) || !finite(target) || !finite(notional) || stop <= 0 || target <= 0 || notional <= 0 {
+	// Decimal notional calculation: min(equity * effectiveRiskPct / 100 / (d/price), equity * leverage)
+	dEquity := dec(snap.EquityUSDC)
+	dEffRisk := dec(effectiveRiskPct)
+	dLeverage := dec(prop.Leverage)
+
+	riskNotional := dEquity.Mul(dEffRisk).Div(dHundred).Div(d.Div(dPrice))
+	levNotional := dEquity.Mul(dLeverage)
+	notional := riskNotional
+	if levNotional.LessThan(riskNotional) {
+		notional = levNotional
+	}
+
+	nStop := number(stop)
+	nTarget := number(target)
+	nNotional := number(notional)
+
+	if !finite(nStop) || !finite(nTarget) || !finite(nNotional) || nStop <= 0 || nTarget <= 0 || nNotional <= 0 {
 		return reject("invalid calculated order")
 	}
-	return models.ProposalResult{Approved: true, ExecutedAction: prop.ProposedAction, PositionSizeUSD: notional, StopLossPrice: stop, TakeProfitPrice: target}
+	return models.ProposalResult{Approved: true, ExecutedAction: prop.ProposedAction, PositionSizeUSD: nNotional, StopLossPrice: nStop, TakeProfitPrice: nTarget}
 }
 
 // ClampLeverage applies both the configured ceiling and the absolute ceiling.
@@ -97,14 +134,19 @@ func ClampLeverage(cfg config.Config, proposed float64) float64 {
 
 // MaxMarginAllocationGate verifies that total allocated margin does not exceed maxMarginPct of equity.
 func MaxMarginAllocationGate(currentAllocatedMargin, proposedMargin, equity, maxMarginPct float64) bool {
-	if equity <= 0 || maxMarginPct <= 0 {
+	dEquity := dec(equity)
+	dMaxPct := dec(maxMarginPct)
+
+	if dEquity.LessThanOrEqual(dZero) || dMaxPct.LessThanOrEqual(dZero) {
 		return false
 	}
-	limitRatio := maxMarginPct
-	if limitRatio > 1.0 {
-		limitRatio = limitRatio / 100.0
+	limitRatio := dMaxPct
+	if limitRatio.GreaterThan(dOne) {
+		limitRatio = limitRatio.Div(dHundred)
 	}
-	return (currentAllocatedMargin + proposedMargin) <= (equity*limitRatio + 1e-6)
+	total := dec(currentAllocatedMargin).Add(dec(proposedMargin))
+	limit := dEquity.Mul(limitRatio).Add(dEpsilon)
+	return total.LessThanOrEqual(limit)
 }
 
 // ApprovedDCASymbols contains the 5 homologated crypto assets approved for Structured DCA.
@@ -128,25 +170,34 @@ func IsApprovedDCASymbol(symbol string) bool {
 
 // DCAMarginGate enforces the strict 7.0% DCA margin budget ceiling and 3.5% per structure limit.
 func DCAMarginGate(currentDCAMargin, proposedMargin, equity, maxDCAMarginPct, maxPerStructurePct float64) bool {
-	if equity <= 0 || maxDCAMarginPct <= 0 || maxPerStructurePct <= 0 {
+	dEquity := dec(equity)
+	dDCA := dec(maxDCAMarginPct)
+	dStruct := dec(maxPerStructurePct)
+
+	if dEquity.LessThanOrEqual(dZero) || dDCA.LessThanOrEqual(dZero) || dStruct.LessThanOrEqual(dZero) {
 		return false
 	}
-	dcaLimitRatio := maxDCAMarginPct
-	if dcaLimitRatio > 1.0 {
-		dcaLimitRatio = dcaLimitRatio / 100.0
+	dcaLimitRatio := dDCA
+	if dcaLimitRatio.GreaterThan(dOne) {
+		dcaLimitRatio = dcaLimitRatio.Div(dHundred)
 	}
-	structLimitRatio := maxPerStructurePct
-	if structLimitRatio > 1.0 {
-		structLimitRatio = structLimitRatio / 100.0
+	structLimitRatio := dStruct
+	if structLimitRatio.GreaterThan(dOne) {
+		structLimitRatio = structLimitRatio.Div(dHundred)
 	}
 
+	dProposed := dec(proposedMargin)
+	dCurrent := dec(currentDCAMargin)
+
 	// 1. Structure sizing limit (max 3.5% per trade structure)
-	if proposedMargin > (equity*structLimitRatio + 1e-6) {
+	structLimit := dEquity.Mul(structLimitRatio).Add(dEpsilon)
+	if dProposed.GreaterThan(structLimit) {
 		return false
 	}
 
 	// 2. Aggregate DCA margin ceiling (max 7.0%)
-	if (currentDCAMargin + proposedMargin) > (equity*dcaLimitRatio + 1e-6) {
+	dcaLimit := dEquity.Mul(dcaLimitRatio).Add(dEpsilon)
+	if dCurrent.Add(dProposed).GreaterThan(dcaLimit) {
 		return false
 	}
 

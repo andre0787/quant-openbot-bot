@@ -69,6 +69,11 @@ type Venue interface {
 	// ClosePosition reduces exactly the local position size, never more, and
 	// refuses when the venue shows less exposure than the local ledger.
 	ClosePosition(context.Context, models.Position) error
+	// ReducePosition sends a reduce-only order for a fraction of the local
+	// position size. It is used for scale-out exits. The position passed must
+	// have Size set to the exact amount to reduce (not the full position).
+	// Refuses when the venue shows less exposure than the requested reduction.
+	ReducePosition(context.Context, models.Position) error
 }
 
 type Report struct {

@@ -13,11 +13,15 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/shopspring/decimal"
+
 	"quant-openbot-bot/internal/config"
 	"quant-openbot-bot/internal/models"
 	"quant-openbot-bot/internal/storage"
 	"quant-openbot-bot/internal/venues"
 )
+
+var dZero = decimal.Zero
 
 type Manager struct {
 	Venue   venues.Venue
@@ -139,7 +143,8 @@ func (m *Manager) Equity(ctx context.Context) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	if !finite(acct.Equity) || acct.Equity <= 0 {
+	dEquity := dec(acct.Equity)
+	if !finite(acct.Equity) || dEquity.LessThanOrEqual(dZero) {
 		return 0, errors.New("invalid venue equity")
 	}
 	return acct.Equity, nil
@@ -274,12 +279,20 @@ func (m *Manager) adopt(intent models.ExecutionIntent, order venues.Order, lever
 			side = "SHORT"
 		}
 	}
+	// Decimal arithmetic for notional and PnL
+	dSize := dec(order.FilledSize)
+	dPrice := dec(order.AveragePrice)
+	dFee := dec(order.Fee)
+
+	notional := number(dSize.Mul(dPrice))
+	realizedPnL := number(dFee.Abs().Neg())
+
 	now := m.now().UTC()
 	pos := models.Position{
 		ID: intent.ID, Symbol: intent.Symbol, Side: side,
 		EntryPrice: order.AveragePrice, Size: order.FilledSize,
-		NotionalUSD: order.FilledSize * order.AveragePrice, Leverage: leverage,
-		StopLoss: sl, TakeProfit: tp, RealizedPnL: -math.Abs(order.Fee),
+		NotionalUSD: notional, Leverage: leverage,
+		StopLoss: sl, TakeProfit: tp, RealizedPnL: realizedPnL,
 		Status: "OPEN", OpenedAt: now.Format(time.RFC3339Nano),
 	}
 	if err := m.Store.CommitPosition(pos, pos.RealizedPnL); err != nil {
@@ -501,8 +514,19 @@ func matches(p venues.Position, intent models.ExecutionIntent, order venues.Orde
 	if p.Side != wantSide {
 		return false
 	}
-	if order.FilledSize > 0 && math.Abs(p.Size-order.FilledSize) > math.Max(order.FilledSize*0.01, 1e-9) {
-		return false
+	// Decimal comparison for size matching with tolerance
+	dPosSize := dec(p.Size)
+	dFillSize := dec(order.FilledSize)
+	if dFillSize.GreaterThan(dZero) {
+		diff := dPosSize.Sub(dFillSize).Abs()
+		tolerance := dFillSize.Mul(dec(0.01))
+		minTol := dec(1e-9)
+		if tolerance.LessThan(minTol) {
+			tolerance = minTol
+		}
+		if diff.GreaterThan(tolerance) {
+			return false
+		}
 	}
 	return true
 }
@@ -527,11 +551,253 @@ func (m *Manager) CancelAll(ctx context.Context, symbol string) error {
 }
 
 func unrealized(p models.Position, price float64) float64 {
-	pnl := (price - p.EntryPrice) * p.Size
+	dPrice := dec(price)
+	dEntry := dec(p.EntryPrice)
+	dSize := dec(p.Size)
+
+	pnl := dPrice.Sub(dEntry).Mul(dSize)
 	if p.Side == "SHORT" {
-		pnl = -pnl
+		pnl = pnl.Neg()
 	}
-	return pnl
+	return number(pnl)
 }
 
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
+
+// positionExtended mirrors models.Position with additional fields for scale-out
+// and time-stop tracking. These fields are serialized via JSON but live outside
+// types.go to avoid conflicting with the parallel agent working on that file.
+type positionExtended struct {
+	models.Position
+	MaxHoldingHours    int       `json:"max_holding_hours,omitempty"`
+	ScaleOutDone       bool      `json:"scale_out_done,omitempty"`
+	BreakevenTriggered bool      `json:"breakeven_triggered,omitempty"`
+	Target1Price       float64   `json:"target_1_price,omitempty"`
+	EntryTime          time.Time `json:"entry_time,omitempty"`
+	Margin             float64   `json:"margin,omitempty"`
+	Notional           float64   `json:"notional,omitempty"`
+	FeeRate            float64   `json:"fee_rate,omitempty"`
+	Slippage           float64   `json:"slippage,omitempty"`
+	TickSize           float64   `json:"tick_size,omitempty"`
+	LotSize            float64   `json:"lot_size,omitempty"`
+	MinSize            float64   `json:"min_size,omitempty"`
+	AccruedFunding     float64   `json:"accrued_funding,omitempty"`
+}
+
+// ScaleOut sends a reduce-only order for a fraction of the local position.
+// After confirmed fill, it updates the local position proportionally and moves
+// the stop-loss to breakeven adjusted by costs if not already triggered.
+func (m *Manager) ScaleOut(ctx context.Context, symbol string, fraction float64, targetPrice float64) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	local, err := m.Store.GetOpenPosition(symbol)
+	if err != nil {
+		return err
+	}
+	if local == nil {
+		return errors.New("no open position to scale out")
+	}
+
+	dFraction := dec(fraction)
+	dOne := dec(1.0)
+	dZeroLocal := dec(0.0)
+	if dFraction.LessThanOrEqual(dZeroLocal) || dFraction.GreaterThanOrEqual(dOne) {
+		return fmt.Errorf("invalid scale-out fraction: %v", fraction)
+	}
+
+	dSize := dec(local.Size)
+	partialSize := dSize.Mul(dFraction)
+
+	ext := decodeExtended(local)
+	if ext.LotSize > 0 {
+		dLot := dec(ext.LotSize)
+		partialSize = partialSize.Div(dLot).Floor().Mul(dLot)
+	}
+
+	if ext.MinSize > 0 {
+		dMin := dec(ext.MinSize)
+		if partialSize.LessThan(dMin) {
+			return fmt.Errorf("partial size %.8f below minimum %.8f", number(partialSize), ext.MinSize)
+		}
+		remaining := dSize.Sub(partialSize)
+		if remaining.LessThan(dMin) {
+			return fmt.Errorf("remaining size %.8f below minimum %.8f", number(remaining), ext.MinSize)
+		}
+	}
+
+	if !partialSize.IsPositive() {
+		return errors.New("computed partial size is zero")
+	}
+
+	clientID := m.clientID()
+	intent := models.ExecutionIntent{
+		ID: clientID, Venue: m.Venue.Name(), Symbol: symbol, Kind: "SCALE_OUT",
+		ClientID: clientID, Status: "PENDING",
+		Proposal:  models.AgentProposal{Symbol: symbol, ProposedAction: "SCALE_OUT"},
+		CreatedAt: m.now().UTC().Format(time.RFC3339Nano), UpdatedAt: m.now().UTC().Format(time.RFC3339Nano),
+	}
+	if err := m.Store.SaveIntent(intent); err != nil {
+		return fmt.Errorf("save scale-out intent: %w", err)
+	}
+
+	reducePos := *local
+	reducePos.Size = number(partialSize)
+
+	sendErr := m.Venue.ReducePosition(ctx, reducePos)
+	if sendErr != nil {
+		if uErr := m.updateIntent(intent, "REJECTED", "", sendErr.Error()); uErr != nil {
+			log.Printf("updateIntent REJECTED %s: %v", intent.ID, uErr)
+		}
+		return fmt.Errorf("venue reduce failed: %w", sendErr)
+	}
+
+	if uErr := m.updateIntent(intent, "ACK", "", ""); uErr != nil {
+		return fmt.Errorf("record ack intent: %w", uErr)
+	}
+
+	deadline := m.now().Add(m.Timeout)
+	for {
+		acct, acctErr := m.Venue.Account(ctx)
+		if acctErr != nil {
+			return fmt.Errorf("post-scale account query: %w", acctErr)
+		}
+		var venueSize float64
+		for _, vp := range acct.Positions {
+			if vp.Symbol == symbol && vp.Side == local.Side && vp.Size > 0 {
+				venueSize += vp.Size
+			}
+		}
+		expectedRemaining := number(dSize.Sub(partialSize))
+		tolerance := math.Max(expectedRemaining*0.02, 1e-9)
+		if venueSize <= expectedRemaining+tolerance && venueSize >= expectedRemaining-tolerance {
+			break
+		}
+		if m.now().After(deadline) {
+			if uErr := m.updateIntent(intent, "UNKNOWN", "", "scale-out confirmation timeout"); uErr != nil {
+				log.Printf("updateIntent UNKNOWN %s: %v", intent.ID, uErr)
+			}
+			m.setBlocked("scale-out confirmation timeout")
+			return errors.New("scale-out confirmation timeout")
+		}
+		if sErr := sleepWithContext(ctx, m.Poll); sErr != nil {
+			return sErr
+		}
+	}
+
+	dMargin := dec(ext.Margin)
+	dNotional := dec(ext.Notional)
+	dAccrued := dec(ext.AccruedFunding)
+	fracReduced := partialSize.Div(dSize)
+	fracRemaining := dOne.Sub(fracReduced)
+
+	updated := *local
+	updated.Size = number(dSize.Sub(partialSize))
+
+	if !ext.BreakevenTriggered {
+		be := computeBreakeven(ext, ext.FeeRate, ext.Slippage)
+		if be > 0 {
+			updated.StopLoss = be
+		}
+	}
+	ext.ScaleOutDone = true
+	ext.BreakevenTriggered = true
+	ext.Margin = number(dMargin.Mul(fracRemaining))
+	ext.Notional = number(dNotional.Mul(fracRemaining))
+	ext.AccruedFunding = number(dAccrued.Mul(fracRemaining))
+
+	if err := m.Store.UpsertPosition(updated); err != nil {
+		return fmt.Errorf("update position after scale-out: %w", err)
+	}
+
+	if uErr := m.updateIntent(intent, "FILLED", "", ""); uErr != nil {
+		return fmt.Errorf("record filled intent: %w", uErr)
+	}
+	m.clearBlocked()
+	return nil
+}
+
+// CheckTimeStops returns positions whose holding duration exceeds MaxHoldingHours.
+// It does NOT close them — the caller decides whether to exit. This is a fail-safe
+// signal method only. Positions without MaxHoldingHours set are ignored.
+func (m *Manager) CheckTimeStops(_ context.Context, symbol string) ([]models.Position, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	local, err := m.Store.GetOpenPosition(symbol)
+	if err != nil {
+		return nil, err
+	}
+	if local == nil {
+		return nil, nil
+	}
+
+	ext := decodeExtended(local)
+	if ext.MaxHoldingHours <= 0 {
+		return nil, nil
+	}
+
+	entryTime := ext.EntryTime
+	if entryTime.IsZero() {
+		if t, pErr := time.Parse(time.RFC3339Nano, local.OpenedAt); pErr == nil {
+			entryTime = t
+		} else {
+			return nil, nil
+		}
+	}
+
+	elapsed := m.now().UTC().Sub(entryTime)
+	if elapsed >= time.Duration(ext.MaxHoldingHours)*time.Hour {
+		return []models.Position{*local}, nil
+	}
+	return nil, nil
+}
+
+// decodeExtended extracts extended fields from a Position's JSON representation.
+func decodeExtended(p *models.Position) positionExtended {
+	ext := positionExtended{Position: *p}
+	b, err := json.Marshal(p)
+	if err == nil {
+		_ = json.Unmarshal(b, &ext)
+	}
+	return ext
+}
+
+// computeBreakeven calculates the breakeven price adjusted for fees, slippage
+// and accrued funding, matching the papertrader's breakEven function.
+func computeBreakeven(ext positionExtended, feeRate, slippage float64) float64 {
+	if ext.EntryPrice <= 0 || ext.Size <= 0 {
+		return 0
+	}
+	sign := dec(1)
+	if ext.Side == "SHORT" {
+		sign = dec(-1)
+	}
+	tick := dec(ext.TickSize)
+	if tick.IsZero() {
+		tick = dec(1)
+	}
+	dEntry := dec(ext.EntryPrice)
+	dFee := dec(feeRate)
+	dSlip := dec(slippage)
+	dFundingPerUnit := dec(ext.AccruedFunding).Div(dec(ext.Size))
+
+	neededFill := dEntry.Mul(dec(1).Add(dFee.Mul(sign))).
+		Sub(dFundingPerUnit.Mul(sign)).
+		Div(dec(1).Sub(dFee.Mul(sign)))
+
+	if ext.Side == "LONG" {
+		neededFill = neededFill.Div(tick).Ceil().Mul(tick)
+	} else {
+		neededFill = neededFill.Div(tick).Floor().Mul(tick)
+	}
+
+	mark := neededFill.Div(dec(1).Sub(dSlip.Mul(sign)))
+
+	if ext.Side == "LONG" {
+		mark = mark.Div(tick).Ceil().Mul(tick)
+	} else {
+		mark = mark.Div(tick).Floor().Mul(tick)
+	}
+	return number(mark)
+}

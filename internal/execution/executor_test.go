@@ -112,6 +112,30 @@ func (f *fakeVenue) CancelOrders(_ context.Context, _ string, clientIDs []string
 	return nil
 }
 
+// ReducePosition sends a reduce-only order for a fraction of the local position.
+func (f *fakeVenue) ReducePosition(_ context.Context, p models.Position) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if p.Size <= 0 {
+		return errors.New("invalid reduce size")
+	}
+	for i, vp := range f.positions {
+		if vp.Symbol != p.Symbol || vp.Side != p.Side {
+			continue
+		}
+		if vp.Size+1e-9 < p.Size {
+			return errors.New("venue exposure below requested reduction")
+		}
+		if remaining := vp.Size - p.Size; remaining > 1e-9 {
+			f.positions[i].Size = remaining
+		} else {
+			f.positions = append(f.positions[:i], f.positions[i+1:]...)
+		}
+		return nil
+	}
+	return errors.New("venue position not found for reduce")
+}
+
 // ClosePosition refuses anything that the ledger did not record, exactly like
 // the real adapters.
 func (f *fakeVenue) ClosePosition(_ context.Context, p models.Position) error {
