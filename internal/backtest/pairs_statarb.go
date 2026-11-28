@@ -45,16 +45,16 @@ type PairsStatArbConfig struct {
 func DefaultPairsStatArbConfig() PairsStatArbConfig {
 	return PairsStatArbConfig{
 		LookbackH:     72,
-		ZEntry:        1.8,
+		ZEntry:        2.2,
 		ZExit:         0.2,
 		ZStop:         3.5,
 		MaxHoldH:      48,
 		MinBeta:       0.2,
 		MaxBeta:       3.0,
-		MinCorr:       0.55,
+		MinCorr:       0.65,
 		NotionalLeg:   60.0,
-		MaxPairsOpen:  6,
-		FeeRate:       0.0,
+		MaxPairsOpen:  4,
+		FeeRate:       0.001,
 		Slippage:      0.0002,
 		InitialEquity: 1000.0,
 	}

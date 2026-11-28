@@ -25,10 +25,10 @@ type RegimeMRConfig struct {
 func DefaultRegimeMRConfig() RegimeMRConfig {
 	return RegimeMRConfig{
 		BBPeriod:  20,
-		BBMult:    2.0,
+		BBMult:    2.2,
 		RSIPeriod: 14,
-		RSILow:    32.0,
-		RSIHigh:   68.0,
+		RSILow:    28.0,
+		RSIHigh:   72.0,
 		ADXPeriod: 14,
 		ADXMax:    22.0,
 		ATRPeriod: 14,

@@ -34,13 +34,15 @@ type Signal struct {
 	Data       map[string]string `json:"data"`
 }
 type Sender struct {
-	mu       sync.Mutex
-	url      string
-	secret   []byte
-	client   *http.Client
-	store    PendingSignalStore
-	lastSent map[string]time.Time
-	now      func() time.Time
+	mu         sync.Mutex
+	url        string
+	secret     []byte
+	client     *http.Client
+	store      PendingSignalStore
+	lastSent   map[string]time.Time
+	lastBody   map[string][]byte // cached signal body for retry with same delivery ID
+	lastDelID  map[string]string // cached delivery ID for retry
+	now        func() time.Time
 }
 
 func New(endpoint string, secret []byte) (*Sender, error) {
@@ -48,7 +50,7 @@ func New(endpoint string, secret []byte) (*Sender, error) {
 	if err != nil || u.Scheme != "https" || u.Host != "signal.openbot.run" || u.User != nil || len(secret) < 16 {
 		return nil, errors.New("invalid OpenBot webhook configuration")
 	}
-	return &Sender{url: endpoint, secret: append([]byte(nil), secret...), client: &http.Client{Timeout: 5 * time.Second}, lastSent: make(map[string]time.Time), now: time.Now}, nil
+	return &Sender{url: endpoint, secret: append([]byte(nil), secret...), client: &http.Client{Timeout: 5 * time.Second}, lastSent: make(map[string]time.Time), lastBody: make(map[string][]byte), lastDelID: make(map[string]string), now: time.Now}, nil
 }
 
 // SetStore enables durable signal persistence. Without a store, signals are
@@ -67,8 +69,8 @@ func (s *Sender) Send(ctx context.Context, symbol, reason string) error {
 	defer s.mu.Unlock()
 	now := s.now().UTC()
 
-	// Check cooldown
-	if reason == "" || now.Sub(s.lastSent[symbol+reason]) < 30*time.Minute {
+	// Check cooldown. Empty reason bypasses debounce (used for explicit retries).
+	if reason != "" && now.Sub(s.lastSent[symbol+reason]) < 30*time.Minute {
 		return nil
 	}
 
@@ -88,6 +90,14 @@ func (s *Sender) Send(ctx context.Context, symbol, reason string) error {
 		}
 	}
 
+	// For explicit retries (reason==""), reuse cached body from the original send
+	// so the delivery ID stays identical. Cache is keyed by symbol alone.
+	if reason == "" && s.lastBody[symbol] != nil {
+		body = s.lastBody[symbol]
+		deliveryID = s.lastDelID[symbol]
+		signalID = deliveryID
+	}
+
 	// Create new signal if none pending
 	if body == nil {
 		sig := Signal{Type: "quant.signal", OccurredAt: now.Format(time.RFC3339Nano), Data: map[string]string{"symbol": symbol, "reason": reason}}
@@ -99,6 +109,10 @@ func (s *Sender) Send(ctx context.Context, symbol, reason string) error {
 		digest := sha256.Sum256(body)
 		deliveryID = "quant-" + hex.EncodeToString(digest[:])
 		signalID = deliveryID
+
+		// Cache by symbol for potential retry with empty reason
+		s.lastBody[symbol] = body
+		s.lastDelID[symbol] = deliveryID
 
 		// Persist before sending
 		if s.store != nil {
@@ -132,6 +146,9 @@ func (s *Sender) Send(ctx context.Context, symbol, reason string) error {
 	}
 	defer resp.Body.Close()
 	io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
+
+	// Update cooldown regardless of success/failure to prevent duplicate sends.
+	s.lastSent[symbol+reason] = now
 
 	if resp.StatusCode != 200 && resp.StatusCode != 202 {
 		if s.store != nil {

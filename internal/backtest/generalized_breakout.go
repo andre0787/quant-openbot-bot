@@ -2,6 +2,7 @@ package backtest
 
 import (
 	"context"
+	"fmt"
 	"math"
 
 	"github.com/shopspring/decimal"
@@ -38,6 +39,21 @@ type GeneralizedBreakoutConfig struct {
 	BreakevenR float64
 	// TakeProfitR is the R-multiple for full exit.
 	TakeProfitR float64
+	// MinVolumeZScore is the minimum volume z-score for entry confirmation.
+	// Breakouts without volume are filtered as fake-outs. Default 1.0.
+	MinVolumeZScore float64
+	// RequireSqueeze enables TTM Squeeze pre-condition: squeeze must have been
+	// ON for >= MinSqueezeBars before breakout is considered valid.
+	RequireSqueeze bool
+	// MinSqueezeBars is the minimum consecutive squeeze-on bars required before
+	// a breakout signal when RequireSqueeze is true. Default 6.
+	MinSqueezeBars int
+	// TimeStopBars is the maximum number of bars to hold a position. If held
+	// >= TimeStopBars and unrealized profit < 0.5R, force exit. Default 48.
+	TimeStopBars int
+	// ScaleOutR is the R-multiple at which 50% of the position is closed and
+	// the stop is moved to breakeven for the remainder. Default 1.5.
+	ScaleOutR float64
 }
 
 // InstrumentProfile describes an asset's characteristics for adaptive
@@ -61,15 +77,20 @@ type InstrumentProfile struct {
 // from the SOL Especialista strategy parameters.
 func DefaultGeneralizedBreakoutConfig() GeneralizedBreakoutConfig {
 	return GeneralizedBreakoutConfig{
-		EntryLookback: 20,
-		PullbackEMA:   21,
-		TrendEMA:      200,
-		ATRMult:       3.0,
-		MinATRPct:     0.5,
-		MaxATRPct:     8.0,
-		AllowShort:    true,
-		BreakevenR:    1.1,
-		TakeProfitR:   2.0,
+		EntryLookback:   20,
+		PullbackEMA:     21,
+		TrendEMA:        200,
+		ATRMult:         3.0,
+		MinATRPct:       0.8,
+		MaxATRPct:       8.0,
+		AllowShort:      true,
+		BreakevenR:      1.1,
+		TakeProfitR:     2.0,
+		MinVolumeZScore: 1.0,
+		RequireSqueeze:  false,
+		MinSqueezeBars:  6,
+		TimeStopBars:    48,
+		ScaleOutR:       1.5,
 	}
 }
 
@@ -192,6 +213,15 @@ func GeneralizedBreakoutSignals(ctx context.Context, symbol string, bars []model
 	if cfg.MaxATRPct <= 0 {
 		cfg.MaxATRPct = 8.0
 	}
+	if cfg.TimeStopBars <= 0 {
+		cfg.TimeStopBars = 48
+	}
+	if cfg.ScaleOutR <= 0 {
+		cfg.ScaleOutR = 1.5
+	}
+	if cfg.MinSqueezeBars <= 0 {
+		cfg.MinSqueezeBars = 6
+	}
 
 	cl := closes(bars)
 	atr := atrSeries(bars, 14)
@@ -206,7 +236,22 @@ func GeneralizedBreakoutSignals(ctx context.Context, symbol string, bars []model
 
 	prevHigh, prevLow := priorExtremes(bars, cfg.EntryLookback)
 
+	// Volume z-score series for entry confirmation (P5-1).
+	volZ := volumeZScoreSeries(bars, 20)
+
+	// Squeeze series for optional pre-condition filter (P5-1).
+	var squeezeOn []bool
+	if cfg.RequireSqueeze {
+		squeezeOn, _ = squeezeSeries(bars, 20, 2.0, 20, 1.5)
+	}
+
 	side := 0
+	entryBar := 0
+	entryPrice := 0.0
+	entryATR := 0.0
+	scaledOut := false
+	consecutiveSqueeze := 0
+
 	for i := range bars {
 		if ctx.Err() != nil {
 			break
@@ -214,6 +259,15 @@ func GeneralizedBreakoutSignals(ctx context.Context, symbol string, bars []model
 		if i < cfg.EntryLookback || math.IsNaN(trendEMA[i]) || math.IsNaN(pullbackEMA[i]) ||
 			math.IsNaN(prevHigh[i]) || math.IsNaN(atr[i]) {
 			continue
+		}
+
+		// Track consecutive squeeze-on bars when squeeze filter is active.
+		if cfg.RequireSqueeze && i < len(squeezeOn) {
+			if squeezeOn[i] {
+				consecutiveSqueeze++
+			} else {
+				consecutiveSqueeze = 0
+			}
 		}
 
 		// Use decimal for financial threshold comparisons.
@@ -226,8 +280,37 @@ func GeneralizedBreakoutSignals(ctx context.Context, symbol string, bars []model
 		belowTrend := priceDec.LessThan(trendDec)
 		volOK := atrPct[i] >= cfg.MinATRPct && atrPct[i] <= cfg.MaxATRPct
 
-		longOK := volOK && aboveTrend
-		shortOK := cfg.AllowShort && volOK && belowTrend
+		// Volume z-score filter: require minimum volume confirmation.
+		volZOK := volZ[i] >= cfg.MinVolumeZScore
+
+		// Squeeze filter: require sufficient compression before breakout.
+		squeezeOK := true
+		if cfg.RequireSqueeze {
+			// Valid if squeeze was ON for >= MinSqueezeBars at some point recently
+			// (within last MinSqueezeBars+5 bars) and just turned OFF, OR currently ON.
+			recentSqueeze := false
+			lookbackEnd := i
+			lookbackStart := i - cfg.MinSqueezeBars - 5
+			if lookbackStart < 0 {
+				lookbackStart = 0
+			}
+			runCount := 0
+			for j := lookbackStart; j <= lookbackEnd; j++ {
+				if j < len(squeezeOn) && squeezeOn[j] {
+					runCount++
+					if runCount >= cfg.MinSqueezeBars {
+						recentSqueeze = true
+						break
+					}
+				} else {
+					runCount = 0
+				}
+			}
+			squeezeOK = recentSqueeze
+		}
+
+		longOK := volOK && aboveTrend && volZOK && squeezeOK
+		shortOK := cfg.AllowShort && volOK && belowTrend && volZOK && squeezeOK
 
 		// Pullback confirmation: price touched EMA21 and bounced.
 		lowDec := decimal.NewFromFloat(bars[i].Low)
@@ -245,29 +328,82 @@ func GeneralizedBreakoutSignals(ctx context.Context, symbol string, bars []model
 		case 0:
 			if longOK && (longBreakout || longPullback) {
 				side = 1
+				entryBar = i
+				entryPrice = cl[i]
+				entryATR = atr[i]
+				scaledOut = false
 			} else if shortOK && (shortBreakout || shortPullback) {
 				side = -1
+				entryBar = i
+				entryPrice = cl[i]
+				entryATR = atr[i]
+				scaledOut = false
 			}
 		case 1:
+			// Time-stop: exit if held >= TimeStopBars and profit < 0.5R.
+			held := i - entryBar
+			if held >= cfg.TimeStopBars && entryATR > 0 {
+				rMultiple := (cl[i] - entryPrice) / entryATR
+				if rMultiple < 0.5 {
+					side = 0
+					break
+				}
+			}
+			// Scale-out: mark 50% closed at ScaleOutR, move stop to breakeven.
+			if !scaledOut && entryATR > 0 {
+				rMultiple := (cl[i] - entryPrice) / entryATR
+				if rMultiple >= cfg.ScaleOutR {
+					scaledOut = true
+				}
+			}
 			// Exit on trend flip or opposite breakout.
 			if !aboveTrend || priceDec.LessThan(prevLowDec) {
 				side = 0
 				if shortOK && shortBreakout {
 					side = -1
+					entryBar = i
+					entryPrice = cl[i]
+					entryATR = atr[i]
+					scaledOut = false
 				}
 			}
 		case -1:
+			// Time-stop: exit if held >= TimeStopBars and profit < 0.5R.
+			held := i - entryBar
+			if held >= cfg.TimeStopBars && entryATR > 0 {
+				rMultiple := (entryPrice - cl[i]) / entryATR
+				if rMultiple < 0.5 {
+					side = 0
+					break
+				}
+			}
+			// Scale-out: mark 50% closed at ScaleOutR, move stop to breakeven.
+			if !scaledOut && entryATR > 0 {
+				rMultiple := (entryPrice - cl[i]) / entryATR
+				if rMultiple >= cfg.ScaleOutR {
+					scaledOut = true
+				}
+			}
 			if !belowTrend || priceDec.GreaterThan(prevHighDec) {
 				side = 0
 				if longOK && longBreakout {
 					side = 1
+					entryBar = i
+					entryPrice = cl[i]
+					entryATR = atr[i]
+					scaledOut = false
 				}
 			}
 		}
 
 		out.Target[i] = side
 		if side != 0 {
-			out.Stop[i] = clampStopFrac(atrFraction(cl[i], atr[i]) * cfg.ATRMult)
+			stopMult := cfg.ATRMult
+			// After scale-out, move stop to breakeven (0 ATR distance).
+			if scaledOut {
+				stopMult = 0.0
+			}
+			out.Stop[i] = clampStopFrac(atrFraction(cl[i], atr[i]) * stopMult)
 			// Score: breakout strength normalized by volatility.
 			atrPctSafe := math.Max(atrPct[i]/100, 1e-9)
 			if side > 0 {
@@ -278,4 +414,34 @@ func GeneralizedBreakoutSignals(ctx context.Context, symbol string, bars []model
 		}
 	}
 	return out
+}
+
+// GeneralizedBreakoutStrategy wraps GeneralizedBreakoutSignals to implement the
+// Strategy interface for use in the backtest pipeline. It converts SymbolSignals
+// output into a Plan compatible with the simulator.
+type GeneralizedBreakoutStrategy struct {
+	Cfg    GeneralizedBreakoutConfig
+	Symbol string // optional; defaults to "UNKNOWN" if empty
+}
+
+func (s *GeneralizedBreakoutStrategy) Name() string {
+	return fmt.Sprintf("gen_breakout_lb%d_atr%.1f", s.Cfg.EntryLookback, s.Cfg.ATRMult)
+}
+
+// Plan generates a trading plan by running GeneralizedBreakoutSignals and
+// converting the resulting SymbolSignals into a Plan.
+func (s *GeneralizedBreakoutStrategy) Plan(bars []models.Candle) Plan {
+	sym := s.Symbol
+	if sym == "" {
+		sym = "UNKNOWN"
+	}
+	sig := GeneralizedBreakoutSignals(context.Background(), sym, bars, s.Cfg)
+	n := len(bars)
+	p := Plan{Name: s.Name(), Target: sig.Target, StopFrac: make([]float64, n)}
+	for i := 0; i < n; i++ {
+		if sig.Stop[i] > 0 {
+			p.StopFrac[i] = clampStopFrac(sig.Stop[i])
+		}
+	}
+	return p
 }

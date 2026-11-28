@@ -15,7 +15,7 @@
         {{if $snap.KillSwitchActive}}
           Novas entradas estão suspensas.
         {{else}}
-          Modo {{if eq $snap.ExecutionMode "paper"}}Simulação local{{else if $snap.ExecutionMode}}{{$snap.ExecutionMode}}{{else}}inicializando{{end}} · Teto de alavancagem {{printf "%.1f" $snap.MaxLeverage}}x
+          Modo {{if eq $snap.ExecutionMode "paper"}}Simulação local{{else if $snap.ExecutionMode}}{{$snap.ExecutionMode}}{{else}}inicializando{{end}} · Teto de alavancagem {{printf "%.1f" (dec $snap.MaxLeverage)}}x
         {{end}}
       </span>
     </div>
@@ -48,22 +48,22 @@
       <span class="kpi-title">Capital Total</span>
       <span class="kpi-badge badge-blue">{{if eq $snap.ExecutionMode "paper"}}Simulação local{{else}}{{$snap.ExecutionMode}}{{end}}</span>
     </div>
-    <div class="kpi-value text-emerald">${{printf "%.2f" $snap.EquityUSDC}}</div>
-    <div class="kpi-footer">Teto de risco de {{printf "%.2f" $snap.MaxRiskPct}}% por operação</div>
+    <div class="kpi-value text-emerald">${{printf "%.2f" (dec $snap.EquityUSDC)}}</div>
+    <div class="kpi-footer">Teto de risco de {{printf "%.2f" (dec $snap.MaxRiskPct)}}% por operação</div>
   </div>
 
   <div class="card kpi-card">
     <div class="kpi-header">
       <span class="kpi-title">Drawdown Diário</span>
-      <span class="kpi-badge {{if gt $snap.DailyDrawdownPct 2.0}}badge-danger{{else if gt $snap.DailyDrawdownPct 1.0}}badge-warning{{else}}badge-success{{end}}">
-        Limite {{printf "%.2f" $snap.MaxDailyDDPct}}%
+      <span class="kpi-badge {{if gt (dec $snap.DailyDrawdownPct) 2.0}}badge-danger{{else if gt (dec $snap.DailyDrawdownPct) 1.0}}badge-warning{{else}}badge-success{{end}}">
+        Limite {{printf "%.2f" (dec $snap.MaxDailyDDPct)}}%
       </span>
     </div>
-    <div class="kpi-value {{if gt $snap.DailyDrawdownPct 2.0}}text-rose{{else}}text-slate{{end}}">
-      {{printf "%.2f" $snap.DailyDrawdownPct}}%
+    <div class="kpi-value {{if gt (dec $snap.DailyDrawdownPct) 2.0}}text-rose{{else}}text-slate{{end}}">
+      {{printf "%.2f" (dec $snap.DailyDrawdownPct)}}%
     </div>
     <div class="progress-bar-bg">
-      <div class="progress-bar-fill" style="width: {{if gt $snap.DailyDrawdownPct 3.0}}100{{else if gt $snap.DailyDrawdownPct 2.0}}80{{else if gt $snap.DailyDrawdownPct 1.0}}50{{else if gt $snap.DailyDrawdownPct 0.0}}25{{else}}0{{end}}%;"></div>
+      <div class="progress-bar-fill" style="width: {{if gt (dec $snap.DailyDrawdownPct) 3.0}}100{{else if gt (dec $snap.DailyDrawdownPct) 2.0}}80{{else if gt (dec $snap.DailyDrawdownPct) 1.0}}50{{else if gt (dec $snap.DailyDrawdownPct) 0.0}}25{{else}}0{{end}}%;"></div>
     </div>
   </div>
 
@@ -93,11 +93,11 @@
       <span class="kpi-title">Ativo Primário</span>
       <span class="kpi-badge badge-purple">{{$snap.Symbol}}</span>
     </div>
-    <div class="kpi-value text-slate">${{printf "%.2f" $snap.Price}}</div>
+    <div class="kpi-value text-slate">${{printf "%.2f" (dec $snap.Price)}}</div>
     <div class="kpi-indicators mt-1">
       <div class="indicator-item">
         <span class="ind-name">Funding 8h</span>
-        <span class="ind-val {{if gt $snap.FundingRate8hPct 0.05}}text-rose{{else}}text-emerald{{end}}">{{printf "%.4f" $snap.FundingRate8hPct}}%</span>
+        <span class="ind-val {{if gt (dec $snap.FundingRate8hPct) 0.05}}text-rose{{else}}text-emerald{{end}}">{{printf "%.4f" (dec $snap.FundingRate8hPct)}}%</span>
       </div>
       <div class="indicator-item">
         <span class="ind-name">Fonte Feed</span>
@@ -131,16 +131,16 @@
         <div class="slot-body">
           <div class="slot-asset">{{.Symbol}}</div>
           <div class="slot-meta">
-            <div><span>Entrada:</span> <strong>${{printf "%.4f" .EntryPrice}}</strong></div>
-            <div><span>Tamanho:</span> <strong>{{printf "%.4f" .Size}}</strong></div>
-            <div><span>Notional:</span> <strong>${{printf "%.2f" .NotionalUSD}}</strong></div>
-            <div><span>Alavancagem:</span> <strong>{{printf "%.1f" .Leverage}}x</strong></div>
-            <div><span>Stop Loss:</span> <strong class="text-rose">${{printf "%.4f" .StopLoss}}</strong></div>
-            <div><span>Take Profit:</span> <strong class="text-emerald">${{printf "%.4f" .TakeProfit}}</strong></div>
+            <div><span>Entrada:</span> <strong>${{printf "%.4f" (dec .EntryPrice)}}</strong></div>
+            <div><span>Tamanho:</span> <strong>{{printf "%.4f" (dec .Size)}}</strong></div>
+            <div><span>Notional:</span> <strong>${{printf "%.2f" (dec .NotionalUSD)}}</strong></div>
+            <div><span>Alavancagem:</span> <strong>{{printf "%.1f" (dec .Leverage)}}x</strong></div>
+            <div><span>Stop Loss:</span> <strong class="text-rose">${{printf "%.4f" (dec .StopLoss)}}</strong></div>
+            <div><span>Take Profit:</span> <strong class="text-emerald">${{printf "%.4f" (dec .TakeProfit)}}</strong></div>
           </div>
           <div class="slot-pnl {{if ge .UnrealizedPnL 0.0}}pnl-pos{{else}}pnl-neg{{end}}">
             <span>PnL Não Realizado:</span>
-            <strong>{{if ge .UnrealizedPnL 0.0}}+{{end}}${{printf "%.2f" .UnrealizedPnL}}</strong>
+            <strong>{{if ge (dec .UnrealizedPnL) 0.0}}+{{end}}${{printf "%.2f" (dec .UnrealizedPnL)}}</strong>
           </div>
         </div>
       {{else}}
@@ -276,7 +276,7 @@
             {{range .Levels}}
             <tr>
               <td><span class="badge {{if eq .Side "BUY"}}badge-success{{else}}badge-danger{{end}}">{{.Side}}</span></td>
-              <td>${{printf "%.4f" .Price}}</td>
+              <td>${{printf "%.4f" (dec .Price)}}</td>
               <td>
                 {{if .Consumed}}
                   <span class="badge badge-neutral">Consumido</span>

@@ -68,7 +68,7 @@ func TestGeneralizedBreakoutSignals_Uptrend(t *testing.T) {
 			High:      price + 2.0,
 			Low:       price - 0.5,
 			Close:     price + 1.5,
-			Volume:    1000,
+			Volume:    1000 + float64(i%7)*200, // varied volume for z-score filter
 		}
 	}
 
@@ -76,6 +76,7 @@ func TestGeneralizedBreakoutSignals_Uptrend(t *testing.T) {
 	cfg.EntryLookback = 10
 	cfg.PullbackEMA = 10
 	cfg.TrendEMA = 50
+	cfg.MinVolumeZScore = -999 // disable volume filter for this unit test
 
 	sig := GeneralizedBreakoutSignals(ctx, "TEST-USDT", bars, cfg)
 	if len(sig.Target) != len(bars) {

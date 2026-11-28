@@ -18,6 +18,17 @@ import (
 //go:embed templates/index.html static/*
 var files embed.FS
 
+// gate2PromoteRequest is the JSON payload for POST /api/v1/gate2/promote.
+type gate2PromoteRequest struct {
+	StrategyID    string                  `json:"strategy_id"`
+	PaperState    models.SystemState      `json:"paper_state"`
+	LiveState     models.SystemState      `json:"live_state"`
+	Executions    []models.ExecutionRecord `json:"executions"`
+	Violations    []models.RiskViolation   `json:"violations"`
+	PaperCurve    []models.DailyReturn     `json:"paper_curve"`
+	BacktestCurve []models.DailyReturn     `json:"backtest_curve"`
+}
+
 func New(o *engine.Orchestrator) http.Handler {
 	return NewWithMonitor(o, func() monitor.Snapshot { return monitor.Snapshot{} })
 }
@@ -26,8 +37,22 @@ func NewWithMonitor(o *engine.Orchestrator, scan func() monitor.Snapshot) http.H
 	return NewWithPaperHistory(o, scan, "")
 }
 
+// decFmt safely formats a decimal.Decimal for templates. Zero-value decimals
+// (nil internal big.Int) return 0.0 instead of panicking with printf.
+func decFmt(d interface{ Float64() (float64, bool) }) float64 {
+	if d == nil {
+		return 0
+	}
+	f, ok := d.Float64()
+	if !ok {
+		return 0
+	}
+	return f
+}
+
 func NewWithPaperHistory(o *engine.Orchestrator, scan func() monitor.Snapshot, paperPath string) http.Handler {
-	t := template.Must(template.ParseFS(files, "templates/index.html"))
+	funcMap := template.FuncMap{"dec": decFmt}
+	t := template.Must(template.New("").Funcs(funcMap).ParseFS(files, "templates/index.html"))
 	type page struct {
 		Snapshot         models.MarketSnapshot
 		Decisions        []models.AgentDecisionRecord
@@ -136,6 +161,37 @@ func NewWithPaperHistory(o *engine.Orchestrator, scan func() monitor.Snapshot, p
 			return
 		}
 		write(w, map[string]bool{"kill_switch_active": true})
+	})
+	// Gate 2 (Paper → Live) promotion validation endpoint — AGENTS.md §5.
+	mux.HandleFunc("POST /api/v1/gate2/promote", func(w http.ResponseWriter, r *http.Request) {
+		if !allowed(r) {
+			http.Error(w, "forbidden", 403)
+			return
+		}
+		defer r.Body.Close()
+		dec := json.NewDecoder(io.LimitReader(r.Body, 65536))
+		dec.DisallowUnknownFields()
+		var req gate2PromoteRequest
+		if dec.Decode(&req) != nil {
+			http.Error(w, "invalid JSON", 400)
+			return
+		}
+		validator := engine.NewGate2Validator()
+		result, err := validator.PromoteToLive(
+			r.Context(),
+			req.StrategyID,
+			req.PaperState,
+			req.LiveState,
+			req.Executions,
+			req.Violations,
+			req.PaperCurve,
+			req.BacktestCurve,
+		)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		write(w, result)
 	})
 	return mux
 }

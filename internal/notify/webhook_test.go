@@ -47,15 +47,16 @@ func TestSignedRetryAndDebounce(t *testing.T) {
 	if err = sender.Send(context.Background(), "BTC-USDC", "PERIODIC"); err == nil {
 		t.Fatal("failed response accepted")
 	}
-	now = now.Add(time.Second)
+	// Retry with empty reason bypasses debounce; should reuse same delivery ID.
 	if err = sender.Send(context.Background(), "BTC-USDC", ""); err != nil {
 		t.Fatal(err)
 	}
+	// Debounce: same reason within cooldown should be skipped.
 	if err = sender.Send(context.Background(), "BTC-USDC", "PERIODIC"); err != nil {
 		t.Fatal(err)
 	}
 	if count != 2 {
-		t.Fatal("duplicate delivered", count)
+		t.Fatalf("expected 2 deliveries (initial + retry), got %d", count)
 	}
 }
 func TestInvalidConfiguration(t *testing.T) {

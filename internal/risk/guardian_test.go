@@ -83,6 +83,99 @@ func TestMaxMarginAllocationGate(t *testing.T) {
 	}
 }
 
+func TestMicrostructureGateIntegration(t *testing.T) {
+	cfg := config.Config{MaxLeverage: 3, MaxRiskPct: 0.75, MaxDailyDDPct: 3}
+	s := models.SystemState{TradingEnabled: true}
+	m := models.DailyMetrics{}
+	baseSnap := models.MarketSnapshot{
+		Symbol:     "BTC-USDC",
+		Price:      decimal.NewFromInt(100),
+		EquityUSDC: decimal.NewFromInt(10000),
+		Indicators: models.TechnicalIndicators{ATR14: 2},
+	}
+	baseProp := models.AgentProposal{
+		Symbol:         "BTC-USDC",
+		ProposedAction: "OPEN_LONG",
+		Leverage:       decimal.NewFromInt(2),
+		RiskPct:        decimal.RequireFromString("0.5"),
+		SLATRMult:      decimal.NewFromInt(1),
+		TPATRMult:      decimal.NewFromInt(3),
+	}
+
+	// Test 1: nil microstructure -> graceful skip, proposal approved
+	snap := baseSnap
+	snap.Microstructure = nil
+	r := Evaluate(context.Background(), cfg, s, m, snap, baseProp)
+	if !r.Approved {
+		t.Fatalf("expected approval when microstructure is nil, got rejection: %s", r.RejectionReason)
+	}
+
+	// Test 2: microstructure with excessive spread -> rejected
+	snap2 := baseSnap
+	snap2.Microstructure = &models.MicrostructureMetrics{
+		Symbol:         "BTC-USDC",
+		MidPrice:       100.0,
+		SpreadBps:      10.0, // exceeds 5bps gate
+		GateSpreadPass: false,
+		GateDepthPass:  true,
+		GateCVDAligned: true,
+		CVD1H:          500.0,
+		OrderBook: models.OrderBookImbalance{
+			BidDepthUSD05: 500000.0,
+			AskDepthUSD05: 500000.0,
+		},
+	}
+	r2 := Evaluate(context.Background(), cfg, s, m, snap2, baseProp)
+	if r2.Approved {
+		t.Fatal("expected rejection due to excessive spread, got approval")
+	}
+	if r2.RejectionReason == "" || len(r2.RejectionReason) < 14 || r2.RejectionReason[:14] != "microstructure" {
+		t.Fatalf("expected microstructure rejection reason, got: %s", r2.RejectionReason)
+	}
+
+	// Test 3: all microstructure gates pass -> approved
+	snap3 := baseSnap
+	snap3.Microstructure = &models.MicrostructureMetrics{
+		Symbol:         "BTC-USDC",
+		MidPrice:       100.0,
+		SpreadBps:      2.0, // within 5bps
+		GateSpreadPass: true,
+		GateDepthPass:  true,
+		GateCVDAligned: true,
+		CVD1H:          500.0, // positive CVD aligns with LONG
+		OrderBook: models.OrderBookImbalance{
+			BidDepthUSD05: 500000.0,
+			AskDepthUSD05: 500000.0,
+		},
+	}
+	r3 := Evaluate(context.Background(), cfg, s, m, snap3, baseProp)
+	if !r3.Approved {
+		t.Fatalf("expected approval with passing microstructure gates, got rejection: %s", r3.RejectionReason)
+	}
+
+	// Test 4: OPEN_SHORT with CVD divergence -> rejected
+	shortProp := baseProp
+	shortProp.ProposedAction = "OPEN_SHORT"
+	snap4 := baseSnap
+	snap4.Microstructure = &models.MicrostructureMetrics{
+		Symbol:         "BTC-USDC",
+		MidPrice:       100.0,
+		SpreadBps:      2.0,
+		GateSpreadPass: true,
+		GateDepthPass:  true,
+		GateCVDAligned: false,
+		CVD1H:          5000.0, // strong positive CVD conflicts with SHORT
+		OrderBook: models.OrderBookImbalance{
+			BidDepthUSD05: 500000.0,
+			AskDepthUSD05: 500000.0,
+		},
+	}
+	r4 := Evaluate(context.Background(), cfg, s, m, snap4, shortProp)
+	if r4.Approved {
+		t.Fatal("expected rejection due to CVD divergence on SHORT, got approval")
+	}
+}
+
 func TestDCAMarginGateAndSymbols(t *testing.T) {
 	equity := 1000.0
 	maxDCAMarginPct := 7.0

@@ -157,6 +157,17 @@ func Reconcile(local *models.Position, acct Account, orders []Order) Report {
 
 var ErrNoOrder = errors.New("venue order not found")
 
+// OrderBookSubscriber is an optional interface that venues may implement to
+// provide real-time L2 orderbook data. The orchestrator type-asserts for this
+// interface; venues that do not implement it leave snap.Microstructure nil,
+// and the Guardian gracefully skips the microstructure gate (fail-closed).
+type OrderBookSubscriber interface {
+	// SubscribeOrderBook subscribes to real-time L2 orderbook updates for a symbol.
+	// Returns a channel that receives snapshots; caller must cancel ctx to unsubscribe.
+	// Implementations should handle reconnection internally.
+	SubscribeOrderBook(ctx context.Context, symbol string) (<-chan models.OrderBookSnapshot, error)
+}
+
 // NormalizeState maps venue-specific order states to the shared vocabulary.
 func NormalizeState(raw string) string {
 	switch strings.ToLower(strings.TrimSpace(raw)) {

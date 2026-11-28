@@ -4,6 +4,7 @@ import (
 	"context"
 	"math"
 	"quant-openbot-bot/internal/config"
+	"quant-openbot-bot/internal/microstructure"
 	"quant-openbot-bot/internal/models"
 
 	"github.com/shopspring/decimal"
@@ -169,6 +170,19 @@ func Evaluate(ctx context.Context, cfg config.Config, state models.SystemState, 
 	if !finite(nStop) || !finite(nTarget) || !finite(nNotional) || nStop <= 0 || nTarget <= 0 || nNotional <= 0 {
 		return reject("invalid calculated order")
 	}
+
+	// Microstructure Gate: validate spread, depth and CVD alignment before execution.
+	// Only applies to open actions; gracefully skipped when microstructure data is unavailable (nil).
+	if snap.Microstructure != nil {
+		side := "LONG"
+		if prop.ProposedAction == "OPEN_SHORT" {
+			side = "SHORT"
+		}
+		if ok, reason := microstructure.EvaluateMicrostructureGates(snap.Microstructure, side, nNotional); !ok {
+			return reject("microstructure: " + reason)
+		}
+	}
+
 	return models.ProposalResult{Approved: true, ExecutedAction: prop.ProposedAction, PositionSizeUSD: notional, StopLossPrice: stop, TakeProfitPrice: target}
 }
 

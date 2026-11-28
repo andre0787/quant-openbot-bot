@@ -62,4 +62,4 @@ audit/__pycache__/
 .claude/
 
 # Omreplay binário solto
-omreplay
+omreplayextended-backtest

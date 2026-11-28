@@ -3,6 +3,7 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/shopspring/decimal"
 )
@@ -150,6 +151,15 @@ type DepthLevel struct {
 	Size  float64 `json:"size"`
 }
 
+// OrderBookSnapshot represents a point-in-time L2 orderbook snapshot from a venue.
+type OrderBookSnapshot struct {
+	Symbol    string       `json:"symbol"`
+	Bids      []DepthLevel `json:"bids"`
+	Asks      []DepthLevel `json:"asks"`
+	Timestamp time.Time    `json:"timestamp"`
+	Sequence  int64        `json:"sequence,omitempty"`
+}
+
 type OrderBookImbalance struct {
 	Imbalance01Pct float64 `json:"imbalance_01_pct"`
 	Imbalance05Pct float64 `json:"imbalance_05_pct"`
@@ -192,6 +202,7 @@ type MarketSnapshot struct {
 	EquityUSDC         decimal.Decimal        `json:"equity_usdc"`
 	DailyDrawdownPct   decimal.Decimal        `json:"daily_drawdown_pct"`
 	CurrentRegime      string                 `json:"current_regime"`
+	DynamicRegime      string                 `json:"dynamic_regime,omitempty"`
 	KillSwitchActive   bool                   `json:"kill_switch_active"`
 	Venue              string                 `json:"venue,omitempty"`
 	Reconciliation     string                 `json:"reconciliation,omitempty"`
@@ -214,6 +225,7 @@ type marketSnapshotJSON struct {
 	EquityUSDC         json.RawMessage        `json:"equity_usdc"`
 	DailyDrawdownPct   json.RawMessage        `json:"daily_drawdown_pct"`
 	CurrentRegime      string                 `json:"current_regime"`
+	DynamicRegime      string                 `json:"dynamic_regime,omitempty"`
 	KillSwitchActive   bool                   `json:"kill_switch_active"`
 	Venue              string                 `json:"venue,omitempty"`
 	Reconciliation     string                 `json:"reconciliation,omitempty"`
@@ -234,7 +246,8 @@ func (m MarketSnapshot) MarshalJSON() ([]byte, error) {
 		FundingRate8hPct: json.RawMessage(`"` + m.FundingRate8hPct.String() + `"`),
 		EquityUSDC: json.RawMessage(`"` + m.EquityUSDC.String() + `"`),
 		DailyDrawdownPct: json.RawMessage(`"` + m.DailyDrawdownPct.String() + `"`),
-		CurrentRegime: m.CurrentRegime, KillSwitchActive: m.KillSwitchActive,
+		CurrentRegime: m.CurrentRegime, DynamicRegime: m.DynamicRegime,
+		KillSwitchActive: m.KillSwitchActive,
 		Venue: m.Venue, Reconciliation: m.Reconciliation,
 		ReconciliationIssues: m.ReconciliationIssues,
 		OpenPosition: m.OpenPosition, Microstructure: m.Microstructure,
@@ -252,6 +265,7 @@ func (m *MarketSnapshot) UnmarshalJSON(data []byte) error {
 	m.Timestamp = raw.Timestamp
 	m.Indicators = raw.Indicators
 	m.CurrentRegime = raw.CurrentRegime
+	m.DynamicRegime = raw.DynamicRegime
 	m.KillSwitchActive = raw.KillSwitchActive
 	m.Venue = raw.Venue
 	m.Reconciliation = raw.Reconciliation
@@ -593,4 +607,148 @@ func NewDecimalFromString(s string) decimal.Decimal {
 		return decimal.Zero
 	}
 	return d
+}
+
+// StrategyWeight represents the allocation weight for a single strategy within an ensemble.
+type StrategyWeight struct {
+	Name   string          `json:"name"`
+	Weight decimal.Decimal `json:"weight"` // 0.0 to 1.0, sum across ensemble must equal 1.0
+}
+
+// EnsembleConfig defines the mapping from DynamicRegimeType to strategy weights.
+type EnsembleConfig struct {
+	RegimeWeights map[string][]StrategyWeight `json:"regime_weights"` // key: DynamicRegimeType string
+}
+
+// StrategyAllocation represents the notional budget assigned to one strategy by the ensemble allocator.
+type StrategyAllocation struct {
+	Name        string          `json:"name"`
+	NotionalUSD decimal.Decimal `json:"notional_usd"`
+	Weight      decimal.Decimal `json:"weight"`
+}
+
+// ---------------------------------------------------------------------------
+// Reconciliation types — StateReconciler module (AGENTS.md §6 fail-closed)
+// ---------------------------------------------------------------------------
+
+// DivergenceType classifies the kind of mismatch between local and venue state.
+type DivergenceType string
+
+const (
+	DivergenceOrphan     DivergenceType = "ORPHAN"     // Position exists at venue but not locally
+	DivergenceMissing    DivergenceType = "MISSING"    // Position exists locally but not at venue
+	DivergenceSizeDiff   DivergenceType = "SIZE_DIFF"  // Size mismatch beyond tolerance
+	DivergenceSideDiff   DivergenceType = "SIDE_DIFF"  // Side mismatch (LONG vs SHORT)
+	DivergenceCommError  DivergenceType = "COMM_ERROR" // Communication failure with venue
+)
+
+// Divergence represents a single detected mismatch between internal and venue state.
+type Divergence struct {
+	Type           DivergenceType  `json:"type"`
+	Symbol         string          `json:"symbol"`
+	LocalPosition  *Position       `json:"local_position,omitempty"`
+	VenuePosition  *Position       `json:"venue_position,omitempty"`
+	LocalSize      decimal.Decimal `json:"local_size"`
+	VenueSize      decimal.Decimal `json:"venue_size"`
+	SizeDelta      decimal.Decimal `json:"size_delta"`
+	Description    string          `json:"description"`
+	DetectedAtUTC  string          `json:"detected_at_utc"`
+}
+
+// ResolutionActionType defines how a divergence should be resolved.
+type ResolutionActionType string
+
+const (
+	ResolutionCloseOrphan   ResolutionActionType = "CLOSE_ORPHAN"   // Market order to close orphan position
+	ResolutionAdjustSize    ResolutionActionType = "ADJUST_SIZE"    // Limit/post-only order to adjust size
+	ResolutionManualReview  ResolutionActionType = "MANUAL_REVIEW" // Requires human intervention
+	ResolutionSafetyHalt    ResolutionActionType = "SAFETY_HALT"   // Halt trading, do not auto-resolve
+)
+
+// ResolutionAction describes the action taken or recommended for a divergence.
+type ResolutionAction struct {
+	Type        ResolutionActionType `json:"type"`
+	Divergence  Divergence           `json:"divergence"`
+	OrderType   string               `json:"order_type"`             // "LIMIT_POST_ONLY" or "MARKET"
+	OrderSide   string               `json:"order_side"`             // "BUY" or "SELL"
+	OrderSize   decimal.Decimal      `json:"order_size"`
+	Executed    bool                 `json:"executed"`
+	Error       string               `json:"error,omitempty"`
+	ResolvedAt  string               `json:"resolved_at_utc,omitempty"`
+}
+
+// ReconciliationReport is the output of a full reconciliation cycle.
+type ReconciliationReport struct {
+	TimestampUTC     string             `json:"timestamp_utc"`
+	Status           string             `json:"status"` // "OK", "DRIFT", "HALTED", "ERROR"
+	Divergences      []Divergence       `json:"divergences"`
+	Resolutions      []ResolutionAction `json:"resolutions"`
+	VenueName        string             `json:"venue_name"`
+	Symbol           string             `json:"symbol"`
+	LocalPositions   int                `json:"local_positions_count"`
+	VenuePositions   int                `json:"venue_positions_count"`
+	Halted           bool               `json:"halted"`
+	HaltReason       string             `json:"halt_reason,omitempty"`
+}
+
+// ---------------------------------------------------------------------------
+// Gate 2 (Paper → Live) Promotion Types — AGENTS.md §5 Gate 2
+// ---------------------------------------------------------------------------
+
+// ExecutionRecord captures timing data for a single order execution, used to
+// validate latency compliance during Gate 2 promotion.
+type ExecutionRecord struct {
+	OrderID     string    `json:"order_id"`
+	Symbol      string    `json:"symbol"`
+	Side        string    `json:"side"`
+	SentAtUTC   time.Time `json:"sent_at_utc"`
+	FilledAtUTC time.Time `json:"filled_at_utc"`
+	LatencyMs   int64     `json:"latency_ms"`
+	Venue       string    `json:"venue"`
+}
+
+// RiskViolation records a single breach of Hard Risk Guardian limits detected
+// during paper trading. Zero violations are required for Gate 2 promotion.
+type RiskViolation struct {
+	TimestampUTC string `json:"timestamp_utc"`
+	Rule         string `json:"rule"`
+	Description  string `json:"description"`
+	Severity     string `json:"severity"` // "WARN", "BLOCK", "HALT"
+	StrategyID   string `json:"strategy_id"`
+}
+
+// DailyReturn represents one day's return for a strategy curve, used in
+// statistical adherence testing between paper and backtest results.
+type DailyReturn struct {
+	Date   string          `json:"date"`
+	Return decimal.Decimal `json:"return"` // Daily return as decimal fraction (e.g., 0.01 = 1%)
+	Equity decimal.Decimal `json:"equity"`
+}
+
+// AdherenceResult contains the outcome of statistical adherence testing between
+// paper trading returns and backtest model returns.
+type AdherenceResult struct {
+	Correlation     decimal.Decimal `json:"correlation"`      // Pearson correlation coefficient
+	KSStatistic     decimal.Decimal `json:"ks_statistic"`     // Kolmogorov-Smirnov test statistic
+	KSPValue        decimal.Decimal `json:"ks_p_value"`       // KS test p-value
+	PassesThreshold bool            `json:"passes_threshold"` // True if correlation >= minCorrelation
+	MinCorrelation  decimal.Decimal `json:"min_correlation"`  // Configured minimum threshold
+	SampleSize      int             `json:"sample_size"`      // Number of matched daily observations
+	Message         string          `json:"message"`
+}
+
+// PromotionResult is the final verdict from Gate 2 validation, indicating
+// whether a strategy is approved for live deployment.
+type PromotionResult struct {
+	StrategyID          string           `json:"strategy_id"`
+	Approved            bool             `json:"approved"`
+	ReconciliationPass  bool             `json:"reconciliation_pass"`
+	LatencyPass         bool             `json:"latency_pass"`
+	RiskCompliancePass  bool             `json:"risk_compliance_pass"`
+	AdherencePass       bool             `json:"adherence_pass"`
+	AdherenceDetail     *AdherenceResult `json:"adherence_detail,omitempty"`
+	RejectionReasons    []string         `json:"rejection_reasons,omitempty"`
+	ValidatedAtUTC      string           `json:"validated_at_utc"`
+	MaxLatencyObservedMs int64           `json:"max_latency_observed_ms"`
+	ViolationCount      int              `json:"violation_count"`
 }

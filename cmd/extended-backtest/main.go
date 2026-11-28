@@ -107,6 +107,33 @@ func main() {
 		{"Momento Composto 6.5", backtest.BullishScoreStrategy{Threshold: 6.5, ExitScore: 3.5, ATRMult: 2.5}, nil},
 		{"SOL Especialista Breakout", backtest.Donchian{Lookback: 20, ATRMult: 2}, []string{"SOL"}},
 		{"ETH Alavancado", backtest.EMATrend{Fast: 9, Slow: 55, ATRMult: 2}, []string{"ETH"}},
+
+		// P5-1: Enhanced GeneralizedBreakout
+		{"GeneralizedBreakout V2", &backtest.GeneralizedBreakoutStrategy{Cfg: backtest.GeneralizedBreakoutConfig{
+			EntryLookback: 20, PullbackEMA: 21, TrendEMA: 200, ATRMult: 3.0,
+			MinATRPct: 0.8, MaxATRPct: 8.0, AllowShort: true,
+			BreakevenR: 1.1, TakeProfitR: 2.0,
+			MinVolumeZScore: 1.0, RequireSqueeze: true, MinSqueezeBars: 6,
+			TimeStopBars: 48, ScaleOutR: 1.5,
+		}}, nil},
+
+		// P5-2: LiquiditySweepReversal
+		{"LiquiditySweepReversal", backtest.LiquiditySweepReversal{Cfg: backtest.DefaultLiquiditySweepReversalConfig()}, nil},
+
+		// P5-3: SqueezeBreakout
+		{"SqueezeBreakout", backtest.SqueezeBreakout{Cfg: backtest.DefaultSqueezeBreakoutConfig()}, nil},
+
+		// P5-4: Enhanced Donchian
+		{"DonchianEnhanced", backtest.DonchianEnhanced{Cfg: backtest.DefaultDonchianEnhancedConfig()}, nil},
+
+		// P5-7: AdaptiveMomentumRegime
+		{"AdaptiveMomentumRegime", backtest.AdaptiveMomentum{Cfg: backtest.DefaultAdaptiveMomentumConfig()}, nil},
+
+		// P5-8: VWAPMeanReversion
+		{"VWAPMeanReversion", backtest.VWAPMeanReversion{Cfg: backtest.DefaultVWAPMeanReversionConfig()}, nil},
+
+		// P5-10: VolRiskParity
+		{"VolRiskParity", backtest.VolRiskParity{Cfg: backtest.DefaultVolRiskParityConfig()}, nil},
 	}
 
 	nominalOpts := backtest.Options{
@@ -222,9 +249,10 @@ func aggregateOutcome(details []SymbolDetail, stress bool, initEquity float64, n
 		return backtest.Outcome{FinalEquity: initEquity}
 	}
 	var totalPnL, totalReturn float64
-	var maxDD, totalSharpe, totalPF, totalWinRate float64
+	var maxDD, totalSharpe, totalWinRate float64
 	var totalTrades, posCount int
-	var minPF float64 = 999
+	var weightedPFSum float64
+	var totalWeightedTrades int
 
 	for _, d := range details {
 		o := d.Nominal
@@ -238,20 +266,21 @@ func aggregateOutcome(details []SymbolDetail, stress bool, initEquity float64, n
 		}
 		totalSharpe += o.Sharpe
 		totalTrades += o.Trades
-		if o.ProfitFactor > 0 && o.ProfitFactor < minPF {
-			minPF = o.ProfitFactor
+		// Weight PF by trade count so symbols with more data have proportional influence.
+		if o.ProfitFactor > 0 && o.Trades > 0 {
+			weightedPFSum += o.ProfitFactor * float64(o.Trades)
+			totalWeightedTrades += o.Trades
 		}
-		totalPF += o.ProfitFactor
 		totalWinRate += o.WinRatePct
 		if o.ReturnPct > 0 {
 			posCount++
 		}
 	}
 	n := float64(len(details))
-	pf := totalPF / n
-	if minPF < 999 {
-		// Use median-like: take the worst PF as representative
-		pf = minPF
+	// Trade-weighted PF: avoids single worst-symbol dominating the aggregate metric.
+	var pf float64
+	if totalWeightedTrades > 0 {
+		pf = weightedPFSum / float64(totalWeightedTrades)
 	}
 	return backtest.Outcome{
 		FinalEquity:  initEquity + totalPnL,

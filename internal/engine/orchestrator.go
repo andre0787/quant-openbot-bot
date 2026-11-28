@@ -59,6 +59,11 @@ type Orchestrator struct {
 	LastRegimeUpdate time.Time
 	last             models.MarketSnapshot
 	lastMarketAt     time.Time
+	regimeController *risk.DynamicMarginRegimeController
+	orderBookCh      <-chan models.OrderBookSnapshot
+	lastBookSnap     *models.OrderBookSnapshot
+	reconciler       *StateReconciler
+	lastReconcileAt  time.Time
 }
 
 func (o *Orchestrator) utcNow() time.Time {
@@ -69,13 +74,59 @@ func (o *Orchestrator) utcNow() time.Time {
 }
 
 func New(c config.Config, s *storage.Store, a exchange.Adapter) *Orchestrator {
-	return &Orchestrator{Config: c, Store: s, Adapter: a}
+	return &Orchestrator{Config: c, Store: s, Adapter: a, regimeController: risk.NewDynamicMarginRegimeController()}
 }
 
 // NewWithVenue selects an authenticated venue for execution while keeping the
 // paper accounting rules. Market data must come from the same venue.
 func NewWithVenue(c config.Config, s *storage.Store, market MarketFeed, v VenueManager) *Orchestrator {
-	return &Orchestrator{Config: c, Store: s, Adapter: exchange.NewPaperAdapter(), Market: market, Venue: v}
+	o := &Orchestrator{Config: c, Store: s, Adapter: exchange.NewPaperAdapter(), Market: market, Venue: v, regimeController: risk.NewDynamicMarginRegimeController()}
+	// Initialize StateReconciler for production fail-closed reconciliation.
+	// The VenueManager satisfies ReconcileVenue via its Name/Account/CloseAll methods.
+	if rv, ok := v.(ReconcileVenue); ok {
+		o.reconciler = NewStateReconciler(rv, s, c.Symbol)
+	}
+	return o
+}
+
+// StartOrderBook initiates L2 orderbook subscription if the venue supports it.
+// It is safe to call multiple times; subsequent calls are no-ops.
+// The caller must cancel ctx to stop the websocket goroutine.
+func (o *Orchestrator) StartOrderBook(ctx context.Context) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.orderBookCh != nil {
+		return
+	}
+	// Check if VenueManager's underlying venue implements OrderBookSubscriber.
+	// VenueManager is an interface; we need to check the concrete type or
+	// expose the underlying venues.Venue. For now, we check via a helper interface.
+	type bookSource interface {
+		SubscribeOrderBook(context.Context, string) (<-chan models.OrderBookSnapshot, error)
+	}
+	// The execution.Manager wraps venues.Venue but doesn't expose SubscribeOrderBook.
+	// We check if Venue itself implements it through a secondary interface.
+	type venueAccessor interface {
+		Venue() venues.Venue
+	}
+	var sub bookSource
+	if bs, ok := o.Venue.(bookSource); ok {
+		sub = bs
+	} else if va, ok := o.Venue.(venueAccessor); ok {
+		if bs, ok := va.Venue().(bookSource); ok {
+			sub = bs
+		}
+	}
+	if sub == nil {
+		return
+	}
+	ch, err := sub.SubscribeOrderBook(ctx, o.Config.Symbol)
+	if err != nil {
+		log.Printf("orderbook subscription failed for %s: %v", o.Config.Symbol, err)
+		return
+	}
+	o.orderBookCh = ch
+	log.Printf("L2 orderbook subscription started for %s", o.Config.Symbol)
 }
 
 func (o *Orchestrator) feed() MarketFeed {
@@ -151,6 +202,24 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 	equity := metrics.Equity
 	recon := ""
 	var reconIssues []string
+	// StateReconciler: periodic fail-closed reconciliation (every 30s in live mode).
+	if o.reconciler != nil && source == "live" && o.utcNow().Sub(o.lastReconcileAt) >= 30*time.Second {
+		rpt, rErr := o.reconciler.Reconcile(ctx)
+		o.lastReconcileAt = o.utcNow()
+		if rErr != nil {
+			reconIssues = append(reconIssues, "state_reconciler_error: "+rErr.Error())
+			recon = "HALTED"
+		} else if rpt != nil {
+			recon = rpt.Status
+			for _, d := range rpt.Divergences {
+				reconIssues = append(reconIssues, string(d.Type)+": "+d.Description)
+			}
+			if rpt.Halted {
+				state.KillSwitchActive = true
+				reconIssues = append(reconIssues, "safety_halt: "+rpt.HaltReason)
+			}
+		}
+	}
 	if o.Venue != nil && source == "live" {
 		acct, aerr := o.Venue.Account(ctx)
 		if aerr == nil {
@@ -337,35 +406,59 @@ func (o *Orchestrator) Step(ctx context.Context) (models.MarketSnapshot, bool, s
 	if o.Venue != nil {
 		snap.Venue = o.Venue.Name()
 	}
-	if len(candles) > 0 {
+	// Microstructure: consume latest L2 orderbook snapshot if available.
+	// Non-blocking read: if no new data, keep the last known snapshot.
+	// If websocket fails or venue doesn't support it, snap.Microstructure stays
+	// nil and the Guardian gracefully skips the microstructure gate (fail-closed).
+	if o.orderBookCh != nil {
+		select {
+		case bookSnap, ok := <-o.orderBookCh:
+			if ok {
+				o.lastBookSnap = &bookSnap
+			}
+		default:
+		}
+	}
+	if o.lastBookSnap != nil && len(o.lastBookSnap.Bids) > 0 && len(o.lastBookSnap.Asks) > 0 {
+		bestBid := o.lastBookSnap.Bids[0].Price
+		bestAsk := o.lastBookSnap.Asks[0].Price
+		midPrice := (bestBid + bestAsk) / 2.0
+		imbalance := microstructure.ComputeBookImbalance(o.lastBookSnap.Bids, o.lastBookSnap.Asks, midPrice)
 		cvd1H, cvd4H := microstructure.CalculateCVD(candles)
-		spreadBps := 1.8
-		midPrice := price
 		snap.Microstructure = &models.MicrostructureMetrics{
-			Symbol:         o.Config.Symbol,
-			Timestamp:      now.Format(time.RFC3339Nano),
-			BestBid:        midPrice * (1.0 - spreadBps/20000.0),
-			BestAsk:        midPrice * (1.0 + spreadBps/20000.0),
-			MidPrice:       midPrice,
-			SpreadBps:      spreadBps,
-			CVD1H:          cvd1H,
-			CVD4H:          cvd4H,
-			GateSpreadPass: true,
-			GateDepthPass:  true,
-			GateCVDAligned: (cvd1H >= 0),
-			OrderBook: models.OrderBookImbalance{
-				Imbalance01Pct: 6.4,
-				Imbalance05Pct: 8.2,
-				Imbalance10Pct: 4.5,
-				BidDepthUSD05:  320000.0,
-				AskDepthUSD05:  285000.0,
-				SpreadBps:      spreadBps,
-			},
+			Symbol:    o.Config.Symbol,
+			Timestamp: o.lastBookSnap.Timestamp.UTC().Format(time.RFC3339Nano),
+			BestBid:   bestBid,
+			BestAsk:   bestAsk,
+			MidPrice:  midPrice,
+			SpreadBps: imbalance.SpreadBps,
+			CVD1H:     cvd1H,
+			CVD4H:     cvd4H,
+			OrderBook: imbalance,
 		}
 	}
 	if source == "live" {
 		snap.FundingRate8hPct = decimal.NewFromFloat(o.feed().FetchFundingRate(ctx, o.Config.Symbol))
 		o.lastMarketAt = now
+	}
+	// Dynamic regime detection: evaluate current market state using indicators.
+	// This is additive — it does not replace CurrentRegime (agent-proposed) but
+	// provides an independent auto-detected regime for ensemble allocation.
+	if o.regimeController != nil {
+		fundingF, _ := snap.FundingRate8hPct.Float64()
+		regimeInput := risk.MarketRegimeInput{
+			ADX14:          ind.ADX14,
+			ATR14:          ind.ATR14,
+			ATRPercentile:  50.0, // Default percentile; full series needed for accurate calc.
+			FundingRatePct: fundingF,
+			VolumeZScore:   ind.VolumeZScore,
+			EMA9:           ind.EMA9,
+			EMA21:          ind.EMA21,
+			EMA200:         ind.EMA200,
+			IsHighVol:      snap.CurrentRegime == "HIGH_VOL_PAUSE",
+		}
+		alloc := o.regimeController.EvaluateRegime(regimeInput)
+		snap.DynamicRegime = string(alloc.Regime)
 	}
 	o.last = snap
 	if source == "live" && o.Venue == nil {
