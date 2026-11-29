@@ -6,6 +6,10 @@ Modos: `paper` (padrão), `okx-demo` e `lighter-testnet`. O modo autenticado exi
 
 Leia [estado completo](OPENBOT_MASTER_SPEC.md), [retomada](HANDOFF.md) e [critérios](GATES.md).
 
+## Documentação
+
+Consulte o [índice da wiki](docs/wiki/README.md) para arquitetura, operação e configuração.
+
 ## Verificação
 
 ```sh

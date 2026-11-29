@@ -1,0 +1,31 @@
+name: Revisão da documentação
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Conferir impacto na wiki
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -eu
+          changes=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
+          if ! printf '%s\n' "$changes" | grep -Eq '(^|/)[^/]+\.go$|^go\.(mod|sum)$|^\.env\.example$|^Makefile$'; then
+            echo 'Nenhuma alteração de código ou configuração monitorada.'
+          elif printf '%s\n' "$changes" | grep -q '^docs/wiki/'; then
+            echo 'Wiki alterada; revise a precisão no PR.'
+          elif printf '%s\n' "$PR_BODY" | grep -Eiq 'docs-sem-impacto:[[:space:]]*[^[:space:]]'; then
+            echo 'Justificativa de ausência de impacto registrada; revise no PR.'
+          else
+            echo 'Atualize docs/wiki/ ou inclua docs-sem-impacto: seguido de justificativa na descrição do PR.'
+            exit 1
+          fi
