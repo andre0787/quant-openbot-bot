@@ -134,6 +134,41 @@ func main() {
 
 		// P5-10: VolRiskParity
 		{"VolRiskParity", backtest.VolRiskParity{Cfg: backtest.DefaultVolRiskParityConfig()}, nil},
+
+		// === CARTEIRA OTIMIZADA (Top performers do backtest anterior) ===
+		{"SOL Donchian Optimized", backtest.Donchian{Lookback: 60, ATRMult: 3.5}, []string{"SOL"}},
+		{"SOL Donchian Tight", backtest.Donchian{Lookback: 45, ATRMult: 2.8}, []string{"SOL"}},
+		{"ARB Squeeze Optimized", backtest.SqueezeBreakout{Cfg: backtest.SqueezeBreakoutConfig{
+			BBPeriod: 20, KCMult: 1.5, MinSqueezeBars: 4, MinVolumeZScore: 0.8,
+			TrendEMAPeriod: 200, MaxATRPercentile: 65, TimeStopBars: 24,
+		}}, []string{"ARB"}},
+		{"SUI GenBreakout Optimized", &backtest.GeneralizedBreakoutStrategy{Cfg: backtest.GeneralizedBreakoutConfig{
+			EntryLookback: 25, PullbackEMA: 21, TrendEMA: 200, ATRMult: 2.5,
+			MinATRPct: 0.6, MaxATRPct: 7.0, AllowShort: true,
+			BreakevenR: 1.0, TakeProfitR: 2.5,
+			MinVolumeZScore: 0.8, RequireSqueeze: false, MinSqueezeBars: 4,
+			TimeStopBars: 36, ScaleOutR: 1.3,
+		}}, []string{"SUI"}},
+
+		// === NOVAS COMBINAÇÕES EM ATIVOS DE ALTA VOL/LIQUIDEZ ===
+		{"NEAR Donchian 55/3", backtest.Donchian{Lookback: 55, ATRMult: 3.0}, []string{"NEAR"}},
+		{"NEAR SqueezeBreakout", backtest.SqueezeBreakout{Cfg: backtest.DefaultSqueezeBreakoutConfig()}, []string{"NEAR"}},
+		{"LINK AdaptiveMomentum", backtest.AdaptiveMomentum{Cfg: backtest.DefaultAdaptiveMomentumConfig()}, []string{"LINK"}},
+		{"LINK GenBreakout V2", &backtest.GeneralizedBreakoutStrategy{Cfg: backtest.GeneralizedBreakoutConfig{
+			EntryLookback: 20, PullbackEMA: 21, TrendEMA: 200, ATRMult: 3.0,
+			MinATRPct: 0.8, MaxATRPct: 8.0, AllowShort: true,
+			BreakevenR: 1.1, TakeProfitR: 2.0,
+			MinVolumeZScore: 1.0, RequireSqueeze: true, MinSqueezeBars: 6,
+			TimeStopBars: 48, ScaleOutR: 1.5,
+		}}, []string{"LINK"}},
+		{"INJ DonchianEnhanced", backtest.DonchianEnhanced{Cfg: backtest.DefaultDonchianEnhancedConfig()}, []string{"INJ"}},
+		{"INJ SqueezeBreakout", backtest.SqueezeBreakout{Cfg: backtest.SqueezeBreakoutConfig{
+			BBPeriod: 20, KCMult: 1.5, MinSqueezeBars: 5, MinVolumeZScore: 1.2,
+			TrendEMAPeriod: 200, MaxATRPercentile: 75, TimeStopBars: 30,
+		}}, []string{"INJ"}},
+		{"HYPE AdaptiveMomentum", backtest.AdaptiveMomentum{Cfg: backtest.AdaptiveMomentumConfig{
+			ADXPeriod: 14, MinADX: 15, MinVolumeZScore: 0.3, ATRMult: 2.5, TimeStopBars: 24,
+		}}, []string{"HYPE"}},
 	}
 
 	nominalOpts := backtest.Options{
