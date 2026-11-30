@@ -363,6 +363,7 @@ Variáveis no `.env` do projeto:
 ```
 OPENBOT_WEBHOOK_URL=https://signal.openbot.run/v1/webhooks/<uuid>
 OPENBOT_WEBHOOK_SECRET_FILE=/home/andreluiz0787/.config/quant-openbot/openbot-webhook-secret
+SYMBOL=ZEC-USDT-SWAP
 ```
 
 Para reconfigurar ou trocar credenciais:
@@ -372,6 +373,14 @@ Para reconfigurar ou trocar credenciais:
 4. Reiniciar o engine (`go run ./cmd/engine`)
 
 **Nota:** Este agente (Claude Code) NÃO tem acesso direto ao painel do OpenBot. A URL e o secret devem ser fornecidos pelo usuário. O agente pode criar/editar os arquivos locais e o `.env`, mas não consegue gerar ou recuperar credenciais do serviço OpenBot.
+
+### Status da Integração OpenBot (atualizado em 30/11/2026)
+- ✅ Contrato de sinais corrigido: `type` mapeado dinamicamente para ENTRY/EXIT/SCALE_OUT/TIME_STOP/KILL_SWITCH (commit `f266717`)
+- ✅ Campos `strategy`, `side`, `size` sempre preenchidos (mesmo sem posição aberta: GenBreakout/NONE/0)
+- ✅ Motivos reais do engine mapeados: RSI_LOW/VOLUME_SPIKE/PERIODIC → ENTRY; RSI_HIGH/Stop Loss/Take Profit/Reversão → EXIT; Time-Stop → TIME_STOP
+- ✅ Webhook testado via curl com HTTP 202 (aceito pela rotina QuantStrategist)
+- ✅ **RESOLVIDO:** `SYMBOL=ZEC-USDT-SWAP` definido como padrão no `.env.example` (commit `7bda7be`) — novos clones já vêm configurados
+- ✅ Gate do OpenBot liberado: todas as incompatibilidades de contrato corrigidas e publicadas em main/develop
 
 ## Histórico de Commits (recentes)
 ```
