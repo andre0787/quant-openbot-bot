@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -74,6 +75,26 @@ func (s *Sender) SetStore(store PendingSignalStore) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.store = store
+}
+
+// mapReasonToSignalType maps the engine's reason string to one of the signal types
+// accepted by the OpenBot QuantStrategist routine: ENTRY, EXIT, SCALE_OUT, TIME_STOP, KILL_SWITCH.
+// Unknown reasons default to ENTRY as the safest fallback for new positions.
+func mapReasonToSignalType(reason string) string {
+	switch strings.ToLower(reason) {
+	case "entry", "open_long", "open_short", "new_position":
+		return "ENTRY"
+	case "exit", "close", "close_all", "take_profit", "stop_loss":
+		return "EXIT"
+	case "scale_out", "partial_exit", "scaleout":
+		return "SCALE_OUT"
+	case "time_stop", "timeout", "max_holding":
+		return "TIME_STOP"
+	case "kill_switch", "killswitch", "emergency":
+		return "KILL_SWITCH"
+	default:
+		return "ENTRY"
+	}
 }
 
 // SendFull delivers a fully-populated signal matching the QuantStrategist routine contract.
@@ -138,7 +159,10 @@ func (s *Sender) sendInternal(ctx context.Context, symbol, reason string, full S
 			"pnl":      pnl,
 			"reason":   reason,
 		}
-		sig := SignalPayload{Type: "quant.signal", OccurredAt: now.Format(time.RFC3339Nano), Data: data}
+		// Map reason to QuantStrategist-accepted signal types.
+		// The routine rejects "quant.signal"; only ENTRY, EXIT, SCALE_OUT, TIME_STOP, KILL_SWITCH are valid.
+		sigType := mapReasonToSignalType(reason)
+		sig := SignalPayload{Type: sigType, OccurredAt: now.Format(time.RFC3339Nano), Data: data}
 		var err error
 		body, err = json.Marshal(sig)
 		if err != nil {
