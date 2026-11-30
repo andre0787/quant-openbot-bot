@@ -79,12 +79,28 @@ func (s *Sender) SetStore(store PendingSignalStore) {
 
 // mapReasonToSignalType maps the engine's reason string to one of the signal types
 // accepted by the OpenBot QuantStrategist routine: ENTRY, EXIT, SCALE_OUT, TIME_STOP, KILL_SWITCH.
-// Unknown or empty reasons return empty string so the routine can reject/handle them explicitly
-// instead of misclassifying as ENTRY.
+// Covers both orchestrator-level triggers (RSI_LOW, VOLUME_SPIKE, etc.) and papertrader
+// exit reasons (Stop Loss, Take Profit, Time-Stop, Reversão). Unknown reasons return
+// empty string so the routine can reject/handle them explicitly.
 func mapReasonToSignalType(reason string) string {
-	switch strings.ToLower(strings.TrimSpace(reason)) {
-	case "entry", "open_long", "open_short", "new_position":
+	r := strings.ToLower(strings.TrimSpace(reason))
+	switch r {
+	// Orchestrator entry triggers
+	case "rsi_low", "volume_spike", "periodic", "entry", "open_long", "open_short", "new_position":
 		return "ENTRY"
+	// Orchestrator short/exit trigger
+	case "rsi_high":
+		return "EXIT"
+	// Papertrader exit reasons (Portuguese)
+	case "stop loss atingido", "stop de proteção acionado":
+		return "EXIT"
+	case "alvo atingido (take profit +2.5r)", "alvo atingido":
+		return "EXIT"
+	case "time-stop expirado (liberação de margem)", "time-stop expirado":
+		return "TIME_STOP"
+	case "reversão de sinal", "experimento: saída eth no neutro":
+		return "EXIT"
+	// Generic English keywords
 	case "exit", "close", "close_all", "take_profit", "stop_loss":
 		return "EXIT"
 	case "scale_out", "partial_exit", "scaleout":
