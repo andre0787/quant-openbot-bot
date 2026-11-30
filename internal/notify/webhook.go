@@ -79,9 +79,10 @@ func (s *Sender) SetStore(store PendingSignalStore) {
 
 // mapReasonToSignalType maps the engine's reason string to one of the signal types
 // accepted by the OpenBot QuantStrategist routine: ENTRY, EXIT, SCALE_OUT, TIME_STOP, KILL_SWITCH.
-// Unknown reasons default to ENTRY as the safest fallback for new positions.
+// Unknown or empty reasons return empty string so the routine can reject/handle them explicitly
+// instead of misclassifying as ENTRY.
 func mapReasonToSignalType(reason string) string {
-	switch strings.ToLower(reason) {
+	switch strings.ToLower(strings.TrimSpace(reason)) {
 	case "entry", "open_long", "open_short", "new_position":
 		return "ENTRY"
 	case "exit", "close", "close_all", "take_profit", "stop_loss":
@@ -93,7 +94,7 @@ func mapReasonToSignalType(reason string) string {
 	case "kill_switch", "killswitch", "emergency":
 		return "KILL_SWITCH"
 	default:
-		return "ENTRY"
+		return ""
 	}
 }
 

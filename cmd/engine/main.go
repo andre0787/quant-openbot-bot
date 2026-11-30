@@ -75,10 +75,13 @@ func main() {
 		log.Printf("source=%s price=%s trigger=%t reason=%s", snap.DataSource, snap.Price.String(), wake, reason)
 		if notifier != nil {
 			sd := notify.SignalData{
-				Symbol:  snap.Symbol,
-				Reason:  reason,
-				Price:   snap.Price.String(),
-				RiskPct: snap.MaxRiskPct.String(),
+				Symbol:   snap.Symbol,
+				Strategy: "GenBreakout", // default strategy; overridden by position when available
+				Side:     "NONE",       // explicit placeholder when no position is open
+				Size:     "0",          // explicit zero size when no position is open
+				Reason:   reason,
+				Price:    snap.Price.String(),
+				RiskPct:  snap.MaxRiskPct.String(),
 			}
 			if pos := snap.OpenPosition; pos != nil {
 				sd.Strategy = pos.ID // Position.ID encodes strategy in papertrader signalKey format
