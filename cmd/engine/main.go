@@ -74,7 +74,18 @@ func main() {
 		}
 		log.Printf("source=%s price=%s trigger=%t reason=%s", snap.DataSource, snap.Price.String(), wake, reason)
 		if notifier != nil {
-			if e := notifier.Send(ctx, snap.Symbol, reason); e != nil {
+			sd := notify.SignalData{
+				Symbol:  snap.Symbol,
+				Reason:  reason,
+				Price:   snap.Price.String(),
+				RiskPct: snap.MaxRiskPct.String(),
+			}
+			if pos := snap.OpenPosition; pos != nil {
+				sd.Strategy = pos.ID // Position.ID encodes strategy in papertrader signalKey format
+				sd.Side = pos.Side
+				sd.Size = pos.Size.String()
+			}
+			if e := notifier.SendFull(ctx, sd); e != nil {
 				log.Printf("strategist signal: %v", e)
 			}
 		}

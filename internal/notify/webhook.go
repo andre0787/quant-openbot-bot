@@ -28,10 +28,25 @@ type PendingSignalStore interface {
 	UpdateSignalAttempt(id, attemptedAt string) error
 }
 
-type Signal struct {
+// SignalPayload defines the contract expected by the OpenBot QuantStrategist routine.
+// Fields are sent as strings to preserve decimal precision across JSON transport.
+type SignalPayload struct {
 	Type       string            `json:"type"`
 	OccurredAt string            `json:"occurredAt"`
 	Data       map[string]string `json:"data"`
+}
+
+// SignalData holds the structured fields required by the QuantStrategist routine.
+// All values are strings; decimals use their plain decimal representation (e.g. "1234.56").
+type SignalData struct {
+	Symbol   string // e.g. "ZEC-USDT-SWAP"
+	Strategy string // e.g. "GenBreakout"
+	Side     string // "LONG" or "SHORT"
+	Price    string // current/reference price, decimal string
+	Size     string // position size in base coin, decimal string
+	RiskPct  string // risk percentage per trade, decimal string (e.g. "0.50")
+	PnL      string // realized PnL on EXIT signals, decimal string; empty on ENTRY
+	Reason   string // human-readable reason for the signal
 }
 type Sender struct {
 	mu         sync.Mutex
@@ -61,10 +76,21 @@ func (s *Sender) SetStore(store PendingSignalStore) {
 	s.store = store
 }
 
+// SendFull delivers a fully-populated signal matching the QuantStrategist routine contract.
+// Use this when strategy, side, price, size and riskPct are available from the caller.
+func (s *Sender) SendFull(ctx context.Context, d SignalData) error {
+	return s.sendInternal(ctx, d.Symbol, d.Reason, d)
+}
+
 // Send delivers a signal with HMAC authentication. On failure, the signal is
 // persisted in SQLite (if store is set) for retry on next call or after restart.
 // The 30-minute cooldown per symbol+reason prevents duplicate notifications.
+// Deprecated: prefer SendFull for signals that carry strategy/side/price/size/riskPct.
 func (s *Sender) Send(ctx context.Context, symbol, reason string) error {
+	return s.sendInternal(ctx, symbol, reason, SignalData{})
+}
+
+func (s *Sender) sendInternal(ctx context.Context, symbol, reason string, full SignalData) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now := s.now().UTC()
@@ -100,7 +126,19 @@ func (s *Sender) Send(ctx context.Context, symbol, reason string) error {
 
 	// Create new signal if none pending
 	if body == nil {
-		sig := Signal{Type: "quant.signal", OccurredAt: now.Format(time.RFC3339Nano), Data: map[string]string{"symbol": symbol, "reason": reason}}
+		// Build data map from full SignalData when available, otherwise use legacy fields.
+		strategy, side, price, size, riskPct, pnl := full.Strategy, full.Side, full.Price, full.Size, full.RiskPct, full.PnL
+		data := map[string]string{
+			"symbol":   symbol,
+			"strategy": strategy,
+			"side":     side,
+			"price":    price,
+			"size":     size,
+			"riskPct":  riskPct,
+			"pnl":      pnl,
+			"reason":   reason,
+		}
+		sig := SignalPayload{Type: "quant.signal", OccurredAt: now.Format(time.RFC3339Nano), Data: data}
 		var err error
 		body, err = json.Marshal(sig)
 		if err != nil {
