@@ -354,6 +354,25 @@ Na próxima sessão:
 - Dashboard web em http://127.0.0.1:8080 com KPIs em tempo real (equity, drawdown, regime, posições)
 - Endpoints: GET /api/v1/snapshot, GET /api/v1/monitor, POST /api/v1/gate2/promote, POST /api/v1/killswitch
 
+### Procedimento de Configuração do Webhook OpenBot
+Arquivos seguros (fora do repositório, modo 0600):
+- **URL:** `~/.config/quant-openbot/openbot-webhook-url` — contém a URL completa do webhook (ex: `https://signal.openbot.run/v1/webhooks/<uuid>`)
+- **Secret:** `~/.config/quant-openbot/openbot-webhook-secret` — contém o secret HMAC (prefixo `whsec_...`) obtido no painel OpenBot na rotina QuantStrategist
+
+Variáveis no `.env` do projeto:
+```
+OPENBOT_WEBHOOK_URL=https://signal.openbot.run/v1/webhooks/<uuid>
+OPENBOT_WEBHOOK_SECRET_FILE=/home/andreluiz0787/.config/quant-openbot/openbot-webhook-secret
+```
+
+Para reconfigurar ou trocar credenciais:
+1. Obter nova URL + secret no painel OpenBot → Rotinas → QuantStrategist
+2. Atualizar os arquivos em `~/.config/quant-openbot/` (manter modo 0600)
+3. Atualizar `OPENBOT_WEBHOOK_URL` no `.env` se a URL mudou
+4. Reiniciar o engine (`go run ./cmd/engine`)
+
+**Nota:** Este agente (Claude Code) NÃO tem acesso direto ao painel do OpenBot. A URL e o secret devem ser fornecidos pelo usuário. O agente pode criar/editar os arquivos locais e o `.env`, mas não consegue gerar ou recuperar credenciais do serviço OpenBot.
+
 ## Histórico de Commits (recentes)
 ```
 1565c82 feat: grid search 14 ativos + WFA validação ZEC/PEPE/NEAR + ferramentas de backtest expandido
